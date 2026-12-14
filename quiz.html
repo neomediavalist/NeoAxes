@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>Take the quiz — NeoAxes</title>
+  <meta name="description" content="56 statements, 14 axes. Your answers stay in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="site.css" />
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="detail.css" />
+  <style>
+    .nav .btn.ghost { display: inline-flex; margin-left: auto; background: transparent; color: var(--ink); border: 1.5px solid var(--ink); font-weight: 600; }
+    .nav .btn.ghost:hover { background: var(--ink); color: var(--canvas); }
+    .quiz { max-width: 900px; margin: 0 auto; padding: 14px 20px 48px; }
+
+    .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .meta b { color: var(--ink); font-weight: 600; }
+    .segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 8px 0 14px; }
+    .segs span { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+    .segs i { display: block; height: 100%; background: var(--green); transition: width .3s; }
+
+    .card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; padding: 30px;
+      background: linear-gradient(var(--canvas), var(--paper) 100px); box-shadow: 0 14px 30px -18px rgba(16,16,16,.22); }
+    .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(135deg, #12224a, var(--green) 55%, #2f5bd3); }
+    .num { position: absolute; top: 14px; right: 28px; font: 600 96px/1 var(--display); letter-spacing: -.06em; color: var(--sand); pointer-events: none; user-select: none; }
+    .pills { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 6px 16px 6px 8px; font: 600 13px var(--body); letter-spacing: .12em; text-transform: uppercase; background: #e8edf7; color: var(--ink); }
+    .pill .dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: var(--canvas); font: 700 11px var(--display); letter-spacing: 0; }
+    #axis-pill { background: color-mix(in srgb, var(--pc) 14%, var(--paper)); }
+    #axis-pill .dot { background: var(--pc); color: #fff; }
+    #axis-pill .picon { width: 14px; height: 14px; }
+    button.pill { background: var(--sand); color: #5b6270; cursor: pointer; }
+    button.pill .dot { background: transparent; border: 1.5px solid currentColor; color: inherit; font-size: 12px; }
+    .help { position: relative; margin-top: 12px; font-size: 14px; color: var(--muted); }
+    .help b { color: var(--ink); }
+    h2.q { position: relative; margin: 16px 0 18px; max-width: 34ch; font-size: clamp(1.25rem, 2.6vw, 1.55rem); line-height: 1.22; letter-spacing: -.025em; }
+
+    .answers { display: grid; gap: 9px; }
+    .answers.rel { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); margin-top: 18px; }
+    #faith-step .help { margin: 0; }
+    .answers.rel .ans { grid-template-columns: 40px 1fr 10px; min-height: 58px; }
+    .answers.rel .ico { width: 40px; height: 40px; background: none; color: var(--ink); border: 0; }
+    .answers.rel .ico svg, .answers.rel .ico img { width: 28px; height: 28px; stroke-width: 1.8; }
+    a.ans { color: inherit; text-decoration: none; }
+    #lengths { grid-template-columns: 1fr; }
+    .answers.rel small { display: block; margin-top: 2px; font: 500 12.5px/1.35 var(--body); color: var(--muted); }
+    .ans { --tone: var(--muted); --soft: var(--sand); position: relative; overflow: hidden; display: grid; grid-template-columns: 27px 1fr 10px; align-items: center; gap: 14px;
+      width: 100%; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); text-align: left;
+      font: 600 15.4px var(--body); color: var(--ink); cursor: pointer; transition: background .15s, box-shadow .15s, translate .15s; }
+    .ans::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--tone); transition: width .15s; }
+    .ans.agree { --tone: #055231; --soft: #ecfdf3; }
+    .ans.disagree { --tone: var(--red); --soft: #f7e7e8; }
+    .ans .ico { width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--tone);
+      border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent); }
+    .ans .ico svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .ans .radio { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #c5cad3; }
+    .ans:hover, .ans:focus-visible { background: var(--soft); translate: 4px 0; box-shadow: 0 3px 10px rgba(16,16,16,.06); }
+    .ans:hover::before, .ans[aria-pressed="true"]::before { width: 6px; }
+    .ans[aria-pressed="true"] { background: var(--soft); border-color: color-mix(in srgb, var(--tone) 45%, transparent); }
+    .ans[aria-pressed="true"] .radio { background: var(--tone); border-color: var(--tone); box-shadow: 0 0 0 3px var(--soft), 0 0 0 4px var(--tone); }
+
+    .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    .actions > div { display: flex; flex-wrap: wrap; gap: 10px; }
+    .sec, .next, .auto { height: 42px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 10px; font: 700 14.4px var(--body); cursor: pointer; }
+    .sec, .auto { border: 1px solid rgba(16,16,16,.16); background: var(--canvas); color: var(--ink); box-shadow: 0 1px 2px rgba(16,16,16,.05); }
+    .sec:disabled { opacity: .45; cursor: default; }
+    .next { border: 1px solid var(--green); background: var(--green); color: #fff; box-shadow: 0 10px 22px -16px rgba(27,47,94,.7); }
+    .next:disabled { opacity: .5; cursor: default; }
+    .auto { padding: 0 14px; }
+    .auto input { appearance: none; margin: 0; width: 38px; height: 22px; border-radius: 14px; background: #c5cad3; position: relative; cursor: pointer; transition: background .2s; }
+    .auto input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: translate .2s; }
+    .auto input:checked { background: var(--green); }
+    .auto input:checked::after { translate: 16px 0; }
+    .sec svg, .next svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .note { margin-top: 18px; text-align: center; font-size: 13px; color: var(--faint); }
+
+    .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 8px; }
+    .slider .head { display: flex; justify-content: space-between; font: 600 14px var(--display); }
+    .slider .head span { color: var(--pc); font: 600 13px var(--body); }
+    .slider input { width: 100%; margin: 8px 0 4px; accent-color: var(--pc); }
+    .slider input:disabled { opacity: .5; }
+    .slider .poles { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+    @media (max-width: 640px) {
+      .sliders { grid-template-columns: 1fr; }
+      .quiz { padding: 10px 14px 32px; }
+      main { padding-left: 0; padding-right: 0; }
+      .nav .btn.ghost { padding: 8px 14px; white-space: nowrap; } .nav .btn.ghost .ico { display: none; }
+      .card { padding: 20px 16px; }
+      .num { display: none; } /* decorative; collides with the wrapped pills on phones */
+      .pills { gap: 6px; }
+      .pill { gap: 6px; padding: 4px 11px 4px 5px; font-size: 11px; letter-spacing: .06em; }
+      .pill .dot { width: 20px; height: 20px; }
+      h2.q { margin: 14px 0 16px; }
+      .ans { gap: 12px; padding: 10px 12px; font-size: 15px; }
+      .ans:hover { translate: none; } /* touch keeps :hover stuck after a tap */
+      .actions { flex-direction: column-reverse; } .actions > div { width: 100%; } .actions > div { flex-wrap: nowrap; } .auto { flex: 1; justify-content: center; white-space: nowrap; } .auto input { flex: none; }
+      .next { justify-content: center; flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ans, .ans::before, .segs i { transition: none; } }
+
+    [data-theme="dark"] .pill { background: var(--green-soft); }
+    [data-theme="dark"] button.pill { background: var(--sand); color: var(--muted); }
+    [data-theme="dark"] .ans.agree { --tone: #4cc38a; --soft: #10291d; }
+    [data-theme="dark"] .ans.disagree { --soft: var(--red-soft); }
+    [data-theme="dark"] :is(.ans .radio, .sec, .auto) { border-color: #3a4357; }
+    [data-theme="dark"] .auto input { background: #3a4357; }
+
+  </style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><b>Neo</b>Axes</a>
+    <button class="btn ghost" id="restart-top" type="button">Restart quiz <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button class="round" type="button" aria-label="Toggle dark mode"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="quiz" id="length-step" aria-labelledby="length-q" hidden>
+    <article class="card">
+      <h2 class="q" id="length-q">How deep do you want to go?</h2>
+      <p class="help">Longer quizzes ask more statements per axis, so your result is more precise.</p>
+      <div class="answers rel" id="lengths" role="group" aria-labelledby="length-q">
+        <a class="ans" href="?n=28"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Quick · 28 statements<small>About 5 minutes. A fast first read of where you stand.</small></span><span class="radio" aria-hidden="true"></span></a>
+        <a class="ans" href="?n=56"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 2"/></svg></span><span>Standard · 56 statements<small>About 10 minutes. Recommended: a solid, balanced result.</small></span><span class="radio" aria-hidden="true"></span></a>
+        <a class="ans" href="?n=112"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Deep · 112 statements<small>About 20 minutes. The most detailed picture of your views.</small></span><span class="radio" aria-hidden="true"></span></a>
+      </div>
+    </article>
+    <p class="note">Your answers stay in your browser.</p>
+  </section>
+
+  <section class="quiz" id="faith-step" aria-labelledby="faith-q" hidden>
+    <article class="card">
+      <div class="pills"><span class="pill" id="faith-pill"></span></div>
+      <h2 class="q" id="faith-q">Before we start: what is your religion?</h2>
+      <p class="help">This tailors the wording of the religion statements and the symbol on your result. Only Atheism and Antitheism change your score, by setting their axes to Secular.</p>
+      <div class="answers rel" id="religions" role="group" aria-labelledby="faith-q"></div>
+    </article>
+    <p class="note">Your answers stay in your browser.</p>
+  </section>
+
+  <section class="quiz" id="custom-step" aria-labelledby="custom-q" hidden>
+    <article class="card">
+      <h2 class="q" id="custom-q">Set your 14 axes</h2>
+      <p class="help">Drag each point to where you stand. The middle is balanced.</p>
+      <div class="sliders" id="sliders"></div>
+    </article>
+    <div class="actions">
+      <div><button class="sec" id="custom-back" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button></div>
+      <button class="next" id="custom-save" type="button">Save <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="note">Your answers stay in your browser.</p>
+  </section>
+
+  <section class="quiz" id="quiz" aria-labelledby="statement" hidden>
+    <div class="meta"><span id="count"></span><span id="pct"></span></div>
+    <div class="segs" id="segs" aria-hidden="true"></div>
+
+    <article class="card">
+      <span class="num" id="num" aria-hidden="true"></span>
+      <div class="pills">
+        <span class="pill" id="axis-pill"></span>
+        <button class="pill" id="help-btn" type="button" aria-expanded="false" aria-controls="help"><span class="dot">?</span>Understand</button>
+        <button class="pill" id="switch-btn" type="button" title="Show another statement on the same axis and pole"><span class="dot">⇄</span>Switch question</button>
+      </div>
+      <p class="help" id="help" hidden></p>
+      <h2 class="q" id="statement"></h2>
+      <div class="answers" id="answers" role="group" aria-labelledby="statement"></div>
+    </article>
+
+    <div class="actions">
+      <div>
+        <button class="sec" id="back" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <label class="auto"><input type="checkbox" id="auto" checked /> Advance on answer</label>
+      </div>
+      <button class="next" id="next" type="button">Next <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="note">Your answers stay in your browser.</p>
+  </section>
+
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

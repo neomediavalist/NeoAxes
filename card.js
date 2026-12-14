@@ -1,0 +1,476 @@
+import { AXES } from './data.js';
+import { individualism, religiosity } from './score.js';
+import { INNER } from './values.js';
+
+export const VERSION = '1.0'; // test version printed on the share image
+export const SITE = 'neomediavalist.github.io/NeoAxes'; // shortcut: hard-coded public address; change it if the site is deployed elsewhere.
+
+const SIZES_PX = { tall: [1500, 2000], wide: [2400, 1460] };
+let W = 1500, H = 2000;
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const css = (c, a = 1) => `rgba(${c.join(', ')}, ${a})`;
+let T;
+function theme(hex) {
+  const base = rgb(hex), light = mix(base, [255, 255, 255], 0.74), deep = mix(base, [0, 0, 0], 0.45);
+  return {
+    top: css(mix(base, [255, 255, 255], 0.04)), bottom: css(mix(base, [0, 0, 0], 0.16)),
+    panel: css(deep, 0.45), border: css(light, 0.14), accent: css(light), line: css(light, 0.85),
+    soft: (a) => css(light, a), deep: css(deep), ink: css(mix(base, [0, 0, 0], 0.7)),
+  };
+}
+const DISPLAY = '"Space Grotesk", sans-serif', BODY = '"DM Sans", sans-serif';
+
+// Brighter pole colours for the dark card, [left, right] (the page uses AXES[].colors).
+const AXIS_COLOR = {
+  econ: ['#e8574d', '#2fb67c'],
+  state: ['#4caf6a', '#f08a4b'],
+  auth: ['#f2c14e', '#6f8fd1'],
+  social: ['#b57bdc', '#c08a5a'],
+  world: ['#2fc2b0', '#d0586a'],
+  faith: ['#9aa7b6', '#7b86e8'],
+  piety: ['#a3afbd', '#e0b84a'],
+  eco: ['#8cc43f', '#d27a4a'],
+  tech: ['#6fa3d8', '#e05a95'],
+  rule: ['#f07a75', '#e0b23a'],
+  force: ['#5fb0ef', '#e05a5a'],
+  praxis: ['#3cc1b1', '#a77bf5'],
+  identity: ['#3fa7e0', '#f0a03a'],
+  equality: ['#f06aa6', '#9aa8bd'],
+};
+
+/**
+ * Direct thumbnail URLs for Commons files, via the API (CORS-enabled). The Special:FilePath links the
+ * pages use redirect without CORS headers, which would block exporting the canvas. Returns {file: url}.
+ */
+async function commonsThumbs(files, width) {
+  const local = files.filter((f) => f?.startsWith('images/')); // served with the site, same origin
+  const titles = [...new Set(files.filter((f) => f && !local.includes(f)))].map((f) => 'File:' + f);
+  const out = Object.fromEntries(local.map((f) => [f, f]));
+  if (!titles.length) return out;
+  const api = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo'
+    + `&iiprop=url&iiurlwidth=${width}&titles=${encodeURIComponent(titles.join('|'))}`;
+  try {
+    const j = await fetch(api).then((r) => r.json());
+    const back = Object.fromEntries((j.query.normalized || []).map((x) => [x.to, x.from]));
+    for (const p of Object.values(j.query.pages)) {
+      const url = p.imageinfo?.[0]?.thumburl;
+      if (url) out[(back[p.title] || p.title).slice(5)] = url;
+    }
+    return out;
+  } catch { return out; } // offline or blocked: the card falls back to icons
+}
+
+/** Load an image with CORS so the canvas stays exportable; resolves to null if it can't be used. */
+function loadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+function fitText(ctx, text, x, y, maxW, size, weight, family, color, align = 'left') {
+  let s = size;
+  do { ctx.font = `${weight} ${s}px ${family}`; s -= 2; } while (ctx.measureText(text).width > maxW && s > 12);
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(text, x, y); ctx.textAlign = 'left';
+}
+
+function label(ctx, text, x, y, size = 24, color = T.accent, align = 'left') {
+  ctx.font = `500 ${Math.round(size * 1.15)}px ${DISPLAY}`; ctx.fillStyle = color; ctx.textAlign = align;
+  ctx.fillText(text, x, y); ctx.textAlign = 'left';
+}
+
+function hline(ctx, x1, x2, y, width = 4, color = T.line) {
+  ctx.fillStyle = color; ctx.fillRect(x1, y - width / 2, x2 - x1, width);
+}
+
+function panel(ctx, x, y, w, h, title) {
+  roundRect(ctx, x, y, w, h, 14, T.panel);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.clip();
+  ctx.fillStyle = T.accent; ctx.fillRect(x, y, 6, h); ctx.restore();
+  if (!title) return;
+  ctx.font = `700 30px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText(title, x + 30, y + 48);
+}
+
+function badge(ctx, text, right, cy, size, fill = T.accent, color = T.ink) {
+  ctx.font = `700 ${size}px ${DISPLAY}`;
+  const w = ctx.measureText(text).width + size * 0.9, h = size * 1.45;
+  roundRect(ctx, right - w, cy - h / 2, w, h, 8, fill);
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.fillText(text, right - w / 2, cy + size * 0.36); ctx.textAlign = 'left';
+  return w;
+}
+
+function icon(ctx, path, x, y, size, color, bg) {
+  if (bg) roundRect(ctx, x, y, size, size, size * 0.22, bg);
+  ctx.save(); ctx.translate(x + size * 0.17, y + size * 0.17); ctx.scale(size * 0.66 / 24, size * 0.66 / 24);
+  ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.stroke(new Path2D(path)); ctx.restore();
+}
+
+const PERSON = 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7z';
+
+function background(ctx) {
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, T.top); g.addColorStop(1, T.bottom);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.fillStyle = T.soft(0.10);
+  ctx.beginPath(); ctx.moveTo(W - 600, 0); ctx.bezierCurveTo(W - 450, 220, W - 200, 120, W, 420); ctx.lineTo(W, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = T.soft(0.15); ctx.lineWidth = 2;
+  const bundle = (n, dx, dy, p0, c1, c2, p3) => {
+    for (let i = 0; i < n; i++) {
+      const o = (pt) => [pt[0] + i * dx, pt[1] + i * dy];
+      ctx.beginPath(); ctx.moveTo(...o(p0)); ctx.bezierCurveTo(...o(c1), ...o(c2), ...o(p3)); ctx.stroke();
+    }
+  };
+  // Wave positions are drawn for 1500 × 2000 and stretched to the card's actual size.
+  const sx = W / 1500, sy = H / 2000, sc = (b) => b.map((pt) => [pt[0] * sx, pt[1] * sy]);
+  const wave = (n, dx, dy, ...pts) => bundle(n, dx * sx, dy * sy, ...sc(pts));
+  wave(9, 26, 30, [760, 0], [900, 220], [1250, 140], [1500, 380]);
+  wave(8, 0, 24, [0, 820], [320, 700], [520, 1120], [900, 980]);
+  wave(9, 0, 26, [560, 2000], [860, 1640], [1180, 1960], [1500, 1520]);
+  ctx.restore();
+}
+
+/** Vertical scale beside the compass; `top` is the share toward the top label (0..100). */
+function vBar(ctx, top, x, y, w, h, [topColor, botColor], [topLabel, botLabel]) {
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, topColor); g.addColorStop(1, botColor);
+  roundRect(ctx, x, y, w, h, 6, g);
+  ctx.font = `600 15px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  for (const [text, cy] of [[topLabel, y + h * 0.25], [botLabel, y + h * 0.75]]) {
+    ctx.save(); ctx.translate(x + w / 2 + 5, cy); ctx.rotate(-Math.PI / 2); ctx.fillText(text, 0, 0); ctx.restore();
+  }
+  ctx.textAlign = 'left';
+  const my = y + (1 - top / 100) * h;
+  roundRect(ctx, x - 8, my - 6, w + 16, 12, 6, '#fff');
+  roundRect(ctx, x - 5, my - 3, w + 10, 6, 3, T.deep);
+}
+
+function compassBox(ctx, user, x, y, s) {
+  const corners = [[240, 122, 133], [98, 180, 236], [134, 217, 111], [238, 224, 90]]; // TL, TR, BL, BR
+  const img = ctx.createImageData(s, s);
+  for (let py = 0; py < s; py++) for (let px = 0; px < s; px++) {
+    const u = px / (s - 1), v = py / (s - 1), i = (py * s + px) * 4;
+    for (let k = 0; k < 3; k++) {
+      img.data[i + k] = (1 - u) * (1 - v) * corners[0][k] + u * (1 - v) * corners[1][k] + (1 - u) * v * corners[2][k] + u * v * corners[3][k];
+    }
+    img.data[i + 3] = 255;
+  }
+  const tmp = new OffscreenCanvas(s, s); tmp.getContext('2d').putImageData(img, 0, 0);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, s, s, 6); ctx.clip(); ctx.drawImage(tmp, x, y);
+  ctx.strokeStyle = 'rgba(255, 255, 255, .16)'; ctx.lineWidth = 1;
+  for (let k = 1; k < 16; k++) {
+    const p = Math.round(x + (k * s) / 16) + 0.5, q = Math.round(y + (k * s) / 16) + 0.5;
+    ctx.beginPath(); ctx.moveTo(p, y); ctx.lineTo(p, y + s); ctx.moveTo(x, q); ctx.lineTo(x + s, q); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = T.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x + s / 2, y); ctx.lineTo(x + s / 2, y + s); ctx.moveTo(x, y + s / 2); ctx.lineTo(x + s, y + s / 2); ctx.stroke();
+  // Marker: x = economy (market to the right), y = authority (order at the top).
+  const mx = x + (user.econ / 100) * s, my = y + (1 - user.auth / 100) * s;
+  ctx.beginPath(); ctx.arc(mx, my, 16, 0, Math.PI * 2); ctx.fillStyle = T.deep; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  label(ctx, 'Authority', x + s / 2, y - 12, 17, T.accent, 'center');
+  label(ctx, 'Liberty', x + s / 2, y + s + 30, 17, T.accent, 'center');
+  ctx.save(); ctx.translate(x - 14, y + s / 2); ctx.rotate(-Math.PI / 2); label(ctx, 'Left', 0, 0, 17, T.accent, 'center'); ctx.restore();
+  ctx.save(); ctx.translate(x + s + 14, y + s / 2); ctx.rotate(Math.PI / 2); label(ctx, 'Right', 0, 0, 17, T.accent, 'center'); ctx.restore();
+}
+
+const initials = (name) => name.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
+
+/** Portrait in a circle, framed on the face (face = [left, top, width] in % of the frame), or initials. */
+function avatar(ctx, person, img, cx, cy, d) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(cx - d / 2, cy - d / 2, d, d, d * 0.22); ctx.clip();
+  ctx.fillStyle = T.soft(0.25); ctx.fillRect(cx - d / 2, cy - d / 2, d, d);
+  if (img) {
+    const [l, t, fw] = person.face, iw = (d * fw) / 100;
+    ctx.drawImage(img, cx - d / 2 + (d * l) / 100, cy - d / 2 + (d * t) / 100, iw, iw * (img.height / img.width));
+  } else {
+    ctx.font = `700 ${Math.round(d * 0.36)}px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.fillText(initials(person.name), cx, cy + d * 0.13); ctx.textAlign = 'left';
+  }
+  ctx.restore();
+}
+
+function header(ctx, questions, badgeText) {
+  ctx.font = `700 64px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText('Neo', 62, 112);
+  const neoW = ctx.measureText('Neo').width;
+  ctx.font = `400 64px ${DISPLAY}`; ctx.fillText('Axes', 62 + neoW, 112);
+  const logoEnd = 62 + neoW + ctx.measureText('Axes').width;
+  const meta = `v${VERSION}` + (questions === 'custom' ? ' · Custom' : questions ? ` · ${questions} questions` : '');
+  const bw = badge(ctx, badgeText, W - 62, 90, 28);
+  ctx.font = `500 26px ${BODY}`;
+  const metaW = ctx.measureText(meta).width, gapL = logoEnd + 34, gapR = W - 62 - bw - 34, metaX = (gapL + gapR - metaW) / 2;
+  hline(ctx, gapL, metaX - 24, 90, 2, T.soft(0.45));
+  hline(ctx, metaX + metaW + 24, gapR, 90, 2, T.soft(0.45));
+  ctx.fillStyle = T.soft(0.85); ctx.fillText(meta, metaX, 99);
+}
+
+function flag(ctx, state, img, x, cy, w, h) {
+  let fw = w, fh = h;
+  if (img) { const r = img.width / img.height; if (r > w / h) fh = w / r; else fw = h * r; }
+  const fx = x + (w - fw) / 2, fy = cy - fh / 2;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 6); ctx.clip();
+  if (img) ctx.drawImage(img, fx, fy, fw, fh);
+  else {
+    ctx.fillStyle = T.soft(0.25); ctx.fillRect(fx, fy, fw, fh);
+    ctx.font = `700 ${Math.round(h * 0.42)}px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.fillText(initials(state.name), x + w / 2, cy + h * 0.15); ctx.textAlign = 'left';
+  }
+  ctx.restore();
+}
+
+/** Rows of [drawThumb(x, cy), name, score], like "◯ Name ........ 94%". */
+function rows(ctx, items, x, y, step, w, size, thumbW) {
+  items.forEach(([thumb, name, score], k) => {
+    const cy = y + k * step;
+    thumb(x, cy);
+    fitText(ctx, name, x + thumbW + 18, cy + size * 0.36, w - thumbW - 140, size, 500, BODY, '#fff');
+    badge(ctx, `${score}%`, x + w - 6, cy, Math.round(size * 0.8));
+  });
+}
+
+function partyTile(ctx, party, x, cy, w, h) {
+  roundRect(ctx, x, cy - h / 2, w, h, 6, party.color, 'rgba(255, 255, 255, .25)');
+  fitText(ctx, party.abbr, x + w / 2, cy + 6, w - 8, 17, 700, DISPLAY, '#fff', 'center');
+}
+
+function partyPic(ctx, party, img, x, cy, w, h) {
+  if (!img) return partyTile(ctx, party, x, cy, w, h);
+  if (party.flag) { // fill the box, cropping the edges of a flag whose shape differs
+    const r = img.width / img.height, [sw, sh] = r > w / h ? [img.height * w / h, img.height] : [img.width, img.width * h / w];
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, cy - h / 2, w, h, 6); ctx.clip();
+    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, cy - h / 2, w, h);
+    ctx.restore(); return;
+  }
+  roundRect(ctx, x, cy - h / 2, w, h, 6, '#fff');
+  const r = img.width / img.height, bw = w - 16, bh = h - 12;
+  const [dw, dh] = r > bw / bh ? [bw, bw / r] : [bh * r, bh];
+  ctx.drawImage(img, x + (w - dw) / 2, cy - dh / 2, dw, dh);
+}
+
+function valueBubble(ctx, val, x, y, w, h) {
+  roundRect(ctx, x, y, w, h, 12, T.soft(0.08));
+  const r = h / 2 - 10, cx = x + 10 + r, cy = y + h / 2;
+  icon(ctx, val.icon, cx - r, cy - r, 2 * r, T.ink, T.accent);
+  if (val.inner) { // the religion's symbol inside the shield: same 24-grid placement as on the page
+    const s = 2 * r * 0.66 / 24;
+    ctx.save(); ctx.translate(cx - r + 2 * r * 0.17 + INNER.x * s, cy - r + 2 * r * 0.17 + INNER.y * s); ctx.scale(s * INNER.scale, s * INNER.scale);
+    ctx.strokeStyle = T.ink; ctx.lineWidth = 4.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.stroke(new Path2D(val.inner)); ctx.restore();
+  }
+  const tx = cx + r + 14;
+  ctx.font = `500 15px ${BODY}`; ctx.fillStyle = T.soft(0.7); ctx.fillText(val.label, tx, y + h / 2 - 6);
+  fitText(ctx, val.value, tx, y + h / 2 + 22, x + w - tx - 18, 23, 600, BODY, '#fff');
+}
+
+/** Split text into lines no wider than maxW (at most 3; a single over-long word is kept whole). */
+function wrap(ctx, text, maxW, font) {
+  ctx.font = font;
+  const lines = [];
+  for (const word of text.split(' ')) {
+    const last = lines.at(-1);
+    if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= maxW) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines.length > 3 ? [...lines.slice(0, 2), lines.slice(2).join(' ')] : lines;
+}
+
+function leaderPortrait(ctx, person, img, p) {
+  const aw = Math.round(p.w * 0.5), ax = p.x + p.w - aw, ah = p.h;
+  const off = new OffscreenCanvas(aw, ah), o = off.getContext('2d');
+  if (img) {
+    // face = [left, top, width]: the image's placement in % of a head-and-shoulders square frame.
+    const [l, t, fw] = person.face;
+    let D = aw * 1.05;
+    let iw = (D * fw) / 100, ih = iw * (img.height / img.width);
+    const grow = Math.max(1, aw / iw, ah / ih);         // never leave a gap
+    D *= grow; iw *= grow; ih *= grow;
+    const fx = aw / 2 - D / 2, fy = ah * 0.42 - D / 2;
+    let ix = fx + (D * l) / 100, iy = fy + (D * t) / 100;
+    ix = Math.min(0, Math.max(aw - iw, ix)); iy = Math.min(0, Math.max(ah - ih, iy));
+    o.drawImage(img, ix, iy, iw, ih);
+  } else {
+    o.save(); o.translate(aw * 0.2, ah * 0.2); o.scale((aw * 0.7) / 24, (aw * 0.7) / 24);
+    o.strokeStyle = T.soft(0.5); o.lineWidth = 1.2; o.stroke(new Path2D(PERSON)); o.restore();
+  }
+  // Soften the picture's left edge with an eased (smoothstep) curve, so there is no visible start
+  // line; from 45% across (before the face, which sits at the middle) the picture is untouched.
+  const g = o.createLinearGradient(0, 0, aw, 0);
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12;
+    g.addColorStop(t * 0.45, `rgba(0,0,0,${(t * t * (3 - 2 * t)).toFixed(3)})`);
+  }
+  o.globalCompositeOperation = 'destination-in'; o.fillStyle = g; o.fillRect(0, 0, aw, ah);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 14); ctx.clip();
+  ctx.drawImage(off, ax, p.y);
+  ctx.restore();
+}
+
+// Panel origins and widths for each layout: [x, y, width].
+const LAYOUTS = {
+  tall: { leader: [62, 400, 675], parties: [62, 755, 675], axes: [762, 398, 676], people: [62, 993, 675], values: [762, 993, 676],
+    modern: [62, 1346, 675], hist: [62, 1586, 675], compass: [762, 1346, 676], foot: 1890 },
+  wide: { leader: [62, 390, 746], people: [62, 745, 746], parties: [62, 1098, 746], axes: [827, 390, 746], values: [827, 985, 746],
+    modern: [1592, 390, 746], hist: [1592, 630, 746], compass: [1592, 870, 746], foot: 1395 },
+};
+
+/**
+ * Draw the card. r = { user, family, color, ideology, leaders, present, historical, values, parties }:
+ * ranked lists carry `score`; leaders carry `portrait` and `face`, states carry `flag`. Shape 'tall' (1500 × 2000) or 'wide' (2400 × 1460).
+ */
+export async function drawCard(canvas, r, shape = 'tall') {
+  [W, H] = SIZES_PX[shape];
+  const L = LAYOUTS[shape];
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  await Promise.all([`700 64px ${DISPLAY}`, `500 26px ${DISPLAY}`, `400 64px ${DISPLAY}`, `500 26px ${BODY}`, `700 26px ${BODY}`].map((f) => document.fonts.load(f)));
+  T = theme(r.color);
+  const lead = r.leaders[0], people = r.leaders.slice(1, 4); // the panel lists the next three, not the lead again
+  const states = [...r.present, ...r.historical];
+  // States and parties share one thumbnail request; a party's image is its flag or its logo.
+  const smallFiles = [...states.map((s) => s.flag), ...r.parties.map((p) => p.flag || p.logo)];
+  const [bigUrl, faceUrls, flagUrls] = await Promise.all([commonsThumbs([lead.portrait], 960),
+    commonsThumbs(people.map((l) => l.portrait), 250), commonsThumbs(smallFiles, 120)]);
+  const [portrait, faces, flags] = await Promise.all([
+    loadImage(bigUrl[lead.portrait]),
+    Promise.all(people.map((l) => loadImage(faceUrls[l.portrait]))),
+    Promise.all(states.map((s) => loadImage(flagUrls[s.flag]))),
+  ]);
+  const partyImgs = await Promise.all(r.parties.map((p) => loadImage(flagUrls[p.flag || p.logo])));
+
+  background(ctx);
+  header(ctx, r.questions, 'My result');
+
+  ctx.font = `500 30px ${BODY}`;
+  const famW = ctx.measureText(r.family).width + 44;
+  roundRect(ctx, 62, 188, famW, 52, 10, T.soft(0.14));
+  ctx.fillStyle = T.accent; ctx.fillText(r.family, 84, 225);
+  fitText(ctx, r.ideology.name, 58, 344, W - 120, 124, 700, DISPLAY, '#fbf7ee');
+
+  {
+    const [x, y, w] = L.leader, LH = 330;
+    panel(ctx, x, y, w, LH);
+    leaderPortrait(ctx, lead, portrait, { x, y, w, h: LH });
+    const tw = Math.round(w * 0.445);
+    const nameLines = wrap(ctx, lead.name, tw, `600 46px ${DISPLAY}`);
+    const roleLines = wrap(ctx, `${lead.role}, ${lead.place} · ${lead.years}`, tw - 10, `500 21px ${BODY}`);
+    let ty = y + (LH - (70 + 34 + nameLines.length * 50 + 18 + roleLines.length * 28)) / 2 + 58;
+    ctx.font = `700 72px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText(`${lead.score}%`, x + 30, ty);
+    ctx.font = `500 22px ${BODY}`; ctx.fillStyle = T.soft(0.7); ctx.fillText('Most compatible', x + 32, ty += 34);
+    ctx.font = `600 46px ${DISPLAY}`; ctx.fillStyle = '#fff';
+    for (const line of nameLines) ctx.fillText(line, x + 30, ty += 50);
+    ty += 18; ctx.font = `500 21px ${BODY}`; ctx.fillStyle = T.accent;
+    for (const line of roleLines) ctx.fillText(line, x + 32, ty += 28);
+  }
+
+  {
+    const [x, y, w] = L.parties;
+    panel(ctx, x, y, w, 213, 'Parties');
+    rows(ctx, r.parties.map((pt, k) => [(px, cy) => partyPic(ctx, pt, partyImgs[k], px, cy, 54, 36), `${pt.name} · ${pt.country}`, pt.score]),
+      x + 26, y + 78, 50, w - 45, 26, 54);
+  }
+
+  {
+    const [x, y, w] = L.axes;
+    panel(ctx, x, y, w, 570, 'Your NeoAxes');
+    const step = Math.min(57, 462 / AXES.length), fs = Math.round(Math.min(27, step * 0.6)), ir = Math.round(step * 0.38);
+    const barX = x + w - 386;
+    AXES.forEach((a, k) => {
+      const v = r.user[a.id], right = v >= 50, pct = right ? v : 100 - v, ry = y + 88 + k * step;
+      const color = AXIS_COLOR[a.id][right ? 1 : 0], cy = ry - fs * 0.36;
+      ctx.beginPath(); ctx.arc(x + 25 + ir, cy, ir, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+      icon(ctx, a.icons[right ? 1 : 0], x + 25 + ir - ir * 0.9, cy - ir * 0.9, ir * 1.8, '#fff');
+      const lx = x + 25 + 2 * ir + 14;
+      fitText(ctx, right ? a.right : a.left, lx, ry, barX - lx - 10, fs, 500, BODY, '#fff');
+      const lit = Math.round(pct / 10); // ten segments, lit by tenths of the share
+      for (let b = 0; b < 10; b++) roundRect(ctx, barX + b * 27, cy - 7, 23, 14, 3, b < lit ? color : T.soft(0.14));
+      ctx.font = `700 ${fs}px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(`${pct}%`, x + w - 25, ry); ctx.textAlign = 'left';
+    });
+  }
+
+  {
+    const [x, y, w] = L.people;
+    panel(ctx, x, y, w, 328, 'Personalities');
+    rows(ctx, people.map((l, k) => [(px, cy) => avatar(ctx, l, faces[k], px + 29, cy, 58), l.name, l.score]), x + 26, y + 109, 80, w - 45, 30, 58);
+  }
+
+  {
+    const [x, y, w] = L.values, bw = (w - 62) / 2;
+    panel(ctx, x, y, w, 328, 'Your values');
+    r.values.forEach((val, k) => valueBubble(ctx, val, x + 25 + (k % 2) * (bw + 12), y + 67 + Math.floor(k / 2) * 84, bw, 72));
+  }
+
+  const flagRow = (s, k) => [(px, cy) => flag(ctx, s, flags[k], px, cy, 54, 36), s.name, s.score];
+  for (const [key, title, list, offset] of [['modern', 'Modern countries', r.present, 0], ['hist', 'Historical countries', r.historical, r.present.length]]) {
+    const [x, y, w] = L[key];
+    panel(ctx, x, y, w, 215, title);
+    rows(ctx, list.map((s, k) => flagRow(s, offset + k)), x + 26, y + 78, 50, w - 45, 28, 54);
+  }
+
+  {
+    const [x, y, w] = L.compass, cx = x + 54 + (w - 676) / 2; // box + three bars = 568 px, centred
+    panel(ctx, x, y, w, 455, 'Political compass');
+    compassBox(ctx, r.user, cx, y + 94, 320);
+    // Culture: conservative (blue) on top; Collective (red) ↔ Individual (cyan), computed from other axes.
+    vBar(ctx, r.user.social, cx + 360, y + 94, 40, 320, ['#5b8fd9', '#4fb86e'], ['CONSERVATIVE', 'PROGRESSIVE']);
+    vBar(ctx, 100 - individualism(r.user), cx + 444, y + 94, 40, 320, ['#e05a5a', '#3fc6d9'], ['COLLECTIVE', 'INDIVIDUAL']);
+    vBar(ctx, religiosity(r.user), cx + 528, y + 94, 40, 320, ['#e0b84a', '#9aa3ad'], ['RELIGIOUS', 'SECULAR']);
+  }
+
+  ctx.font = `700 40px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText('Discover your profile', 62, L.foot);
+  ctx.font = `500 30px ${BODY}`; ctx.fillStyle = T.accent; ctx.fillText(`${SITE} ↗`, 62, L.foot + 46);
+}
+
+/**
+ * "My ideal government" image (1500 wide): the two leaders, then the eight ministers, each card in its
+ * leader's ideology family colour. seats: [{role, person, fit, family, detail}]; color: your family colour;
+ * questions: quiz length or 'custom', for the header.
+ */
+export async function drawCabinet(canvas, color, seats, questions) {
+  const M = 62, GAP = 24, CW = (1500 - 2 * M - GAP) / 2, LH = 290, MH = 234, TOP = 300;
+  [W, H] = [1500, TOP + LH + GAP + 4 * (MH + GAP) + 150];
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  await Promise.all([`700 64px ${DISPLAY}`, `400 64px ${DISPLAY}`, `500 26px ${BODY}`, `700 26px ${BODY}`].map((f) => document.fonts.load(f)));
+  T = theme(color);
+  const urls = await commonsThumbs(seats.map((s) => s.person.portrait), 300);
+  const faces = await Promise.all(seats.map((s) => loadImage(urls[s.person.portrait])));
+
+  background(ctx);
+  header(ctx, questions, 'My cabinet');
+  ctx.font = `700 72px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText('My ideal government', M, 240);
+
+  seats.forEach((s, k) => {
+    const lead = k < 2, x = M + (k % 2) * (CW + GAP);
+    const y = lead ? TOP : TOP + LH + GAP + Math.floor((k - 2) / 2) * (MH + GAP), h = lead ? LH : MH;
+    roundRect(ctx, x, y, CW, h, 18, s.family.c);
+    roundRect(ctx, x, y, CW, h, 18, 'rgba(0, 0, 0, 0.22)');
+    const pad = 28, d = lead ? 150 : 112, cy = y + 66 + d / 2; // photo starts below the role line
+    ctx.font = `700 ${lead ? 24 : 21}px ${BODY}`; ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.fillText(s.role.toUpperCase(), x + pad, y + 44);
+    ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255, 255, 255, 0.62)'; ctx.fillText(s.family.name, x + CW - pad, y + 44); ctx.textAlign = 'left';
+    avatar(ctx, s.person, faces[k], x + pad + d / 2, cy, d);
+    const tx = x + pad + d + 26, tw = CW - (tx - x) - pad;
+    fitText(ctx, s.person.name, tx, cy - (lead ? 8 : 4), tw, lead ? 46 : 36, 700, DISPLAY, '#fff');
+    fitText(ctx, s.detail, tx, cy + (lead ? 34 : 30), tw, lead ? 26 : 22, 500, BODY, 'rgba(255, 255, 255, 0.82)');
+    const by = y + h - 30, bw = CW - 2 * pad - 90;
+    roundRect(ctx, x + pad, by - 6, bw, 12, 6, 'rgba(255, 255, 255, 0.25)');
+    roundRect(ctx, x + pad, by - 6, Math.max(12, bw * s.fit / 100), 12, 6, '#fff');
+    ctx.font = `700 30px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(`${s.fit}%`, x + CW - pad, by + 11); ctx.textAlign = 'left';
+  });
+
+  ctx.font = `700 40px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText('Build yours', M, H - 80);
+  ctx.font = `500 30px ${BODY}`; ctx.fillStyle = T.accent; ctx.fillText(`${SITE} ↗`, M, H - 36);
+}

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 128 128"
+   width="128"
+   height="128"
+   fill="none"
+   version="1.1"
+   id="svg14"
+   sodipodi:docname="icon.svg"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <g
+     id="g339"
+     transform="translate(62.703918,3.7322257)">
+    <rect
+       x="-58.703918"
+       y="0.26777425"
+       width="120"
+       height="120"
+       rx="28"
+       fill="#0f172a"
+       id="rect239" />
+    <rect
+       x="-58.703918"
+       y="0.26777425"
+       width="120"
+       height="120"
+       rx="28"
+       stroke="#1e293b"
+       stroke-width="2"
+       id="rect241" />
+    <rect
+       x="-30.703918"
+       y="26.267775"
+       width="14"
+       height="34"
+       fill="#ef4444"
+       id="rect243" />
+    <rect
+       x="-30.703918"
+       y="60.267773"
+       width="14"
+       height="34"
+       fill="#f59e0b"
+       id="rect245"
+       style="fill:#34a435;fill-opacity:1" />
+    <rect
+       x="19.296082"
+       y="26.267775"
+       width="14"
+       height="34"
+       fill="#10b981"
+       id="rect247"
+       style="fill:#3565ec;fill-opacity:1" />
+    <rect
+       x="19.296082"
+       y="60.267773"
+       width="14"
+       height="34"
+       fill="#3b82f6"
+       id="rect249"
+       style="fill:#f7cd37;fill-opacity:1" />
+    <line
+       x1="-44.703918"
+       y1="60.267773"
+       x2="47.296082"
+       y2="60.267773"
+       stroke="#64748b"
+       stroke-width="3"
+       stroke-linecap="round"
+       id="line251" />
+    <circle
+       cx="-44.703918"
+       cy="60.267773"
+       r="3.5"
+       fill="#94a3b8"
+       id="circle253" />
+    <circle
+       cx="47.296082"
+       cy="60.267773"
+       r="3.5"
+       fill="#94a3b8"
+       id="circle255" />
+    <polygon
+       points="32,30 46,30 96,98 82,98 "
+       fill="#f8fafc"
+       id="polygon257"
+       transform="translate(-62.703919,-3.7322257)"
+       style="fill:#b7b7b7;fill-opacity:1" />
+  </g>
+  <defs
+     id="defs18" />
+  <sodipodi:namedview
+     id="namedview16"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="4.6293397"
+     inkscape:cx="32.942063"
+     inkscape:cy="49.251084"
+     inkscape:window-width="1920"
+     inkscape:window-height="1004"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g339" />
+</svg>

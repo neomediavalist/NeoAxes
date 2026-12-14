@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>Support — NeoAxes</title>
+  <meta name="description" content="NeoAxes is free. Here is how to support its developer if you want to." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="site.css" />
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="catalog.css" />
+  <style>
+    .lbl { font: 600 12px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin: 0 0 14px; }
+    .free { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .tile { position: relative; overflow: hidden; border-radius: 16px; padding: 22px; background: var(--paper); border: 1px solid var(--line); }
+    .tile::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: var(--c); }
+    .tile svg, .btc-ic svg { width: 26px; height: 26px; stroke: var(--c); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tile strong { display: block; font: 700 clamp(1.8rem, 3.4vw, 2.4rem)/1 var(--display); letter-spacing: -.04em; margin: 14px 0 6px; }
+    .tile span { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+    .promise { margin: 14px 0 96px; border-radius: 16px; padding: 22px 26px; background: var(--green-soft); color: var(--green-deep); font-size: 15px; line-height: 1.6; display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start; }
+    .promise svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .promise a { text-decoration: underline; text-underline-offset: 3px; }
+    .give { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 56px; }
+    .card { border-radius: 16px; padding: 28px; background: var(--paper); border: 1px solid var(--line); }
+    .btc { box-shadow: inset 6px 0 0 #f7931a; }
+    .btc-head { display: flex; gap: 14px; align-items: center; }
+    .btc-ic { --c: #f7931a; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: rgba(247, 147, 26, .14); }
+    .btc-head h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); letter-spacing: -.03em; }
+    .btc-head p, .card > p { color: var(--muted); font-size: 14px; }
+    .addr { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 22px; }
+    .addr code { flex: 1; min-width: 0; font: 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--canvas); border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; overflow-wrap: anywhere; }
+    .steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 14px; counter-reset: s; }
+    .steps li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; font-size: 14px; line-height: 1.45; counter-increment: s; }
+    .steps li::before { content: counter(s); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; font: 700 13px var(--display); }
+    .steps b { display: block; font: 600 14.5px var(--display); }
+    .steps span { color: var(--muted); }
+    .thanks { margin-top: 20px; font: 600 15px var(--display); color: var(--red); }
+    @media (max-width: 960px) { .free { grid-template-columns: 1fr 1fr; } .give { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><b>Neo</b>Axes</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html#how">How it works</a><a href="index.html#axes">The axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Parties</a><a href="index.html#faq">FAQ</a><a href="changelog.html">Changelog</a><a href="support.html" aria-current="page" style="color:var(--ink);font-weight:500">Support</a>
+    </nav>
+    <button class="round" type="button" aria-label="Toggle dark mode"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
+    <a class="btn" href="quiz.html">Start <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <button class="round burger" aria-label="Open menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.closest('.nav').classList.toggle('open'))"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <header class="head">
+    <h1>Support</h1>
+    <p>NeoAxes is free, and it will stay that way.</p>
+  </header>
+
+  <div class="lbl">Support the developer</div>
+  <div class="give">
+    <section class="card btc" aria-labelledby="btc">
+      <div class="btc-head"><div class="btc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v16M13 4v2M13 18v2M7 6h7a3 3 0 0 1 0 6H7M7 12h8a3 3 0 0 1 0 6H7"/></svg></div><div><h2 id="btc">Send Bitcoin</h2><p>If you enjoy NeoAxes and want to say thanks.</p></div></div>
+      <div class="addr"><code id="addr">fatherlylitter8536@cake.cash</code><button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('addr').textContent).then(() => { this.textContent = 'Copied'; })">Copy</button></div>
+      <p class="thanks">Thank you!</p>
+    </section>
+    <section class="card" aria-labelledby="how">
+      <h2 id="how" style="font-size:19px">What it means</h2>
+      <ol class="steps">
+        <li><div><b>Motivation</b><span>Knowing people enjoy NeoAxes keeps me excited to work on it.</span></div></li>
+        <li><div><b>A thank-you</b><span>A small way to say the time spent on it was worth it.</span></div></li>
+        <li><div><b>Nothing changes for you</b><span>Donate or not, the site stays exactly the same for everyone.</span></div></li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="lbl">You don't have to pay anything</div>
+  <div class="free"><div class="tile" style="--c:var(--green)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/></svg><strong>€0</strong><span>The test, results and catalogues cost nothing.</span></div><div class="tile" style="--c:var(--red)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg><strong>No ads</strong><span>No banners, trackers or sponsored content.</span></div><div class="tile" style="--c:var(--gold)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><strong>No sign-up</strong><span>No account, no email, no password.</span></div><div class="tile" style="--c:var(--blue)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg><strong>Open</strong><span>CC BY-NC-SA 4.0: share and adapt it for free.</span></div></div>
+  <div class="promise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6.5-8 11-8 11z"/></svg><p>Under the <a href="license.html">license</a>, anyone may use, share and adapt NeoAxes for non-commercial purposes without paying anyone. There is no premium version: support is entirely optional and unlocks nothing. Everyone gets the same site.</p></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><span class="logo"><b>Neo</b>Axes</span><small>© 2026 NeoAxes</small><a class="gh" href="https://github.com/neomediavalist/NeoAxes" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></div>
+    <nav aria-label="Project"><b>PROJECT</b><a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a><a href="license.html">License</a><a href="changelog.html">Changelog</a><a href="support.html">Support</a></nav>
+    <nav aria-label="Explore"><b>EXPLORE</b><a href="index.html#axes">Axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Parties</a><a href="quiz.html">Quiz</a></nav>
+  </div>
+</footer>
+</body>
+</html>

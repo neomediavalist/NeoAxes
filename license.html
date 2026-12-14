@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>License — NeoAxes</title>
+  <meta name="description" content="NeoAxes is licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="site.css" />
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="catalog.css" />
+  <style>
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+    .box { border-radius: 14px; padding: 22px; background: var(--canvas); }
+    .box h3 { font-size: 17px; margin-bottom: 12px; }
+    .box ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .box li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 14px; line-height: 1.45; }
+    .box li b { display: block; font-family: var(--display); font-size: 14.5px; }
+    .box li span { color: var(--muted); }
+    .mark { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--display); color: #fff; }
+    .yes .mark { background: #2f7d4f; } .must .mark { background: #b8860b; } .no .mark { background: var(--red); }
+    .note { margin-top: 20px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+    .note a, .links a { text-decoration: underline; text-underline-offset: 3px; }
+    .links { margin-top: 12px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    /* The file is hard-wrapped at ~72 columns with indented clauses, so it needs a monospace font to keep its layout. */
+    .legal { white-space: pre-wrap; font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); margin-top: 20px; overflow-wrap: anywhere;
+      max-height: 60vh; overflow-y: auto; background: var(--canvas); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; }
+    @media (max-width: 960px) { .summary { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><b>Neo</b>Axes</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html#how">How it works</a><a href="index.html#axes">The axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Parties</a><a href="index.html#faq">FAQ</a>
+    </nav>
+    <button class="round" type="button" aria-label="Toggle dark mode"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
+    <a class="btn" href="quiz.html">Start <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <button class="round burger" aria-label="Open menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.closest('.nav').classList.toggle('open'))"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <header class="head">
+    <h1>License</h1>
+    <p>NeoAxes is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International license (CC BY-NC-SA 4.0).</p>
+  </header>
+
+  <section class="panel" aria-labelledby="sum-title">
+    <h2 id="sum-title">In short</h2>
+    <p class="count">A plain-language summary. It is not a substitute for the license text below, which is what applies.</p>
+    <div class="summary">
+      <div class="box yes"><h3>You can</h3><ul>
+        <li><i class="mark" aria-hidden="true">✓</i><div><b>Share</b><span>Copy and redistribute the material in any medium or format.</span></div></li>
+        <li><i class="mark" aria-hidden="true">✓</i><div><b>Adapt</b><span>Remix, transform and build upon the material.</span></div></li>
+        <li><i class="mark" aria-hidden="true">✓</i><div><b>Use it for free</b><span>No royalties, and the permission cannot be revoked as long as you follow the terms.</span></div></li>
+      </ul></div>
+      <div class="box must"><h3>You must</h3><ul>
+        <li><i class="mark" aria-hidden="true">!</i><div><b>Give credit</b><span>Name the creator, link to the license and say whether you made changes.</span></div></li>
+        <li><i class="mark" aria-hidden="true">!</i><div><b>Share alike</b><span>Release anything you build from it under the same license.</span></div></li>
+      </ul></div>
+      <div class="box no"><h3>You cannot</h3><ul>
+        <li><i class="mark" aria-hidden="true">✕</i><div><b>Use it commercially</b><span>Nothing primarily aimed at commercial advantage or payment.</span></div></li>
+        <li><i class="mark" aria-hidden="true">✕</i><div><b>Add restrictions</b><span>No extra terms or technical measures (such as DRM) that stop others doing what the license allows.</span></div></li>
+        <li><i class="mark" aria-hidden="true">✕</i><div><b>Imply endorsement</b><span>Don't suggest the creator supports you or your use.</span></div></li>
+      </ul></div>
+    </div>
+    <p class="note">The license covers NeoAxes' own text, data and code. Flags and portraits are loaded from
+      <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>* and stay under their own licenses, shown on each file's Commons page;
+      the Space Grotesk and DM Sans fonts come from Google Fonts under the SIL Open Font License.</p>
+    <p class="note">* Mostly. A few images come from other websites; for every image, the "Image source" button on its page links to the original.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="full-title">
+    <h2 id="full-title">Full license text</h2>
+    <div class="links"><a href="LICENSE">Plain-text file</a><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode">Official text on creativecommons.org</a></div>
+    <pre class="legal" id="legal" tabindex="0" aria-label="Full license text">Loading the license text…</pre>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><span class="logo"><b>Neo</b>Axes</span><small>© 2026 NeoAxes</small><a class="gh" href="https://github.com/neomediavalist/NeoAxes" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></div>
+    <nav aria-label="Project"><b>PROJECT</b><a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a><a href="license.html">License</a><a href="changelog.html">Changelog</a><a href="support.html">Support</a></nav>
+    <nav aria-label="Explore"><b>EXPLORE</b><a href="index.html#axes">Axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Parties</a><a href="quiz.html">Quiz</a></nav>
+  </div>
+</footer>
+<script>
+  // The page shows the repository's own LICENSE file, so the two can never drift apart.
+  fetch('LICENSE').then((r) => { if (!r.ok) throw r; return r.text(); })
+    .then((t) => { document.getElementById('legal').textContent = t; })
+    .catch(() => { document.getElementById('legal').innerHTML = 'Could not load the text here. <a href="LICENSE">Open the LICENSE file</a>.'; });
+</script>
+</body>
+</html>
