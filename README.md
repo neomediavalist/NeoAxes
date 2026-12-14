@@ -16,23 +16,6 @@
 - **Catalogues:** 269 ideologies in 11 families, 293 states (106 present-day, 187 historical), 791 leaders and 178 parties, each with its own page.
 - **Private:** everything runs in your browser. No accounts, no tracking, nothing is sent anywhere.
 
-## Running it locally
-
-It is a static site with no build step and no dependencies. Serve the folder with any web server (opening `index.html` directly won't work, because the pages use JavaScript modules):
-
-```bash
-npm start
-```
-
-Then open http://localhost:8765.
-
-## Development
-
-- `npm test` runs the tests for the data and the scoring.
-- `npm run sitemap` rebuilds `sitemap.xml` after adding ideologies, states, leaders or parties.
-
-All content lives in `data.js`, and the scoring in `score.js`.
-
 ## License
 
 NeoAxes is licensed under [CC BY-NC-SA 4.0](LICENSE): you can share and adapt it for non-commercial purposes, as long as you give credit and share alike. Flags, portraits and logos come mostly from Wikimedia Commons and keep their own licenses; each image's page links to its source.
