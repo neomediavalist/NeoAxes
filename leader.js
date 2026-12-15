@@ -1,6 +1,7 @@
 import { ERAS, FAMILIES, LEADERS, PARTIES, PROFILES, STATES, applyReligion, religionBonus } from './data.js';
 import { rankProfiles } from './score.js';
-import { axisBars, distinctionCards, compass, ideologyCards, stateCards, leaderCards, faceHtml, sourceLink, notFound, mountDetail, closest, religionCard } from './detail.js';
+import { axisBars, distinctionCards, compass, ideologyCards, stateCards, leaderCards, faceHtml, sourceLink, notFound, mountDetail, closest, religionCard, lastResult } from './detail.js';
+import { SEARCH, mountPicker } from './picker.js';
 
 const slug = new URLSearchParams(location.search).get('id');
 const l = LEADERS.find((x) => x.slug === slug);
@@ -10,17 +11,20 @@ else {
   applyReligion(l.religion); // faith-neutral ideologies take on this one's faith, as they do for the quiz-taker
   const ideologies = rankProfiles(l.vector, PROFILES, religionBonus(l.religion, l.vector));
   const others = rankProfiles(l.vector, LEADERS.filter((x) => x !== l));
-  const states = rankProfiles(l.vector, STATES);
+  const states = rankProfiles(l.vector, STATES, religionBonus(l.religion, l.vector));
   const fam = FAMILIES[ideologies[0].family];
   document.body.style.cssText = `--c:${fam.c};--bg:${fam.bg}`;
   const home = STATES.find((s) => s.name === l.place);
+  const [query, scores] = lastResult().split('#'); // your saved result
+  const compare = scores ? `compare.html${query ? `${query}&` : '?'}vs=${l.slug}#${scores}` : 'quiz.html';
 
   mountDetail({
     title: `${l.name} — political profile on the 14 axes`,
     description: `${l.name}, ${l.role.toLowerCase()} of ${l.place} (${l.years}). Their position on the 14 NeoAxes axes and closest ideologies.`,
     hero: `<article class="panel hero">
       <div class="hero-main"><span class="tag">${ERAS[l.era]}</span><h1>${l.name}</h1><p>${l.role} · ${home ? `<a href="state.html?id=${home.slug}">${l.place}</a>` : l.place} · ${l.years}</p>
-        <a class="btn" href="quiz.html">Compare with me</a></div>
+        <a class="btn" href="${compare}">Compare with me</a>
+        <details class="vs-other"><summary class="btn">Compare with another leader</summary>${SEARCH}</details></div>
       <aside class="hero-side">
         ${faceHtml(l, 150)}
         ${sourceLink(l.portrait)}
@@ -38,4 +42,5 @@ else {
       ['others', 'Leaders', 'Nearest leaders', leaderCards(others.slice(0, 3))],
     ],
   });
+  mountPicker(others, { leader: l.slug });
 }

@@ -1,20 +1,18 @@
 import { AXES, QUESTIONS, ANSWERS, RELIGIONS, applyReligion } from './data.js';
-import { scoreAxes, intensity } from './score.js';
+import { drawQuestions, scoreAxes, intensity } from './score.js';
 import { poleIcon, logoIcon } from './detail.js';
 
 const $ = (id) => document.getElementById(id);
-// Quiz length from ?n=: QUICK = one statement per pole, STANDARD = the standard set, DEEP = adds the `deep` ones.
+// Quiz length from ?n=: one (QUICK), two (STANDARD) or four (DEEP) statements per pole, drawn at random each time.
 const N = Number(new URLSearchParams(location.search).get('n'));
 const CUSTOM = new URLSearchParams(location.search).has('custom');
 const QUICK = 2 * AXES.length, STANDARD = 4 * AXES.length, DEEP = 8 * AXES.length;
-const ALL_QS = QUESTIONS.filter((q) => !q.spare && (N === DEEP || !q.deep))
-  .filter((q, k, all) => N !== QUICK || all.findIndex((x) => x.axis === q.axis && x.toward === q.toward) === k);
-for (let k = ALL_QS.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [ALL_QS[k], ALL_QS[j]] = [ALL_QS[j], ALL_QS[k]]; }
+const ALL_QS = drawQuestions(QUESTIONS, N === QUICK ? 1 : N === DEEP ? 4 : 2);
 let QS = ALL_QS; // minus the axes the picked religion fixes (atheism, antitheism)
 const answers = [];
 let i = 0;
 let religion;
-let advancing = false; // set during the auto-advance pause, so a double click can't skip a question
+let advancing = false; // set during the auto-advance pause, so a second click can't skip a question
 
 const AXIS = Object.fromEntries(AXES.map((a, k) => [a.id, { ...a, n: k + 1 }]));
 const TONES = ['agree', 'agree', '', 'disagree', 'disagree'];
@@ -58,6 +56,14 @@ $('religions').addEventListener('click', (e) => {
   showQuestion();
 });
 
+// The home page shows your last result; with storage blocked, the result page must still open.
+// `q` is the question count shown on the share image, or 'custom'.
+function openResult(q, hash) {
+  const result = `?q=${q}#${hash}`;
+  try { localStorage.setItem('neoaxes:last', result); } catch {}
+  location.assign('result.html' + result);
+}
+
 const custom = {};
 const sliderColor = (a, v) => intensity(v) === 'Balanced' ? '#8a909c' : a.colors[v >= 50 ? 1 : 0];
 const sliderLabel = (a, v) => intensity(v) === 'Balanced' ? 'Balanced' : `${v >= 50 ? v : 100 - v}% ${v >= 50 ? a.right : a.left}`;
@@ -80,8 +86,7 @@ $('sliders').addEventListener('input', (e) => {
 $('custom-back').addEventListener('click', () => { $('custom-step').hidden = true; $('faith-step').hidden = false; });
 $('custom-save').addEventListener('click', () => {
   const hash = AXES.map((a) => religion?.sets?.[a.id] ?? custom[a.id] ?? 50).join(',') + (religion?.icon ? ';' + religion.id : '');
-  localStorage.setItem('neoaxes:last', hash);
-  location.assign('result.html?q=custom#' + hash); // the share image says "Custom" instead of a question count
+  openResult('custom', hash);
 });
 
 $('segs').innerHTML = AXES.map(() => '<span><i style="width:0%"></i></span>').join('');
@@ -113,8 +118,7 @@ function go(step) {
   else {
     const user = { ...scoreAxes(AXES, QS, answers), ...religion?.sets };
     const hash = AXES.map((a) => user[a.id]).join(',') + (religion?.icon ? ';' + religion.id : '');
-    localStorage.setItem('neoaxes:last', hash); // the home page shows your last result
-    location.assign(`result.html?q=${QS.length}#` + hash); // ?q= is the question count shown on the share image
+    openResult(QS.length, hash);
   }
 }
 
@@ -128,9 +132,10 @@ $('answers').addEventListener('click', (e) => {
     setTimeout(() => { advancing = false; go(1); }, 180); // brief pause so the choice is seen
   }
 });
-// Switch: swap in an unused statement on the same axis and pole (spares, plus deep ones in shorter quizzes); scoring stays balanced.
+// Switch: swap in an unused statement on the same axis and pole; scoring stays balanced.
 const shown = new Set();
 $('switch-btn').addEventListener('click', () => {
+  if (advancing) return;
   const pool = QUESTIONS.filter((q) => q.axis === QS[i].axis && q.toward === QS[i].toward && !QS.includes(q));
   shown.add(QS[i]);
   if (pool.every((q) => shown.has(q))) pool.forEach((q) => shown.delete(q));
@@ -139,8 +144,9 @@ $('switch-btn').addEventListener('click', () => {
   answers[i] = undefined;
   showQuestion();
 });
-$('next').addEventListener('click', () => answers[i] !== undefined && go(1));
+$('next').addEventListener('click', () => !advancing && answers[i] !== undefined && go(1));
 $('back').addEventListener('click', () => {
+  if (advancing) return;
   if (i > 0) return go(-1);
   $('quiz').hidden = true; $('faith-step').hidden = false;
 });
@@ -153,5 +159,5 @@ $('help-btn').addEventListener('click', (e) => {
 $('restart-top').addEventListener('click', () => location.assign(location.pathname + location.search));
 
 // Links to results from before they had their own page (quiz.html#n,n,...) still open them.
-if (new RegExp(`^#\\d+(,\\d+){${AXES.length - 2},${AXES.length - 1}}$`).test(location.hash)) location.replace('result.html' + location.hash);
+if (new RegExp(`^#\\d+(,\\d+){${AXES.length - 1}}$`).test(location.hash)) location.replace('result.html' + location.hash);
 else $(CUSTOM || [QUICK, STANDARD, DEEP].includes(N) ? 'faith-step' : 'length-step').hidden = false;

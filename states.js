@@ -1,13 +1,13 @@
-import { STATES } from './data.js';
+import { STATES, STATE_KINDS as KIND, US_STATES } from './data.js';
 import { flagHtml } from './detail.js';
 import { mountCatalog, esc } from './catalog.js';
 
-const KIND = { present: 'Present-day state', historical: 'Historical regime' };
+const ITEMS = [...STATES, ...US_STATES];
 document.getElementById('subtitle').textContent =
-  `${STATES.length} present-day states and historical regimes, each placed on all 14 axes.`;
+  `${ITEMS.length} present-day states, historical regimes and US states, each placed on all 14 axes.`;
 
 mountCatalog({
-  items: STATES,
+  items: ITEMS,
   groups: Object.entries(KIND).map(([key, name]) => ({ key, name, match: (s) => s.kind === key })),
   allTitle: 'All states',
   empty: 'No state or regime matches your search.',

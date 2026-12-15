@@ -13,8 +13,25 @@
 - **Religion:** pick from 9 faiths, which shape the wording and the matching.
 - **Result page:** axis profile, closest ideologies, political compass, values, ideal government, ideological timeline, a world map of compatible states, and where you disagree most.
 - **Sharing:** the result lives in its link, and can be downloaded as a vertical or horizontal image.
-- **Catalogues:** 269 ideologies in 11 families, 293 states (106 present-day, 187 historical), 791 leaders and 178 parties, each with its own page.
-- **Private:** everything runs in your browser. No accounts, no tracking, nothing is sent anywhere.
+- **Catalogues:** 285 ideologies in 12 families, 449 states (206 present-day, 243 historical), the 50 US states, 847 leaders and 185 parties, each with its own page.
+- **Private:** everything runs in your browser. No accounts, no tracking, and the developer doesn't receive or store your data anywhere.
+
+## Running it locally
+
+It is a static site with no build step and no dependencies. Serve the folder with any web server (opening `index.html` directly won't work, because the pages use JavaScript modules):
+
+```bash
+npm start
+```
+
+Then open http://localhost:8765.
+
+## Development
+
+- `npm test` runs the tests for the data and the scoring.
+- `npm run sitemap` rebuilds `sitemap.xml` after adding ideologies, states, leaders or parties.
+
+All content lives in `data.js`, and the scoring in `score.js`.
 
 ## License
 

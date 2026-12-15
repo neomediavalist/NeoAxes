@@ -1,10 +1,6 @@
 .head { padding: 64px 0 28px; }
 .head h1 { font-size: clamp(2.6rem, 6vw, 4.25rem); line-height: 1.05; letter-spacing: -.04em; }
 .head p { color: var(--muted); margin-top: 10px; }
-.search { margin-top: 28px; position: relative; max-width: 360px; }
-.search input { width: 100%; font: inherit; font-size: 14px; padding: 12px 18px 12px 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
-.search input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
-.search .ico { position: absolute; left: 15px; top: 50%; translate: 0 -50%; color: var(--muted); width: 16px; }
 .chips { display: flex; gap: 8px; margin-top: 16px; overflow-x: scroll; padding-bottom: 12px; scrollbar-width: auto; scrollbar-color: #8a909c #e3e6ec; }
 .chips::-webkit-scrollbar { height: 14px; }
 .chips::-webkit-scrollbar-track { background: #e3e6ec; border-radius: 7px; }

@@ -1,4 +1,11 @@
 
+/** A random set in random order, with `perPole` statements for each pole of each axis so the scoring stays balanced. */
+export function drawQuestions(questions, perPole) {
+  const all = [...questions], taken = {};
+  for (let k = all.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [all[k], all[j]] = [all[j], all[k]]; }
+  return all.filter((q) => (taken[q.axis + q.toward] = (taken[q.axis + q.toward] ?? 0) + 1) <= perPole);
+}
+
 /** answers[i] = 0..1 agreement for questions[i] (undefined = skipped). Returns {axisId: 0..100 toward right pole}. */
 export function scoreAxes(axes, questions, answers) {
   const sum = {}, n = {};
@@ -18,11 +25,23 @@ export function similarity(u, t) {
   return Math.round(100 * (1 - Math.sqrt(ms)));
 }
 
+const clamp = (v) => Math.max(0, Math.min(100, v)); // a religion bonus can push a score past either end
+
 /** `bonus(religion)` nudges same-faith entities up and other faiths down (see religionBonus in data.js). */
 export function rankProfiles(user, profiles, bonus = () => 0) {
   return profiles
-    .map((p) => ({ ...p, score: Math.max(0, Math.min(100, similarity(user, p.vector) + bonus(p.religion))) }))
+    .map((p) => ({ ...p, score: clamp(similarity(user, p.vector) + bonus(p.religion)) }))
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+}
+
+/**
+ * Several people's rankings of the same items as one: each item gets `scores` (one per ranking) and `score`, the lowest
+ * of them, so only items close to everyone come first.
+ */
+export function together(first, ...rest) {
+  const others = rest.map((list) => new Map(list.map((x) => [x.slug, x.score]))), sum = (x) => x.scores.reduce((a, b) => a + b);
+  return first.map((x) => { const scores = [x.score, ...others.map((o) => o.get(x.slug))]; return { ...x, scores, score: Math.min(...scores) }; })
+    .sort((a, b) => b.score - a.score || sum(b) - sum(a) || a.name.localeCompare(b.name));
 }
 
 export function intensity(value) {
@@ -51,7 +70,7 @@ export function alsoClose(user, items, exclude, bonus = () => 0) {
       if (!best || score > best.score) best = { dim, item, score };
     }
     if (best) picked.add(best.item);
-    return best;
+    return best && { ...best, score: clamp(best.score) };
   }).filter(Boolean);
 }
 

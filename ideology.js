@@ -29,10 +29,10 @@ else {
     sections: [
       ['profile', '14 axes', 'Profile on the 14 axes', axisBars(p.vector)],
       ['distinction', 'Distinction', `What sets ${p.name} apart`, distinctionCards(p, PROFILES, 'ideologies')],
-      ['states', 'States', 'Closest states', stateCards(rankProfiles(p.vector, STATES).slice(0, 3))],
+      ['states', 'States', 'Closest states', stateCards(rankProfiles(p.vector, STATES, faith).slice(0, 3))],
       ['compass', 'Compass', 'Political compass', compass(p.vector, fam.name)],
       ['others', 'Ideologies', 'Nearest ideologies', ideologyCards(others.slice(0, 3))],
-      ['leaders', 'Leaders', 'Closest leaders', leaderCards(rankProfiles(p.vector, LEADERS).slice(0, 3))],
+      ['leaders', 'Leaders', 'Closest leaders', leaderCards(rankProfiles(p.vector, LEADERS, faith).slice(0, 3))],
     ],
   });
 }

@@ -1,7 +1,8 @@
-import { AXES, ERAS, FAMILIES, PROFILES, religionBonus } from './data.js';
+import { AXES, ERAS, MODERN_ERAS, FAMILIES, PROFILES, religionBonus } from './data.js';
 import { rankProfiles, similarity } from './score.js';
 import { drawCabinet } from './card.js';
 import { faceHtml, word } from './detail.js';
+import { esc } from './catalog.js';
 
 // [role, axes the portfolio is judged on]; the first two seats are judged on all axes (your closest leaders overall).
 const CABINET = [
@@ -15,8 +16,7 @@ const CABINET = [
   ['Minister of the environment', ['eco']],
   ['Minister of science and technology', ['tech']],
 ];
-const MODERN = new Set(['coldwar', 'post1991']);
-const POOLS = [['all', 'All eras', () => true], ['modern', 'Modern', (x) => MODERN.has(x.era)], ['historical', 'Historical', (x) => !MODERN.has(x.era)],
+const POOLS = [['all', 'All eras', () => true], ['modern', 'Modern', (x) => MODERN_ERAS.has(x.era)], ['historical', 'Historical', (x) => !MODERN_ERAS.has(x.era)],
   ...Object.entries(ERAS).map(([era, label]) => [era, label, (x) => x.era === era])];
 const AXIS = Object.fromEntries(AXES.map((a) => [a.id, a]));
 // A leader's ideology family, as on their own page (without applyReligion, which would retint this page's ideologies).
@@ -42,19 +42,22 @@ export function governmentSection() {
   </div>`;
 }
 
-function preview(url) {
+function preview(url, title) {
+  title = esc(title); // may hold names typed by visitors
   const dlg = document.createElement('dialog');
   dlg.className = 'popup gv-preview';
-  dlg.innerHTML = `<button class="pop-x" type="button" aria-label="Close">✕</button><h2>Your ideal government</h2>
-    <img src="${url}" alt="Your ideal government as an image"><a class="btn" href="${url}" download="neoaxes-government.png">Download image</a>`;
+  dlg.innerHTML = `<button class="pop-x" type="button" aria-label="Close">✕</button><h2>${title}</h2>
+    <img src="${url}" alt="${title} as an image"><a class="btn" href="${url}" download="neoaxes-government.png">Download image</a>`;
   dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.pop-x')) dlg.close(); });
   dlg.addEventListener('close', () => { dlg.remove(); URL.revokeObjectURL(url); });
   document.body.append(dlg);
   dlg.showModal();
 }
 
-/** `leaders` is ranked against `user`; `open(leader)` shows a leader's popup; `color` tints the downloaded image (your family's colour), `questions` goes in its header. */
-export function mountGovernment(root, user, leaders, open, color, questions) {
+/** `leaders` is ranked against `user`; `open(leader)` shows a leader's popup; `color` tints the downloaded image (your family's colour), `questions` goes in its header.
+ *  `partner` (optional): { colors, title }: the family colours of whoever you govern with, and the image's heading; `user` is then the middle ground between all of you. `theirs`: it is between two leaders, you are not one of them. */
+export function mountGovernment(root, user, leaders, open, color, questions, partner) {
+  const whose = partner ? 'Middle' : 'You', ground = `${partner?.theirs ? 'their' : 'your'} middle ground`;
   const fit = (k, x) => {
     const keys = CABINET[k][1];
     return keys ? similarity(Object.fromEntries(keys.map((id) => [id, user[id]])), x.vector) : x.score;
@@ -81,7 +84,7 @@ export function mountGovernment(root, user, leaders, open, color, questions) {
     const split = AXES.map((a) => { const v = seats.map((x) => x.vector[a.id]); return [a, Math.max(...v) - Math.min(...v)]; }).sort((p, q) => q[1] - p[1])[0];
     const eras = new Set(seats.map((x) => x.era)).size;
     root.querySelector('.gv-stats').innerHTML = [
-      ['Fit with you', `${m}%`, 'how close each minister is to you on their portfolio'],
+      [partner ? `Fit with ${ground}` : 'Fit with you', `${m}%`, `how close each minister is to ${partner ? ground : 'you'} on their portfolio`],
       ['Cabinet unity', `${unity}%`, 'how much the ministers agree with each other'],
       ['Most divided on', split[0].label, `${split[1]} points between the furthest two`],
       ['Eras at the table', eras, eras === 1 ? 'one period of history' : 'periods of history'],
@@ -101,9 +104,9 @@ export function mountGovernment(root, user, leaders, open, color, questions) {
     const rows = (keys ?? AXES.map((a) => a.id).sort((a, b) => Math.abs(user[b] - x.vector[b]) - Math.abs(user[a] - x.vector[a])).slice(0, 3));
     root.querySelector('.gv-seat').innerHTML = `<small class="gv-role">${role}</small>
       <div class="gv-who">${faceHtml(x, 72)}<div><b>${x.name}</b><span>${x.role}, ${x.place}</span><span>${x.years} · ${ERAS[x.era]}</span></div><em>${fit(sel, x)}%</em></div>
-      <p class="gv-why">${keys ? 'Judged on this portfolio’s axes:' : 'Judged on all 14 axes. Where you differ most:'}</p>
+      <p class="gv-why">${keys ? 'Judged on this portfolio’s axes:' : 'Judged on all 14 axes. Where ' + (partner ? `they differ most from ${ground}:` : 'you differ most:')}</p>
       ${rows.map((id) => `<div class="gv-ax" style="--pc:${AXIS[id].colors[+(user[id] >= 50)]}">
-        <div><b>${AXIS[id].label}</b><span>You: ${word(user, id)} · ${x.name.split(' ').at(-1)}: ${word(x.vector, id)}</span></div>
+        <div><b>${AXIS[id].label}</b><span>${whose}: ${word(user, id)} · ${x.name.split(' ').at(-1)}: ${word(x.vector, id)}</span></div>
         <i><u class="m" style="left:${x.vector[id]}%"></u><u class="y" style="left:${user[id]}%"></u></i></div>`).join('')}
       <div class="gv-btns"><button type="button" data-act="next">Next candidate ↻</button><button type="button" data-act="open">View profile</button></div>
       ${alt.length ? `<p class="gv-why">Also in the running</p><div class="gv-alt">${alt.map((c) =>
@@ -131,9 +134,9 @@ export function mountGovernment(root, user, leaders, open, color, questions) {
       const canvas = document.createElement('canvas');
       try {
         await drawCabinet(canvas, color, seats.map((x, k) => ({ role: CABINET[k][0], person: x, fit: fit(k, x), family: familyOf(x),
-          detail: CABINET[k][1] ? CABINET[k][1].map((id) => AXIS[id].label).join(' · ') : `${x.years} · ${ERAS[x.era]}` })), questions);
+          detail: CABINET[k][1] ? CABINET[k][1].map((id) => AXIS[id].label).join(' · ') : `${x.years} · ${ERAS[x.era]}` })), questions, partner);
         const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
-        preview(URL.createObjectURL(blob));
+        preview(URL.createObjectURL(blob), partner ? partner.title : 'Your ideal government');
         b.textContent = 'Download image';
       } catch { b.textContent = 'Could not draw'; setTimeout(() => { b.textContent = 'Download image'; }, 1500); }
       b.disabled = false;

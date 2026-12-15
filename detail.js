@@ -1,6 +1,7 @@
-import { AXES, FAMILIES, commonsUrl, imageSource, findReligion } from './data.js';
+import { AXES, FAMILIES, commonsUrl, imageSource, findReligion, readScores } from './data.js';
 import { intensity, individualism, religiosity } from './score.js';
 import { distinction } from './distinction.js';
+import { INNER, VALUE_DESC } from './values.js';
 
 const byId = Object.fromEntries(AXES.map((a) => [a.id, a]));
 
@@ -12,6 +13,15 @@ function lean(vector, axis) {
 export const poleIcon = (path) =>
   `<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 export const logoIcon = (file) => `<img class="picon" src="${commonsUrl(file, 120)}" alt="">`;
+
+/** Your last result as the end of a result.html address ('?q=56#35,60,…;catholic'), or '' when there is none. */
+export function lastResult() {
+  let last;
+  try { last = localStorage.getItem('neoaxes:last'); } catch {} // storage blocked: no last result
+  if (!last) return '';
+  if (!last.includes('#')) last = '#' + last; // saved before the question count was kept
+  return readScores(last.split('#').at(-1).split(';')[0]) ? last : '';
+}
 
 export function religionCard(x) {
   if (!x.religion) return '';
@@ -52,29 +62,56 @@ export function distinctionCards(item, pool, noun, you = false) {
   </div>`;
 }
 
-export function compass(vector, politically) {
+/** `others` (optional) = [{ name, vector, politically, face }]: more people on the same compass, shown by their face, or without one everybody goes by name; `me` is what to call you. */
+export function compass(vector, politically, others = [], me = 'You') {
+  const everyone = [{ name: me, vector, politically }, ...others];
+  // Everyone on one chart; `at(v)` gives the place of vector v as [left, top] in %.
+  const spots = (cls, at) => {
+    const places = everyone.map((p) => at(p.vector));
+    const mark = ([x, y]) => `<span class="${cls}" style="${cls === 'marker' ? `left:${x}%;` : ''}top:${y}%"></span>`;
+    if (!others.length) return mark(places[0]);
+    if (others[0].face) return `${mark(places[0])}<span class="cface" style="left:${places[1][0]}%;top:${places[1][1]}%">${others[0].face}</span>`;
+    // The highest one's name goes above, the lowest one's below and a third one's beside, so names never overlap.
+    const order = places.map((_, k) => k).sort((a, b) => places[a][1] - places[b][1]);
+    const where = (k) => (order[0] === k ? ' up' : order.at(-1) === k ? '' : places[k][0] < 50 ? ' mid' : ' mid left');
+    return places.map(mark).join('') + everyone.map(({ name }, k) =>
+      `<b class="cname${where(k)}" style="left:${places[k][0]}%;top:${places[k][1]}%;--x:${-places[k][0]}%" title="${name}">${name}</b>`).join('');
+  };
+  const also = others.map((o) => `; ${o.name}: economy ${o.vector.econ}% market, authority ${o.vector.auth}% order, ${o.vector.social}% traditional, ${individualism(o.vector)}% individual, ${religiosity(o.vector)}% religious`).join('');
+  const fact = (title, of) => `<div class="fact"><small>${title}</small>${everyone.map((p) => `<b>${others.length ? `${p.name}: ` : ''}${of(p)}</b>`).join('')}</div>`;
   return `<div class="compass">
     <div class="grid-wrap">
       <div class="cmp">
-        <div class="grid-box" role="img" aria-label="Compass position: economy ${vector.econ}% market, authority ${vector.auth}% order">
+        <div class="grid-box" role="img" aria-label="Compass position: economy ${vector.econ}% market, authority ${vector.auth}% order${also}">
           <span class="gl t">AUTHORITY</span><span class="gl b">LIBERTY</span><span class="gl l">LEFT</span><span class="gl r">RIGHT</span>
-          <span class="marker" style="left:${vector.econ}%;top:${100 - vector.auth}%"></span></div>
+          ${spots('marker', (v) => [v.econ, 100 - v.auth])}</div>
         <div class="vscale" role="img" aria-label="Culture: ${vector.social}% traditional">
           <span class="vl top">CONSERVATIVE</span><span class="vl bot">PROGRESSIVE</span>
-          <span class="vmark" style="top:${100 - vector.social}%"></span></div>
+          ${spots('vmark', (v) => [50, 100 - v.social])}</div>
         <div class="vscale coll" role="img" aria-label="${individualism(vector)}% individual">
           <span class="vl top">COLLECTIVE</span><span class="vl bot">INDIVIDUAL</span>
-          <span class="vmark" style="top:${individualism(vector)}%"></span></div>
+          ${spots('vmark', (v) => [50, individualism(v)])}</div>
         <div class="vscale rel" role="img" aria-label="${religiosity(vector)}% religious">
           <span class="vl top">RELIGIOUS</span><span class="vl bot">SECULAR</span>
-          <span class="vmark" style="top:${100 - religiosity(vector)}%"></span></div>
+          ${spots('vmark', (v) => [50, 100 - religiosity(v)])}</div>
       </div></div>
     <div class="facts">
-      <div class="fact"><small>Politically</small><b>${politically}</b></div>
-      <div class="fact"><small>Economically</small><b>${word(vector, 'econ')}</b></div>
-      <div class="fact"><small>Socially</small><b>${word(vector, 'social')}</b></div>
+      ${fact('Politically', (p) => p.politically)}
+      ${fact('Economically', (p) => word(p.vector, 'econ'))}
+      ${fact('Socially', (p) => word(p.vector, 'social'))}
     </div></div>`;
 }
+
+/** One value (from approximateValues) as a pill that opens its explanation; `id` must be unique on the page. */
+export function valuePill(x, id) {
+  const f = FAMILIES[x.family];
+  return `<button type="button" class="val" popovertarget="${id}" style="--c:${f.c};--bg:${f.bg}"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${x.icon}"/>${x.inner ? `<path transform="translate(${INNER.x} ${INNER.y}) scale(${INNER.scale})" style="stroke-width:3.6" d="${x.inner}"/>` : ''}</svg></span>
+    <div><small>${x.label} · <i>${f.name}</i></small><b>${x.value}</b></div></button>
+    <div popover id="${id}" class="vpop" style="--c:${f.c}"><small>${x.label} · ${f.name}</small><b>${x.value}</b><p>${VALUE_DESC[x.value]}</p></div>`;
+}
+
+// Families in the order they go round the spectra wheel.
+export const SPOKES = ['third-way', 'hard-right', 'right', 'libertarian', 'right-anarchist', 'accelerationist', 'centre', 'post-left', 'anarchist', 'left-libertarian', 'left', 'radical-left'];
 
 export function ideologyCards(ranked, note = (x) => `${x.score}% match`) {
   return `<div class="others">${ranked.map((x) => {
@@ -83,7 +120,7 @@ export function ideologyCards(ranked, note = (x) => `${x.score}% match`) {
   }).join('')}</div>`;
 }
 
-const initials = (name) => name.split(/\s+/).filter((w) => /^[A-ZÀ-Ý]/.test(w)).slice(0, 2).map((w) => w[0]).join('');
+export const initials = (name) => name.split(/\s+/).filter((w) => /^\p{Lu}/u.test(w)).slice(0, 2).map((w) => w[0]).join('') || [...name][0]?.toUpperCase() || '';
 
 // Portraits come from Wikimedia Commons, framed on the face via l.face = [left, top, width] (% of the circle).
 // If one fails to load, an initials circle takes its place.
@@ -159,7 +196,8 @@ export const closest = (x, kind) => `<a class="mini-card" href="${kind}.html?id=
 
 export function mountDetail({ title, description, hero, sections, cta: box }) {
   document.title = `${title} | NeoAxes`;
-  document.head.insertAdjacentHTML('beforeend', `<meta name="description" content="${description}">`);
+  const meta = document.querySelector('meta[name="description"]') ?? document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'description' }));
+  meta.content = description;
   document.getElementById('app').innerHTML = `
     ${hero}
     <div class="body">

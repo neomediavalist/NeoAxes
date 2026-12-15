@@ -46,10 +46,12 @@ p { margin: 0; }
 .foot nav { display: grid; align-content: start; gap: 8px; text-align: right; font-size: 13.5px; }
 .foot nav b { font: 600 10px var(--display); letter-spacing: .14em; color: var(--faint); margin-bottom: 8px; }
 
-@media (max-width: 960px) {
+@media (max-width: 1200px) { /* below this the menu links no longer fit on one line */
   .nav-links, .nav .pill, .nav .round, .nav .btn { display: none; }
   .nav .burger { display: grid; }
   .nav.open .nav-links { display: grid; position: absolute; top: 72px; left: 0; right: 0; padding: 16px 24px; gap: 14px; background: var(--canvas); border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 960px) {
   .foot .wrap { grid-template-columns: 1fr 1fr; gap: 40px; }
   .foot .wrap > :first-child { grid-column: 1 / -1; }
 }
@@ -58,6 +60,10 @@ p { margin: 0; }
 .face img { position: absolute; max-width: none; height: auto; }
 .face.mono { display: grid; place-items: center; background: var(--green); color: var(--canvas); font-family: var(--display); font-weight: 700; box-shadow: none; }
 
+.search { margin-top: 28px; position: relative; max-width: 360px; }
+.search input { width: 100%; font: inherit; font-size: 14px; padding: 12px 18px 12px 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.search input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.search .ico { position: absolute; left: 15px; top: 50%; translate: 0 -50%; color: var(--muted); width: 16px; }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --green: #3d63c4; --green-deep: #a9bdf0; --green-soft: #1a2540; --blue: #6d8fe0;
@@ -79,7 +85,7 @@ p { margin: 0; }
 /* Theme toggle: always reachable, also on phones where the other nav buttons hide. */
 .nav .round[aria-label="Toggle dark mode"] { cursor: pointer; }
 .nav .btn + .round { margin-left: -12px; }
-@media (max-width: 960px) {
+@media (max-width: 1200px) {
   .nav .round[aria-label="Toggle dark mode"] { display: grid; margin-left: auto; }
   .nav .burger { margin-left: 0; }
   .nav .btn + .round { margin-left: -12px; }

@@ -43,6 +43,18 @@
     .feat .ic svg { width: 22px; height: 22px; stroke: var(--green); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .feat b { display: block; font: 600 15px var(--display); margin-bottom: 3px; }
     .feat span { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+    .feat:has(button) { position: relative; } .feat:has(button):hover { border-color: var(--green); }
+    .feat button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+    .feat button::after { content: ""; position: absolute; inset: 0; border-radius: 16px; } /* the whole card is clickable */
+    .feat:has(button) span::after { content: "See all →"; display: block; margin-top: 8px; font-weight: 600; color: var(--green); }
+    .feat button:focus-visible { outline: none; } .feat button:focus-visible::after { outline: 2px solid var(--green); }
+    .added { position: fixed; inset: 0; margin: auto; width: min(520px, calc(100vw - 32px)); height: fit-content; max-height: min(640px, calc(100dvh - 48px)); overflow: auto; padding: 28px; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 70px rgba(0, 0, 0, .25); }
+    .added::backdrop { background: rgba(16, 16, 16, .35); backdrop-filter: blur(2px); }
+    .added h3 { font-size: 24px; letter-spacing: -.02em; padding-right: 44px; }
+    .added .x { position: absolute; top: 22px; right: 22px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: inherit; cursor: pointer; }
+    .added ul { list-style: none; margin: 14px 0 0; padding: 0; } .added li + li { border-top: 1px solid var(--line); }
+    .added a { display: block; padding: 10px 0; } .added a:hover b { text-decoration: underline; }
+    .added b { display: block; font: 600 15px var(--display); } .added small { color: var(--muted); font-size: 13px; }
     @media (max-width: 960px) { .stats, .split2 { grid-template-columns: 1fr 1fr; } .feats { grid-template-columns: 1fr; } .split2 { grid-template-columns: 1fr; } .tl { padding-left: 0; } .tl::before { display: none; } .ver { position: static; margin-bottom: 12px; } }
   </style>
 </head>
@@ -65,6 +77,317 @@
     <p>What changed in each version of NeoAxes.</p>
   </header>
 
+  <section class="tl" aria-labelledby="v1-1">
+    <div class="ver" aria-hidden="true">1.1</div>
+    <div class="ver-head"><h2 id="v1-1">Version 1.1</h2></div>
+
+    <div class="lbl">New in the catalogues</div>
+    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg></div><div><b><button type="button" popovertarget="new-ideologies">16 new ideologies</button></b><span>Ten are in a new 12th family, Post-left, from Egoist Anarchism to Tiqqunism. Post-Left Anarchy moved there too. Six more join other families, including Islamic Democracy and Muslim Liberalism.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div><div><b><button type="button" popovertarget="new-leaders">56 new leaders</button></b><span>The main leaders of the First World War, from Wilhelm II to Nikolai II, plus Rumi, Dorothy Day, J. R. R. Tolkien, Ron Paul and others.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/></svg></div><div><b><button type="button" popovertarget="new-groups">7 new groups</button></b><span>Post-left groups, listed with the parties, including the Bonnot Gang, CrimethInc. and The Invisible Committee.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg></div><div><b><button type="button" popovertarget="new-states">156 new states</button></b><span>Every present-day country is now in, plus 43 Cold War and 13 First World War states. Gaza is separate from Palestine, and the UK button on the map splits it into its four nations.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg></div><div><b><button type="button" popovertarget="us-states">50 US states</button></b><span>See the closest ones on your result page and in its image, or press US on the world map to split the country into its states.</span></div></div></div>
+
+    <div class="lbl">Improvements</div>
+    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></div><div><b>New questions each time</b><span>Every quiz now draws a different set from all 168 statements, still balanced across the 14 axes.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.6-3.5 2.6-5 5.5-5s4.9 1.5 5.5 5M15 14c3.5-.3 5.9 1.5 6.5 5"/></svg></div><div><b>Compare with a leader or friends</b><span>Pick a leader, or paste the links of one or two friends, for a page about all of you: one shared image, all 14 axes, and who is close to everyone. Any two leaders can be compared too, from a leader’s page.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></div><div><b>Your contradictions</b><span>See which of your views rarely go together, and which ideologies share them.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></div><div><b>Better result images</b><span>They show who is closest to you politically, economically and socially, and each value has its family's colour.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></div><div><b>Modern and historical together</b><span>Your closest leaders, states and parties have a new “All” tab.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></div><div><b>Better matching</b><span>Your religion counts more consistently, and no match goes above 100%.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div><div><b>Easier search</b><span>Type names without accents: “erdogan” finds Erdoğan.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8"/></svg></div><div><b>Bug fixes</b><span>The quiz, shared links, result images and the spectra wheel work more reliably, and your last result keeps its question count.</span></div></div></div>
+    <div popover id="new-ideologies" class="added" role="dialog" aria-labelledby="new-ideologies-h"><button class="x" type="button" popovertarget="new-ideologies" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="new-ideologies-h">16 new ideologies</h3>
+      <ul>
+        <li><a href="ideology.html?id=anarcho-nihilism"><b>Anarcho-Nihilism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=anti-civilization-anarchism"><b>Anti-Civilization Anarchism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=anti-work-anarchism"><b>Anti-Work Anarchism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=egoist-anarchism"><b>Egoist Anarchism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=egoist-communism"><b>Egoist Communism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=illegalism"><b>Illegalism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=nihilist-communism"><b>Nihilist Communism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=ontological-anarchism"><b>Ontological Anarchism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=queer-nihilism"><b>Queer Nihilism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=tiqqunism"><b>Tiqqunism</b><small>Post-left</small></a></li>
+        <li><a href="ideology.html?id=anarcho-distributism"><b>Anarcho-Distributism</b><small>Left-anarchist</small></a></li>
+        <li><a href="ideology.html?id=cybernetic-socialism"><b>Cybernetic Socialism</b><small>Radical left</small></a></li>
+        <li><a href="ideology.html?id=libertarian-monarchism"><b>Libertarian Monarchism</b><small>Right-libertarian</small></a></li>
+        <li><a href="ideology.html?id=national-libertarianism"><b>National Libertarianism</b><small>Right-libertarian</small></a></li>
+        <li><a href="ideology.html?id=islamic-democracy"><b>Islamic Democracy</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=muslim-liberalism"><b>Muslim Liberalism</b><small>Centre</small></a></li>
+      </ul></div>
+    <div popover id="new-leaders" class="added" role="dialog" aria-labelledby="new-leaders-h"><button class="x" type="button" popovertarget="new-leaders" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="new-leaders-h">56 new leaders</h3>
+      <ul>
+        <li><a href="leader.html?id=renzo-novatore"><b>Renzo Novatore</b><small>Nihilist and individualist anarchist poet</small></a></li>
+        <li><a href="leader.html?id=bruno-filippi"><b>Bruno Filippi</b><small>Individualist anarchist writer and bomber</small></a></li>
+        <li><a href="leader.html?id=clement-duval"><b>Clément Duval</b><small>Burglar, principal founder of illegalism</small></a></li>
+        <li><a href="leader.html?id=marius-jacob"><b>Marius Jacob</b><small>Illegalist burglar, leader of the Workers of the Night</small></a></li>
+        <li><a href="leader.html?id=jules-bonnot"><b>Jules Bonnot</b><small>Illegalist, member of the Bonnot Gang</small></a></li>
+        <li><a href="leader.html?id=albert-libertad"><b>Albert Libertad</b><small>Individualist anarchist, founder of L'Anarchie</small></a></li>
+        <li><a href="leader.html?id=john-henry-mackay"><b>John Henry Mackay</b><small>Egoist anarchist writer, rediscoverer of Stirner</small></a></li>
+        <li><a href="leader.html?id=dora-marsden"><b>Dora Marsden</b><small>Egoist philosopher, editor of The Egoist</small></a></li>
+        <li><a href="leader.html?id=bob-black"><b>Bob Black</b><small>Post-left anarchist, author of The Abolition of Work</small></a></li>
+        <li><a href="leader.html?id=paul-cockshott"><b>Paul Cockshott</b><small>Computer scientist and Marxist economist, co-author of Towards a New Socialism</small></a></li>
+        <li><a href="leader.html?id=dorothy-day"><b>Dorothy Day</b><small>Catholic anarchist, co-founder of the Catholic Worker Movement</small></a></li>
+        <li><a href="leader.html?id=peter-maurin"><b>Peter Maurin</b><small>Co-founder of the Catholic Worker Movement, author of Easy Essays</small></a></li>
+        <li><a href="leader.html?id=ammon-hennacy"><b>Ammon Hennacy</b><small>Catholic anarchist, pacifist and tax resister</small></a></li>
+        <li><a href="leader.html?id=hans-adam-ii"><b>Hans-Adam II</b><small>Prince, author of The State in the Third Millennium</small></a></li>
+        <li><a href="leader.html?id=erik-von-kuehnelt-leddihn"><b>Erik von Kuehnelt-Leddihn</b><small>Catholic monarchist, author of Liberty or Equality</small></a></li>
+        <li><a href="leader.html?id=j-r-r-tolkien"><b>J. R. R. Tolkien</b><small>Writer drawn to both anarchy and “unconstitutional” monarchy</small></a></li>
+        <li><a href="leader.html?id=vivek-ramaswamy"><b>Vivek Ramaswamy</b><small>Entrepreneur and politician, advocate of “national libertarianism”</small></a></li>
+        <li><a href="leader.html?id=s-awomir-mentzen"><b>Sławomir Mentzen</b><small>Economist, leader of the New Hope party</small></a></li>
+        <li><a href="leader.html?id=garet-garrett"><b>Garet Garrett</b><small>Old Right journalist, author of The Revolution Was</small></a></li>
+        <li><a href="leader.html?id=lew-rockwell"><b>Lew Rockwell</b><small>Founder of the Mises Institute, author of The Case for Paleo-Libertarianism</small></a></li>
+        <li><a href="leader.html?id=ron-paul"><b>Ron Paul</b><small>Congressman, physician and presidential candidate</small></a></li>
+        <li><a href="leader.html?id=tom-woods"><b>Tom Woods</b><small>Catholic libertarian historian and podcast host</small></a></li>
+        <li><a href="leader.html?id=justin-raimondo"><b>Justin Raimondo</b><small>Co-founder of Antiwar.com, author of Reclaiming the American Right</small></a></li>
+        <li><a href="leader.html?id=dave-smith"><b>Dave Smith</b><small>Comedian and commentator, voice of the Mises Caucus</small></a></li>
+        <li><a href="leader.html?id=al-hallaj"><b>Al-Hallaj</b><small>Sufi mystic, poet and martyr</small></a></li>
+        <li><a href="leader.html?id=rumi"><b>Rumi</b><small>Jalal al-Din Rumi, Sufi poet and scholar</small></a></li>
+        <li><a href="leader.html?id=idris-i"><b>Idris I</b><small>King and head of the Senussi order</small></a></li>
+        <li><a href="leader.html?id=nikolai-ii"><b>Nikolai II</b><small>Last emperor</small></a></li>
+        <li><a href="leader.html?id=alexander-kerensky"><b>Alexander Kerensky</b><small>Head of the Provisional Government</small></a></li>
+        <li><a href="leader.html?id=wilhelm-ii"><b>Wilhelm II</b><small>Last emperor</small></a></li>
+        <li><a href="leader.html?id=theobald-von-bethmann-hollweg"><b>Theobald von Bethmann Hollweg</b><small>Chancellor</small></a></li>
+        <li><a href="leader.html?id=paul-von-hindenburg"><b>Paul von Hindenburg</b><small>Field marshal, later president</small></a></li>
+        <li><a href="leader.html?id=erich-ludendorff"><b>Erich Ludendorff</b><small>General, de facto wartime leader</small></a></li>
+        <li><a href="leader.html?id=karl-i"><b>Karl I</b><small>Last emperor, beatified by the Catholic Church</small></a></li>
+        <li><a href="leader.html?id=istvan-tisza"><b>István Tisza</b><small>Prime minister of Hungary</small></a></li>
+        <li><a href="leader.html?id=mehmed-v"><b>Mehmed V</b><small>Sultan and caliph</small></a></li>
+        <li><a href="leader.html?id=enver-pasha"><b>Enver Pasha</b><small>War minister, one of the Three Pashas</small></a></li>
+        <li><a href="leader.html?id=talaat-pasha"><b>Talaat Pasha</b><small>Grand vizier, one of the Three Pashas</small></a></li>
+        <li><a href="leader.html?id=ferdinand-i-of-bulgaria"><b>Ferdinand I of Bulgaria</b><small>Tsar</small></a></li>
+        <li><a href="leader.html?id=george-v"><b>George V</b><small>King</small></a></li>
+        <li><a href="leader.html?id=h-h-asquith"><b>H. H. Asquith</b><small>Prime minister</small></a></li>
+        <li><a href="leader.html?id=raymond-poincare"><b>Raymond Poincaré</b><small>President</small></a></li>
+        <li><a href="leader.html?id=victor-emmanuel-iii"><b>Victor Emmanuel III</b><small>King</small></a></li>
+        <li><a href="leader.html?id=antonio-salandra"><b>Antonio Salandra</b><small>Prime minister</small></a></li>
+        <li><a href="leader.html?id=vittorio-emanuele-orlando"><b>Vittorio Emanuele Orlando</b><small>Prime minister</small></a></li>
+        <li><a href="leader.html?id=albert-i-of-belgium"><b>Albert I of Belgium</b><small>King, wartime commander</small></a></li>
+        <li><a href="leader.html?id=peter-i"><b>Peter I</b><small>King</small></a></li>
+        <li><a href="leader.html?id=nikola-pasic"><b>Nikola Pašić</b><small>Prime minister</small></a></li>
+        <li><a href="leader.html?id=nikola-i"><b>Nikola I</b><small>King and poet</small></a></li>
+        <li><a href="leader.html?id=ion-i-c-bratianu"><b>Ion I. C. Brătianu</b><small>Prime minister</small></a></li>
+        <li><a href="leader.html?id=ferdinand-i-of-romania"><b>Ferdinand I of Romania</b><small>King</small></a></li>
+        <li><a href="leader.html?id=eleftherios-venizelos"><b>Eleftherios Venizelos</b><small>Prime minister</small></a></li>
+        <li><a href="leader.html?id=constantine-i"><b>Constantine I</b><small>King</small></a></li>
+        <li><a href="leader.html?id=okuma-shigenobu"><b>Ōkuma Shigenobu</b><small>Prime minister</small></a></li>
+        <li><a href="leader.html?id=afonso-costa"><b>Afonso Costa</b><small>Prime minister</small></a></li>
+        <li><a href="leader.html?id=hussein-bin-ali"><b>Hussein bin Ali</b><small>Sharif of Mecca, king, leader of the Arab Revolt</small></a></li>
+      </ul></div>
+    <div popover id="new-states" class="added" role="dialog" aria-labelledby="new-states-h"><button class="x" type="button" popovertarget="new-states" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="new-states-h">156 new states</h3>
+      <ul>
+        <li><a href="state.html?id=albania"><b>Albania</b><small>Pro-European republic of several faiths</small></a></li>
+        <li><a href="state.html?id=angola"><b>Angola</b><small>Oil-funded dominant-party republic</small></a></li>
+        <li><a href="state.html?id=antigua-and-barbuda"><b>Antigua and Barbuda</b><small>Small-island parliamentary monarchy</small></a></li>
+        <li><a href="state.html?id=bahamas"><b>Bahamas</b><small>Income-tax-free parliamentary monarchy</small></a></li>
+        <li><a href="state.html?id=bahrain"><b>Bahrain</b><small>Sunni monarchy over a Shia majority</small></a></li>
+        <li><a href="state.html?id=bangladesh"><b>Bangladesh</b><small>Parliamentary republic renewed by the 2024 uprising</small></a></li>
+        <li><a href="state.html?id=barbados"><b>Barbados</b><small>Parliamentary republic since 2021</small></a></li>
+        <li><a href="state.html?id=belize"><b>Belize</b><small>Multi-ethnic parliamentary monarchy</small></a></li>
+        <li><a href="state.html?id=benin"><b>Benin</b><small>Reformist republic with shrinking pluralism</small></a></li>
+        <li><a href="state.html?id=burundi"><b>Burundi</b><small>Ruling-party state of former rebels</small></a></li>
+        <li><a href="state.html?id=cambodia"><b>Cambodia</b><small>Monarchy under a dynastic dominant party</small></a></li>
+        <li><a href="state.html?id=cameroon"><b>Cameroon</b><small>Long-ruling presidential autocracy</small></a></li>
+        <li><a href="state.html?id=cape-verde"><b>Cape Verde</b><small>Stable Atlantic island democracy</small></a></li>
+        <li><a href="state.html?id=central-african-republic"><b>Central African Republic</b><small>War-torn republic backed by Russian fighters</small></a></li>
+        <li><a href="state.html?id=chad"><b>Chad</b><small>Dynastic military-dominated republic</small></a></li>
+        <li><a href="state.html?id=colombia"><b>Colombia</b><small>Presidential republic after decades of conflict</small></a></li>
+        <li><a href="state.html?id=comoros"><b>Comoros</b><small>Coup-prone Islamic island federation</small></a></li>
+        <li><a href="state.html?id=djibouti"><b>Djibouti</b><small>Port state hosting foreign bases</small></a></li>
+        <li><a href="state.html?id=dominica"><b>Dominica</b><small>"Nature island" parliamentary republic</small></a></li>
+        <li><a href="state.html?id=dominican-republic"><b>Dominican Republic</b><small>Tourism-driven presidential republic</small></a></li>
+        <li><a href="state.html?id=dr-congo"><b>DR Congo</b><small>Vast mineral-rich republic at war</small></a></li>
+        <li><a href="state.html?id=east-timor"><b>East Timor</b><small>Young Catholic semi-presidential republic</small></a></li>
+        <li><a href="state.html?id=equatorial-guinea"><b>Equatorial Guinea</b><small>Family-run oil dictatorship</small></a></li>
+        <li><a href="state.html?id=eswatini"><b>Eswatini</b><small>Absolute monarchy of royal tradition</small></a></li>
+        <li><a href="state.html?id=fiji"><b>Fiji</b><small>Republic shaped by ethnic politics and coups</small></a></li>
+        <li><a href="state.html?id=gabon"><b>Gabon</b><small>Oil state led by a former general</small></a></li>
+        <li><a href="state.html?id=gambia"><b>Gambia</b><small>Republic rebuilding after dictatorship</small></a></li>
+        <li><a href="state.html?id=greenland"><b>Greenland</b><small>Self-governing Arctic territory of Denmark</small></a></li>
+        <li><a href="state.html?id=grenada"><b>Grenada</b><small>Parliamentary monarchy with a revolutionary past</small></a></li>
+        <li><a href="state.html?id=guatemala"><b>Guatemala</b><small>Presidential republic with a small state</small></a></li>
+        <li><a href="state.html?id=guinea"><b>Guinea</b><small>Soldier-led mining republic</small></a></li>
+        <li><a href="state.html?id=guinea-bissau"><b>Guinea-Bissau</b><small>Coup-prone republic under military rule</small></a></li>
+        <li><a href="state.html?id=guyana"><b>Guyana</b><small>Oil-boom cooperative republic</small></a></li>
+        <li><a href="state.html?id=haiti"><b>Haiti</b><small>Gang-torn republic under an interim government</small></a></li>
+        <li><a href="state.html?id=honduras"><b>Honduras</b><small>Conservative presidential republic</small></a></li>
+        <li><a href="state.html?id=iraq"><b>Iraq</b><small>Federal republic with sectarian power-sharing</small></a></li>
+        <li><a href="state.html?id=ivory-coast"><b>Ivory Coast</b><small>Fast-growing presidential republic</small></a></li>
+        <li><a href="state.html?id=jamaica"><b>Jamaica</b><small>Westminster-style parliamentary monarchy</small></a></li>
+        <li><a href="state.html?id=jordan"><b>Jordan</b><small>Hashemite constitutional monarchy</small></a></li>
+        <li><a href="state.html?id=kenya"><b>Kenya</b><small>Devolved presidential republic</small></a></li>
+        <li><a href="state.html?id=kiribati"><b>Kiribati</b><small>Climate-threatened atoll republic</small></a></li>
+        <li><a href="state.html?id=kosovo"><b>Kosovo</b><small>Young, partially recognised parliamentary republic</small></a></li>
+        <li><a href="state.html?id=kuwait"><b>Kuwait</b><small>Oil-funded welfare emirate</small></a></li>
+        <li><a href="state.html?id=lesotho"><b>Lesotho</b><small>Mountain constitutional monarchy</small></a></li>
+        <li><a href="state.html?id=liberia"><b>Liberia</b><small>US-modelled presidential republic</small></a></li>
+        <li><a href="state.html?id=libya"><b>Libya</b><small>Oil state split between rival governments</small></a></li>
+        <li><a href="state.html?id=madagascar"><b>Madagascar</b><small>Island republic under military transition</small></a></li>
+        <li><a href="state.html?id=malawi"><b>Malawi</b><small>Peaceful multiparty republic</small></a></li>
+        <li><a href="state.html?id=maldives"><b>Maldives</b><small>Island republic with Islam as the state religion</small></a></li>
+        <li><a href="state.html?id=mali"><b>Mali</b><small>Military junta fighting jihadists</small></a></li>
+        <li><a href="state.html?id=marshall-islands"><b>Marshall Islands</b><small>Atoll republic in free association with the USA</small></a></li>
+        <li><a href="state.html?id=mauritania"><b>Mauritania</b><small>Islamic republic with a military legacy</small></a></li>
+        <li><a href="state.html?id=mauritius"><b>Mauritius</b><small>Multicultural island welfare democracy</small></a></li>
+        <li><a href="state.html?id=micronesia"><b>Micronesia</b><small>Loose island federation in free association with the USA</small></a></li>
+        <li><a href="state.html?id=montenegro"><b>Montenegro</b><small>Parliamentary republic and self-declared ecological state</small></a></li>
+        <li><a href="state.html?id=mozambique"><b>Mozambique</b><small>Dominant-party republic of former guerrillas</small></a></li>
+        <li><a href="state.html?id=namibia"><b>Namibia</b><small>Stable liberation-party democracy</small></a></li>
+        <li><a href="state.html?id=nauru"><b>Nauru</b><small>Mining and offshore-finance republic</small></a></li>
+        <li><a href="state.html?id=nepal"><b>Nepal</b><small>Secular federal republic</small></a></li>
+        <li><a href="state.html?id=niger"><b>Niger</b><small>Sovereigntist military junta</small></a></li>
+        <li><a href="state.html?id=nigeria"><b>Nigeria</b><small>Oil-rich federal republic</small></a></li>
+        <li><a href="state.html?id=north-macedonia"><b>North Macedonia</b><small>Parliamentary republic with ethnic power-sharing</small></a></li>
+        <li><a href="state.html?id=palau"><b>Palau</b><small>Marine-sanctuary presidential republic</small></a></li>
+        <li><a href="state.html?id=palestine"><b>Palestine</b><small>Partially recognised state under occupation</small></a></li>
+        <li><a href="state.html?id=panama"><b>Panama</b><small>Army-less canal and finance republic</small></a></li>
+        <li><a href="state.html?id=papua-new-guinea"><b>Papua New Guinea</b><small>Clan-based parliamentary monarchy</small></a></li>
+        <li><a href="state.html?id=paraguay"><b>Paraguay</b><small>Low-tax dominant-party republic</small></a></li>
+        <li><a href="state.html?id=republic-of-the-congo"><b>Republic of the Congo</b><small>Long-ruling oil presidency</small></a></li>
+        <li><a href="state.html?id=saint-kitts-and-nevis"><b>Saint Kitts and Nevis</b><small>Two-island federation funded by citizenship sales</small></a></li>
+        <li><a href="state.html?id=saint-lucia"><b>Saint Lucia</b><small>Tourism-based parliamentary monarchy</small></a></li>
+        <li><a href="state.html?id=saint-vincent-and-the-grenadines"><b>Saint Vincent and the Grenadines</b><small>Island-chain parliamentary monarchy</small></a></li>
+        <li><a href="state.html?id=samoa"><b>Samoa</b><small>Christian parliamentary state of chiefs</small></a></li>
+        <li><a href="state.html?id=sao-tome-and-principe"><b>São Tomé and Príncipe</b><small>Small multiparty island democracy</small></a></li>
+        <li><a href="state.html?id=senegal"><b>Senegal</b><small>Competitive democracy with Sufi brotherhoods</small></a></li>
+        <li><a href="state.html?id=serbia"><b>Serbia</b><small>Dominant-party republic between East and West</small></a></li>
+        <li><a href="state.html?id=seychelles"><b>Seychelles</b><small>High-income conservation democracy</small></a></li>
+        <li><a href="state.html?id=sierra-leone"><b>Sierra Leone</b><small>Post-war presidential republic</small></a></li>
+        <li><a href="state.html?id=solomon-islands"><b>Solomon Islands</b><small>Decentralised parliamentary monarchy</small></a></li>
+        <li><a href="state.html?id=somalia"><b>Somalia</b><small>Fragile federal Islamic republic</small></a></li>
+        <li><a href="state.html?id=south-sudan"><b>South Sudan</b><small>Oil-dependent state of armed factions</small></a></li>
+        <li><a href="state.html?id=sri-lanka"><b>Sri Lanka</b><small>Semi-presidential republic favouring Buddhism</small></a></li>
+        <li><a href="state.html?id=sudan"><b>Sudan</b><small>Military rule in civil war</small></a></li>
+        <li><a href="state.html?id=suriname"><b>Suriname</b><small>Multi-ethnic parliamentary republic</small></a></li>
+        <li><a href="state.html?id=syria"><b>Syria</b><small>Islamist-led transitional government</small></a></li>
+        <li><a href="state.html?id=tanzania"><b>Tanzania</b><small>Dominant-party union republic</small></a></li>
+        <li><a href="state.html?id=togo"><b>Togo</b><small>Republic ruled by one family since 1967</small></a></li>
+        <li><a href="state.html?id=tonga"><b>Tonga</b><small>Christian constitutional monarchy</small></a></li>
+        <li><a href="state.html?id=trinidad-and-tobago"><b>Trinidad and Tobago</b><small>Gas-rich parliamentary republic</small></a></li>
+        <li><a href="state.html?id=tunisia"><b>Tunisia</b><small>Presidential rule replacing a young democracy</small></a></li>
+        <li><a href="state.html?id=tuvalu"><b>Tuvalu</b><small>Christian atoll democracy</small></a></li>
+        <li><a href="state.html?id=uganda"><b>Uganda</b><small>Long-ruling militarised presidency</small></a></li>
+        <li><a href="state.html?id=vanuatu"><b>Vanuatu</b><small>Republic guided by custom chiefs</small></a></li>
+        <li><a href="state.html?id=yemen"><b>Yemen</b><small>Republic divided by civil war</small></a></li>
+        <li><a href="state.html?id=zambia"><b>Zambia</b><small>Republic declared a Christian nation</small></a></li>
+        <li><a href="state.html?id=zimbabwe"><b>Zimbabwe</b><small>Liberation-party presidential republic</small></a></li>
+        <li><a href="state.html?id=imperial-britain"><b>Imperial Britain</b><small>Parliamentary monarchy with a world empire · 1901–1922</small></a></li>
+        <li><a href="state.html?id=wilsons-usa"><b>Wilson's USA</b><small>Progressive-era presidential republic · 1913–1921</small></a></li>
+        <li><a href="state.html?id=albert-is-belgium"><b>Albert I's Belgium</b><small>Catholic-led parliamentary monarchy · 1909–1934</small></a></li>
+        <li><a href="state.html?id=kingdom-of-serbia"><b>Kingdom of Serbia</b><small>Parliamentary monarchy seeking South Slav unity · 1882–1918</small></a></li>
+        <li><a href="state.html?id=kingdom-of-montenegro"><b>Kingdom of Montenegro</b><small>Small patriarchal mountain monarchy · 1910–1918</small></a></li>
+        <li><a href="state.html?id=kingdom-of-romania"><b>Kingdom of Romania</b><small>Liberal-led constitutional monarchy · 1881–1938</small></a></li>
+        <li><a href="state.html?id=kingdom-of-bulgaria"><b>Kingdom of Bulgaria</b><small>Orthodox monarchy with strong royal rule · 1908–1944</small></a></li>
+        <li><a href="state.html?id=kingdom-of-greece"><b>Kingdom of Greece</b><small>Orthodox crowned democracy · 1832–1924</small></a></li>
+        <li><a href="state.html?id=russian-republic"><b>Russian Republic</b><small>Revolutionary provisional government · 1917</small></a></li>
+        <li><a href="state.html?id=taisho-japan"><b>Taishō Japan</b><small>Liberalising imperial monarchy · 1912–1926</small></a></li>
+        <li><a href="state.html?id=first-portuguese-republic"><b>First Portuguese Republic</b><small>Anticlerical parliamentary republic · 1910–1926</small></a></li>
+        <li><a href="state.html?id=beiyang-china"><b>Beiyang China</b><small>Warlord-ruled early republic · 1912–1928</small></a></li>
+        <li><a href="state.html?id=kingdom-of-hejaz"><b>Kingdom of Hejaz</b><small>Hashemite sharifian monarchy · 1916–1925</small></a></li>
+        <li><a href="state.html?id=polish-peoples-republic"><b>Polish People's Republic</b><small>Communist state with private farms and a strong Church · 1947–1989</small></a></li>
+        <li><a href="state.html?id=socialist-czechoslovakia"><b>Socialist Czechoslovakia</b><small>Industrial communist state, frozen after the Prague Spring · 1948–1989</small></a></li>
+        <li><a href="state.html?id=hungarian-peoples-republic"><b>Hungarian People's Republic</b><small>"Goulash communism" with market reforms · 1949–1989</small></a></li>
+        <li><a href="state.html?id=peoples-republic-of-bulgaria"><b>People's Republic of Bulgaria</b><small>Moscow's most loyal communist ally · 1946–1990</small></a></li>
+        <li><a href="state.html?id=mongolian-peoples-republic"><b>Mongolian People's Republic</b><small>Soviet-aligned communist state of herders · 1924–1992</small></a></li>
+        <li><a href="state.html?id=kim-il-sungs-north-korea"><b>Kim Il Sung's North Korea</b><small>Juche state built on heavy industry · 1948–1994</small></a></li>
+        <li><a href="state.html?id=socialist-vietnam"><b>Socialist Vietnam</b><small>Reunified one-party state before the Đổi Mới reforms · 1976–1986</small></a></li>
+        <li><a href="state.html?id=socialist-laos"><b>Socialist Laos</b><small>Pathet Lao one-party state · 1975–1991</small></a></li>
+        <li><a href="state.html?id=peoples-republic-of-kampuchea"><b>People's Republic of Kampuchea</b><small>Vietnamese-backed state after the Khmer Rouge · 1979–1989</small></a></li>
+        <li><a href="state.html?id=democratic-republic-of-afghanistan"><b>Democratic Republic of Afghanistan</b><small>Soviet-backed communist state in civil war · 1978–1992</small></a></li>
+        <li><a href="state.html?id=south-yemen"><b>South Yemen</b><small>The Arab world's only Marxist-Leninist state · 1967–1990</small></a></li>
+        <li><a href="state.html?id=peoples-republic-of-angola"><b>People's Republic of Angola</b><small>Marxist-Leninist state in civil war · 1975–1992</small></a></li>
+        <li><a href="state.html?id=peoples-republic-of-mozambique"><b>People's Republic of Mozambique</b><small>FRELIMO's Marxist-Leninist state in civil war · 1975–1990</small></a></li>
+        <li><a href="state.html?id=peoples-republic-of-the-congo"><b>People's Republic of the Congo</b><small>Africa's first Marxist-Leninist state · 1969–1992</small></a></li>
+        <li><a href="state.html?id=peoples-republic-of-benin"><b>People's Republic of Benin</b><small>Kérékou's Marxist-Leninist military state · 1975–1990</small></a></li>
+        <li><a href="state.html?id=somali-democratic-republic"><b>Somali Democratic Republic</b><small>Siad Barre's scientific socialism · 1969–1991</small></a></li>
+        <li><a href="state.html?id=revolutionary-grenada"><b>Revolutionary Grenada</b><small>New Jewel Movement island revolution · 1979–1983</small></a></li>
+        <li><a href="state.html?id=sandinista-nicaragua"><b>Sandinista Nicaragua</b><small>Revolutionary mixed economy under Contra attack · 1979–1990</small></a></li>
+        <li><a href="state.html?id=dengs-china"><b>Deng's China</b><small>Reform-era communist state · 1978–1992</small></a></li>
+        <li><a href="state.html?id=baathist-syria"><b>Ba'athist Syria</b><small>Assad family's Ba'athist security state · 1963–2024</small></a></li>
+        <li><a href="state.html?id=allendes-chile"><b>Allende's Chile</b><small>Elected "Chilean road to socialism" · 1970–1973</small></a></li>
+        <li><a href="state.html?id=socialist-algeria"><b>Socialist Algeria</b><small>FLN one-party state after independence · 1962–1989</small></a></li>
+        <li><a href="state.html?id=nkrumahs-ghana"><b>Nkrumah's Ghana</b><small>Pan-Africanist socialist state · 1957–1966</small></a></li>
+        <li><a href="state.html?id=sekou-toures-guinea"><b>Sékou Touré's Guinea</b><small>One-party African socialism after the break with France · 1958–1984</small></a></li>
+        <li><a href="state.html?id=keitas-mali"><b>Keïta's Mali</b><small>Pan-African socialist one-party state · 1960–1968</small></a></li>
+        <li><a href="state.html?id=kaundas-zambia"><b>Kaunda's Zambia</b><small>Christian-humanist one-party socialism · 1964–1991</small></a></li>
+        <li><a href="state.html?id=mugabes-zimbabwe"><b>Mugabe's Zimbabwe</b><small>Liberation-party state turned personal rule · 1980–2017</small></a></li>
+        <li><a href="state.html?id=socialist-guinea-bissau"><b>Socialist Guinea-Bissau</b><small>PAIGC liberation-party state · 1973–1991</small></a></li>
+        <li><a href="state.html?id=socialist-cape-verde"><b>Socialist Cape Verde</b><small>Mild one-party island socialism · 1975–1991</small></a></li>
+        <li><a href="state.html?id=socialist-sao-tome-and-principe"><b>Socialist São Tomé and Príncipe</b><small>Nationalised cocoa-island one-party state · 1975–1990</small></a></li>
+        <li><a href="state.html?id=socialist-seychelles"><b>Socialist Seychelles</b><small>René's one-party welfare state · 1977–1991</small></a></li>
+        <li><a href="state.html?id=democratic-republic-of-madagascar"><b>Democratic Republic of Madagascar</b><small>Ratsiraka's Malagasy socialism · 1975–1992</small></a></li>
+        <li><a href="state.html?id=ne-wins-burma"><b>Ne Win's Burma</b><small>Isolationist "Burmese Way to Socialism" · 1962–1988</small></a></li>
+        <li><a href="state.html?id=mujibs-bangladesh"><b>Mujib's Bangladesh</b><small>Secular, socialist founding republic · 1971–1975</small></a></li>
+        <li><a href="state.html?id=burnhams-guyana"><b>Burnham's Guyana</b><small>Cooperative socialist republic · 1970–1985</small></a></li>
+        <li><a href="state.html?id=nimeirys-sudan"><b>Nimeiry's Sudan</b><small>One-party military socialism that turned to sharia · 1969–1985</small></a></li>
+        <li><a href="state.html?id=gaza-hamas"><b>Gaza (Hamas)</b><small>De facto Hamas control of the populated part of the Gaza Strip</small></a></li>
+        <li><a href="state.html?id=military-ruled-south-korea"><b>Military-Ruled South Korea</b><small>Export-driven development under generals · 1961–1987</small></a></li>
+        <li><a href="state.html?id=postwar-showa-japan"><b>Postwar Shōwa Japan</b><small>Pacifist high-growth democracy led by one party · 1952–1989</small></a></li>
+        <li><a href="state.html?id=ayub-khans-pakistan"><b>Ayub Khan's Pakistan</b><small>Modernising pro-Western military rule · 1958–1969</small></a></li>
+        <li><a href="state.html?id=zia-ul-haqs-pakistan"><b>Zia-ul-Haq's Pakistan</b><small>Islamising military dictatorship · 1977–1988</small></a></li>
+        <li><a href="state.html?id=labor-zionist-israel"><b>Labor Zionist Israel</b><small>Socialist-led nation-building democracy of kibbutzim and unions · 1948–1977</small></a></li>
+        <li><a href="state.html?id=plo-led-palestine"><b>PLO-Led Palestine</b><small>Secular national liberation movement in exile · 1964–1993</small></a></li>
+        <li><a href="state.html?id=lee-kuan-yews-singapore"><b>Lee Kuan Yew's Singapore</b><small>Disciplined, technocratic free-port state · 1959–1990</small></a></li>
+        <li><a href="state.html?id=england"><b>England</b><small>Largest UK nation, governed directly from Westminster</small></a></li>
+        <li><a href="state.html?id=scotland"><b>Scotland</b><small>Devolved social democracy seeking independence</small></a></li>
+        <li><a href="state.html?id=wales"><b>Wales</b><small>Devolved left-leaning nation with its own language</small></a></li>
+        <li><a href="state.html?id=northern-ireland"><b>Northern Ireland</b><small>Power-sharing between unionists and nationalists</small></a></li>
+      </ul></div>
+    <div popover id="us-states" class="added" role="dialog" aria-labelledby="us-states-h"><button class="x" type="button" popovertarget="us-states" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="us-states-h">50 US states</h3>
+      <ul>
+        <li><a href="state.html?id=alabama"><b>Alabama</b><small>Deep South state with a strongly conservative legislature</small></a></li>
+        <li><a href="state.html?id=alaska"><b>Alaska</b><small>Oil-funded frontier state with a yearly citizens' dividend</small></a></li>
+        <li><a href="state.html?id=arizona"><b>Arizona</b><small>Fast-growing desert swing state</small></a></li>
+        <li><a href="state.html?id=arkansas"><b>Arkansas</b><small>Rural Southern state with one-party conservative rule</small></a></li>
+        <li><a href="state.html?id=california"><b>California</b><small>Progressive, high-regulation tech giant</small></a></li>
+        <li><a href="state.html?id=colorado"><b>Colorado</b><small>Socially liberal Western state of ballot votes</small></a></li>
+        <li><a href="state.html?id=connecticut"><b>Connecticut</b><small>Wealthy, liberal New England state</small></a></li>
+        <li><a href="state.html?id=delaware"><b>Delaware</b><small>Small state that is home to much of corporate America</small></a></li>
+        <li><a href="state.html?id=florida"><b>Florida</b><small>No-income-tax state of culture-war conservatism</small></a></li>
+        <li><a href="state.html?id=georgia-us-state"><b>Georgia (US state)</b><small>Southern swing state with a booming capital</small></a></li>
+        <li><a href="state.html?id=hawaii"><b>Hawaii</b><small>Multi-ethnic Pacific state with centralised government</small></a></li>
+        <li><a href="state.html?id=idaho"><b>Idaho</b><small>Deep-conservative mountain state</small></a></li>
+        <li><a href="state.html?id=illinois"><b>Illinois</b><small>Big-city liberal state with a rural hinterland</small></a></li>
+        <li><a href="state.html?id=indiana"><b>Indiana</b><small>Manufacturing state of pragmatic conservatism</small></a></li>
+        <li><a href="state.html?id=iowa"><b>Iowa</b><small>Farm state turned firmly conservative</small></a></li>
+        <li><a href="state.html?id=kansas"><b>Kansas</b><small>Conservative Great Plains farm state</small></a></li>
+        <li><a href="state.html?id=kentucky"><b>Kentucky</b><small>Coal and bourbon state of the upper South</small></a></li>
+        <li><a href="state.html?id=louisiana"><b>Louisiana</b><small>Oil state with Catholic roots and French-style civil law</small></a></li>
+        <li><a href="state.html?id=maine"><b>Maine</b><small>Independent-minded, rural New England state</small></a></li>
+        <li><a href="state.html?id=maryland"><b>Maryland</b><small>Wealthy, liberal state built on federal jobs</small></a></li>
+        <li><a href="state.html?id=massachusetts"><b>Massachusetts</b><small>Highly educated liberal pioneer</small></a></li>
+        <li><a href="state.html?id=michigan"><b>Michigan</b><small>Car-making, union-rooted swing state</small></a></li>
+        <li><a href="state.html?id=minnesota"><b>Minnesota</b><small>Nordic-influenced, high-service progressive state</small></a></li>
+        <li><a href="state.html?id=mississippi"><b>Mississippi</b><small>Poorest and most religious state of the Deep South</small></a></li>
+        <li><a href="state.html?id=missouri"><b>Missouri</b><small>Former bellwether turned conservative</small></a></li>
+        <li><a href="state.html?id=montana"><b>Montana</b><small>Libertarian-leaning state of ranches and mines</small></a></li>
+        <li><a href="state.html?id=nebraska"><b>Nebraska</b><small>Farm state with a nonpartisan, one-house legislature</small></a></li>
+        <li><a href="state.html?id=nevada"><b>Nevada</b><small>Casino state with no income tax</small></a></li>
+        <li><a href="state.html?id=new-hampshire"><b>New Hampshire</b><small>"Live Free or Die" low-tax state of town meetings</small></a></li>
+        <li><a href="state.html?id=new-jersey"><b>New Jersey</b><small>Densely populated, high-tax suburban state</small></a></li>
+        <li><a href="state.html?id=new-mexico"><b>New Mexico</b><small>Hispanic and Native state with oil-funded free childcare</small></a></li>
+        <li><a href="state.html?id=new-york"><b>New York</b><small>Liberal financial powerhouse with big government</small></a></li>
+        <li><a href="state.html?id=north-carolina"><b>North Carolina</b><small>Southern swing state of banks and research</small></a></li>
+        <li><a href="state.html?id=north-dakota"><b>North Dakota</b><small>Oil state with a publicly owned bank</small></a></li>
+        <li><a href="state.html?id=ohio"><b>Ohio</b><small>Industrial state turned conservative</small></a></li>
+        <li><a href="state.html?id=oklahoma"><b>Oklahoma</b><small>Oil-rich Bible Belt state with many tribal nations</small></a></li>
+        <li><a href="state.html?id=oregon"><b>Oregon</b><small>Green, secular state of direct democracy</small></a></li>
+        <li><a href="state.html?id=pennsylvania"><b>Pennsylvania</b><small>Swing state founded on Quaker tolerance</small></a></li>
+        <li><a href="state.html?id=rhode-island"><b>Rhode Island</b><small>Smallest state, founded on religious freedom</small></a></li>
+        <li><a href="state.html?id=south-carolina"><b>South Carolina</b><small>Conservative Southern state with deep military ties</small></a></li>
+        <li><a href="state.html?id=south-dakota"><b>South Dakota</b><small>Low-tax, conservative prairie state</small></a></li>
+        <li><a href="state.html?id=tennessee"><b>Tennessee</b><small>No-income-tax Bible Belt state</small></a></li>
+        <li><a href="state.html?id=texas"><b>Texas</b><small>Oil, tech and small-government conservatism</small></a></li>
+        <li><a href="state.html?id=utah"><b>Utah</b><small>Latter-day Saint state of family, thrift and tech</small></a></li>
+        <li><a href="state.html?id=vermont"><b>Vermont</b><small>Small progressive state of town meetings</small></a></li>
+        <li><a href="state.html?id=virginia"><b>Virginia</b><small>Suburban, defence-driven Southern state</small></a></li>
+        <li><a href="state.html?id=washington"><b>Washington</b><small>Tech-rich, secular progressive state</small></a></li>
+        <li><a href="state.html?id=west-virginia"><b>West Virginia</b><small>Coal-mining Appalachian state</small></a></li>
+        <li><a href="state.html?id=wisconsin"><b>Wisconsin</b><small>Polarised swing state of farms and factories</small></a></li>
+        <li><a href="state.html?id=wyoming"><b>Wyoming</b><small>Least-populated state, run on coal and ranching</small></a></li>
+      </ul></div>
+    <div popover id="new-groups" class="added" role="dialog" aria-labelledby="new-groups-h"><button class="x" type="button" popovertarget="new-groups" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="new-groups-h">7 new groups</h3>
+      <ul>
+        <li><a href="party.html?id=workers-of-the-night-french-third-republic"><b>Workers of the Night</b><small>French Third Republic · 1900–1903</small></a></li>
+        <li><a href="party.html?id=bonnot-gang-french-third-republic"><b>Bonnot Gang</b><small>French Third Republic · 1911–1912</small></a></li>
+        <li><a href="party.html?id=for-ourselves-united-states"><b>For Ourselves</b><small>United States · c. 1973–1975</small></a></li>
+        <li><a href="party.html?id=crimethinc-united-states"><b>CrimethInc.</b><small>United States · 1996–</small></a></li>
+        <li><a href="party.html?id=bash-back-united-states"><b>Bash Back!</b><small>United States · 2007–2011</small></a></li>
+        <li><a href="party.html?id=the-invisible-committee-france"><b>The Invisible Committee</b><small>France · 2007–</small></a></li>
+        <li><a href="party.html?id=conspiracy-of-fire-nuclei-greece"><b>Conspiracy of Fire Nuclei</b><small>Greece · 2008–</small></a></li>
+      </ul></div>
+  </section>
+
   <section class="tl" aria-labelledby="v1-0">
     <div class="ver" aria-hidden="true">1.0</div>
     <div class="ver-head"><h2 id="v1-0">Version 1.0</h2><span class="pill">First release</span><p>The first public version of NeoAxes. Everything below is new.</p></div>
@@ -79,14 +402,14 @@
     </div>
 
     <div class="lbl">Features</div>
-    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div><b>Axis profile</b><span>A score and strength on each of the 14 axes.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></div><div><b>Closest matches</b><span>The nearest ideologies, state, leader and party.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div><div><b>Compass and values</b><span>Your spot on the political compass and your core values.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"/></svg></div><div><b>Ideal government</b><span>A cabinet of leaders who match you, and your ideological timeline.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 8h10"/></svg></div><div><b>Religion</b><span>9 faiths to choose from, which shape the matching.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><div><b>Custom mode</b><span>Set the axes by hand instead of answering statements.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div><div><b>Shareable link</b><span>The result lives in its address, so the link is the result.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></div><div><b>Result images</b><span>Download your result as a vertical or horizontal picture.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div><div><b>State map</b><span>States on a world map, across 7 eras.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></div><div><b>Dark mode</b><span>A light and a dark theme, and a layout for phones.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div><b>Private</b><span>Everything runs in your browser; nothing is sent anywhere.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg></div><div><b>Open license</b><span>CC BY-NC-SA 4.0: free to share and adapt non-commercially.</span></div></div></div>
+    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div><b>Axis profile</b><span>A score and strength on each of the 14 axes.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></div><div><b>Closest matches</b><span>The nearest ideologies, state, leader and party.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div><div><b>Compass and values</b><span>Your spot on the political compass and your core values.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"/></svg></div><div><b>Ideal government</b><span>A cabinet of leaders who match you, and your ideological timeline.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 8h10"/></svg></div><div><b>Religion</b><span>9 faiths to choose from, which shape the matching.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><div><b>Custom mode</b><span>Set the axes by hand instead of answering statements.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div><div><b>Shareable link</b><span>The result lives in its address, so the link is the result.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></div><div><b>Result images</b><span>Download your result as a vertical or horizontal picture.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></div><div><b>State map</b><span>States on a world map, across 7 eras.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></div><div><b>Dark mode</b><span>A light and a dark theme, and a layout for phones.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div><b>Private</b><span>Everything runs in your browser; the developer doesn't receive or store your data anywhere.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg></div><div><b>Open license</b><span>CC BY-NC-SA 4.0: free to share and adapt non-commercially.</span></div></div></div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
     <div><span class="logo"><b>Neo</b>Axes</span><small>© 2026 NeoAxes</small><a class="gh" href="https://github.com/neomediavalist/NeoAxes" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></div>
-    <nav aria-label="Project"><b>PROJECT</b><a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a><a href="license.html">License</a><a href="changelog.html">Changelog</a><a href="support.html">Support</a></nav>
+    <nav aria-label="Project"><b>PROJECT</b><a href="license.html">License</a><a href="changelog.html">Changelog</a><a href="support.html">Support</a></nav>
     <nav aria-label="Explore"><b>EXPLORE</b><a href="index.html#axes">Axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Parties</a><a href="quiz.html">Quiz</a></nav>
   </div>
 </footer>

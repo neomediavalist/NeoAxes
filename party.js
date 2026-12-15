@@ -36,7 +36,7 @@ else {
       ['ideologies', 'Ideologies', 'Closest ideologies', ideologyCards(ideologies.slice(0, 3))],
       ['compass', 'Compass', 'Political compass', compass(p.vector, fam.name)],
       ['others', 'Parties', 'Nearest parties', partyCards(others.slice(0, 3))],
-      ['leaders', 'Leaders', 'Closest leaders', leaderCards(rankProfiles(p.vector, LEADERS).slice(0, 3))],
+      ['leaders', 'Leaders', 'Closest leaders', leaderCards(rankProfiles(p.vector, LEADERS, religionBonus(p.religion, p.vector)).slice(0, 3))],
     ],
   });
 }

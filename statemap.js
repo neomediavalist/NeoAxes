@@ -5,6 +5,8 @@ import { flagHtml } from './detail.js';
 // and the 1985 map has the period's own codes: su (USSR), yu (Yugoslavia), dd (East Germany), zr (Zaire).
 const MAP_TODAY = 'https://upload.wikimedia.org/wikipedia/commons/4/4d/BlankMap-World.svg';
 const MAP_1985 = 'https://upload.wikimedia.org/wikipedia/commons/b/bd/BlankMap-World_1985.svg';
+// The same world map with the USA split into states, 30 right and 61 up of the Today map; only its states are used.
+const MAP_US = 'https://upload.wikimedia.org/wikipedia/commons/8/83/Blank_Map_with_US_subdivisions.svg';
 const LANDS = {
   'Sumerian City-States': 'iq', 'Akkadian Empire': 'iq sy', 'Old Babylonian Empire': 'iq', 'Old Kingdom Egypt': 'eg', 'New Kingdom Egypt': 'eg',
   'Minoan Crete': 'gr', 'Mycenaean Greece': 'gr', 'Hittite Empire': 'tr', 'Indus Valley Civilisation': 'pk', 'Shang China': 'cn',
@@ -32,6 +34,9 @@ const LANDS = {
   'Holy Roman Empire': 'de at cz', 'Dutch Republic': 'nl', 'Polish–Lithuanian Commonwealth': 'pl lt', 'Swedish Empire': 'se fi',
   'Commonwealth of England': 'gb', 'Bourbon France': 'fr', 'Jacobin France': 'fr', 'Napoleonic France': 'fr', 'Second French Empire': 'fr',
   'French Third Republic': 'fr', 'Victorian Britain': 'gb', 'Russian Empire': 'ru', 'Austrian Empire': 'at', 'Austria-Hungary': 'at hu',
+  'Imperial Britain': 'gb', "Wilson's USA": 'us', "Albert I's Belgium": 'be', 'Kingdom of Serbia': 'rs', 'Kingdom of Montenegro': 'me',
+  'Kingdom of Romania': 'ro', 'Kingdom of Bulgaria': 'bg', 'Kingdom of Greece': 'gr', 'Russian Republic': 'ru', 'Taishō Japan': 'jp',
+  'First Portuguese Republic': 'pt', 'Beiyang China': 'cn', 'Kingdom of Hejaz': 'sa',
   'German Empire': 'de', 'Kingdom of Italy': 'it', 'Papal States': 'it', 'Confederate States of America': 'us', 'Empire of Brazil': 'br',
   'Mughal Empire': 'in pk bd', 'Safavid Persia': 'ir az', 'Ming China': 'cn', 'Qing China': 'cn mn tw', 'Tokugawa Japan': 'jp',
   'Joseon Korea': 'kr kp', 'Taiping Heavenly Kingdom': 'cn', 'Paris Commune': 'fr', 'Revolutionary Catalonia': 'es', 'Soviet Union': 'su',
@@ -42,10 +47,19 @@ const LANDS = {
   'East Germany': 'dd', 'Socialist Romania': 'ro', 'Hoxhaist Albania': 'al', 'Democratic Kampuchea': 'kh', 'South Vietnam': 'vn-s', 'North Vietnam': 'vn-n', "Reagan's USA": 'us', "Castro's Cuba": 'cu', "De Gaulle's France": 'fr', "Indira Gandhi's India": 'in',
   "Ba'athist Iraq": 'iq', 'Nasserist Egypt': 'eg', 'Libyan Jamahiriya': 'ly', 'Apartheid South Africa': 'za na', 'Rhodesia': 'zw',
   'Zaire': 'zr', 'Ujamaa Tanzania': 'tz', 'Revolutionary Burkina Faso': 'bf', 'Derg Ethiopia': 'et er', "Amin's Uganda": 'ug',
+  "Polish People's Republic": 'pl', 'Socialist Czechoslovakia': 'cs', "Hungarian People's Republic": 'hu', "People's Republic of Bulgaria": 'bg', "Mongolian People's Republic": 'mn',
+  "Kim Il Sung's North Korea": 'kp', 'Socialist Vietnam': 'vn-n vn-s', 'Socialist Laos': 'la', "People's Republic of Kampuchea": 'kh', 'Democratic Republic of Afghanistan': 'af',
+  'South Yemen': 'yd', "People's Republic of Angola": 'ao', "People's Republic of Mozambique": 'mz', "People's Republic of the Congo": 'cg', "People's Republic of Benin": 'bj',
+  'Somali Democratic Republic': 'so', 'Revolutionary Grenada': 'gd', 'Sandinista Nicaragua': 'ni', "Deng's China": 'cn', "Ba'athist Syria": 'sy',
+  "Allende's Chile": 'cl', 'Socialist Algeria': 'dz', "Nkrumah's Ghana": 'gh', "Sékou Touré's Guinea": 'gn', "Keïta's Mali": 'ml',
+  "Kaunda's Zambia": 'zm', "Mugabe's Zimbabwe": 'zw', 'Socialist Guinea-Bissau': 'gw', 'Socialist Cape Verde': 'cv', 'Socialist São Tomé and Príncipe': 'st',
+  'Socialist Seychelles': 'sc', 'Democratic Republic of Madagascar': 'mg', "Ne Win's Burma": 'mm', "Mujib's Bangladesh": 'bd', "Burnham's Guyana": 'gy',
+  "Nimeiry's Sudan": 'sd',
+  'Military-Ruled South Korea': 'kr', 'Postwar Shōwa Japan': 'jp', "Ayub Khan's Pakistan": 'pk bd', "Zia-ul-Haq's Pakistan": 'pk', 'Labor Zionist Israel': 'il', 'PLO-Led Palestine': 'ps', "Lee Kuan Yew's Singapore": 'sg',
   'Peronist Argentina': 'ar', 'Argentine Junta': 'ar', "Pinochet's Chile": 'cl', 'Brazilian Military Dictatorship': 'br',
   'Stronato Paraguay': 'py', 'Duvalierist Haiti': 'ht', 'Greek Military Junta': 'gr', 'New Order Indonesia': 'id', 'Marcos Philippines': 'ph',
 };
-export const landsOf = (s) => (s.kind === 'present' ? s.code : LANDS[s.name] ?? '').split(' ').filter(Boolean);
+export const landsOf = (s) => (s.code || (LANDS[s.name] ?? '')).split(' ').filter(Boolean);
 
 // Era tabs: [id, label, from, to, sentence start, map]; historical states join an era their years overlap.
 // shortcut: only eras with a period map so far; older eras need their own blank maps and LANDS codes for them.
@@ -61,7 +75,7 @@ export function yearsOf(s) {
   return [m[2] || endBC ? -a : a, endBC ? -b : b];
 }
 const inEra = (s, [id, , from, to]) => {
-  if (id === 'today') return s.kind === 'present';
+  if (id === 'today') return s.kind !== 'historical';
   const y = s.kind === 'historical' && yearsOf(s);
   return !!y && y[0] <= to && y[1] > from; // strictly after: regimes that ended in 1945 aren't Cold War states
 };
@@ -89,13 +103,57 @@ function splitVietnam(svg) {
   vn.after(north);
 }
 
+/** The Today map draws Gaza and the West Bank as one country; give Gaza its own shape "ps-gz", with a dot as it is tiny. */
+function splitGaza(svg) {
+  const gaza = svg.getElementById('gaza_strip'), ps = svg.getElementById('ps');
+  if (!gaza || !ps) return;
+  const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g'), dot = document.createElementNS(NS, 'circle');
+  g.id = 'ps-gz';
+  Object.entries({ cx: 1553.5, cy: 427, r: 2.5 }).forEach(([k, v]) => dot.setAttribute(k, v));
+  ps.querySelectorAll('path > title').forEach((t) => t.remove()); // they would hide the tooltip with the score
+  g.append(gaza, dot);
+  ps.after(g);
+}
+
+/**
+ * The Today map draws Great Britain as one shape. Adds the four UK nations, hidden until the UK button is on: all of it is
+ * England, and copies cut along the Welsh and Scottish borders lie on top. Borders are in the map's own coordinates.
+ */
+const BORDER_SCT = '1293.7,226.6 1293.3,226.2 1293.9,225.7 1294.9,225.2 1295.3,224.5 1297.1,223.6 1297.9,223.1 1298.1,222.8 1297.2,221.5 1298,221.3 1299.1,220.1';
+const BORDER_WLS = '1292.5,240.9 1293,241.4 1293.2,242.7 1294.1,243.1 1293.6,243.7 1291.7,243.7 1291.4,244.6 1292.2,245.1 1291.5,246.3 1292.4,246.5 1290.8,247.4 1291.9,248.2 1292.4,248.7 1291.5,249.8 1291.5,250.6 1291.8,251.4 1293,251.7 1294,252.4 1294.2,253.5 1294.1,254';
+function addUkNations(svg) {
+  const gb = svg.getElementById('gb');
+  if (!gb || svg.getElementById('uk-nations')) return;
+  const NS = 'http://www.w3.org/2000/svg', make = (tag, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  };
+  const copy = (id, clip) => { const p = svg.getElementById(id).cloneNode(true); p.removeAttribute('id'); if (clip) p.setAttribute('clip-path', `url(#${clip})`); return p; };
+  const clip = (id, points) => { const c = make('clipPath', { id }); c.append(make('polygon', { points })); return c; };
+  const nation = (id, ...shapes) => { const g = make('g', { id }); g.append(...shapes); return g; };
+  const main = 'United_Kindgom_Great_Britain', ni = 'United_Kingdom_Northern_Ireland', wight = 'path5354'; // the map's own ids
+  const isles = [...gb.querySelectorAll('path')].map((p) => p.id).filter((id) => ![main, ni, wight].includes(id)); // the rest are Scottish
+  const all = make('g', { id: 'uk-nations' });
+  all.append(
+    clip('clip-sct', `${BORDER_SCT} 1330,216 1330,170 1255,170 1265,232 1281,231.5 1284,229.5 1290,227.7`),
+    clip('clip-wls', `${BORDER_WLS} 1291.5,255.8 1289,257 1285,256.4 1270,256 1270,236 1293.3,239.5`),
+    nation('gb-eng', copy(main), copy(wight)),
+    nation('gb-wls', copy(main, 'clip-wls')),
+    nation('gb-sct', copy(main, 'clip-sct'), ...isles.map((id) => copy(id))),
+    nation('gb-nir', copy(ni)),
+    make('path', { d: `M${BORDER_SCT} M${BORDER_WLS}`, style: 'fill: none; pointer-events: none' }),
+  );
+  gb.after(all);
+}
+
 export function mapSection() {
   return `<div class="cmap-wrap">
     <div class="msea">
       <div class="mtabs" role="tablist">${ERA_TABS.map(([id, label], k) =>
         `<button type="button" role="tab" data-era="${id}" aria-selected="${k === 0}">${label}</button>`).join('')}</div>
       <div id="cmap" class="cmap" role="img" aria-label="World map shaded by compatibility"><p class="muted">Loading the map…</p></div>
-      <div class="mzoom"><button type="button" data-z="0.5" aria-label="Zoom in">+</button><button type="button" data-z="2" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset zoom">⟲</button></div>
+      <div class="mzoom"><button type="button" data-z="0.5" aria-label="Zoom in">+</button><button type="button" data-z="2" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset zoom">⟲</button><button type="button" class="mus" data-split="us" aria-pressed="false" aria-label="Show US states" title="Show US states">US</button><button type="button" class="mus" data-split="gb" aria-pressed="false" aria-label="Show UK nations" title="Show UK nations">UK</button></div>
       <div class="mspot"></div>
       <div class="mkey"><i></i><span class="lo"></span><span>compatibility</span><span class="hi"></span></div>
     </div>
@@ -103,7 +161,8 @@ export function mapSection() {
   </div>`;
 }
 
-export function mountMap(states) {
+/** `who`: whose closest states these are, for the label; `usStates`: the ranked US states, which can take the USA's place. */
+export function mountMap(states, usStates, who = 'you') {
   const wrap = document.querySelector('.cmap-wrap'), box = wrap.querySelector('#cmap'), maps = {};
   const load = (url) => maps[url] ??= fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((text) => {
     const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
@@ -114,13 +173,35 @@ export function mountMap(states) {
     for (const id of ['aq', 'ocean']) svg.getElementById(id)?.remove(); // Antarctica only takes space
     const crimea = svg.getElementById('xq'), ua = svg.getElementById('ua'); // the Today map draws Crimea inside Russia
     if (crimea && ua) { crimea.querySelector('title')?.remove(); ua.append(crimea); }
+    if (url === MAP_TODAY) splitGaza(svg);
     return document.importNode(svg, true);
   });
-  let current;
+  // Puts the US states on the Today map, hidden until the US button is on.
+  const addUsStates = async (svg) => {
+    const text = await (maps[MAP_US] ??= fetch(MAP_US).then((r) => (r.ok ? r.text() : Promise.reject(r.status))));
+    if (svg.getElementById('us-states')) return;
+    const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
+    g.id = 'us-states';
+    g.setAttribute('transform', 'translate(30 -61)');
+    for (const p of new DOMParser().parseFromString(text, 'image/svg+xml').querySelectorAll('path.us')) {
+      const name = p.querySelector('title')?.textContent; // by name: some of the file's own ids are wrong
+      const s = usStates.find((x) => x.name.replace(' (US state)', '') === name);
+      if (!s) continue;
+      const path = document.createElementNS(NS, 'path');
+      path.id = s.code;
+      path.setAttribute('d', p.getAttribute('d'));
+      g.append(path);
+    }
+    svg.getElementById('us').after(g);
+  };
+  const splitBtns = wrap.querySelectorAll('.mus');
+  let current, split = ''; // the country drawn as its parts: 'us', 'gb' or none
   const show = async (eraId) => {
-    current = eraId;
+    const parts = eraId === 'today' ? split : '', byState = parts === 'us', byNation = parts === 'gb', shown = current = `${eraId} ${parts}`;
     const era = ERA_TABS.find(([id]) => id === eraId);
-    const list = states.filter((s) => inEra(s, era) && landsOf(s).length);
+    splitBtns.forEach((b) => { b.hidden = eraId !== 'today'; b.setAttribute('aria-pressed', b.dataset.split === parts); });
+    const drawn = states.filter((s) => (byNation ? s.code !== 'gb' : !s.code.startsWith('gb-'))); // the UK or its nations, never both
+    const list = (byState ? [...drawn.filter((s) => s.code !== 'us'), ...usStates].sort((a, b) => b.score - a.score) : drawn).filter((s) => inEra(s, era) && landsOf(s).length);
     const best = {};
     for (const s of list) for (const c of landsOf(s)) best[c] ??= s; // list is ranked, so the first is the closest
     const scores = list.map((s) => s.score), lo = Math.min(...scores), hi = Math.max(...scores);
@@ -128,15 +209,15 @@ export function mountMap(states) {
     wrap.querySelectorAll('.mtabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.era === eraId));
     const top = list[0];
     wrap.querySelector('.mspot').innerHTML = top ? `<button type="button" data-slug="${top.slug}">${flagHtml(top, 120, 'flag')}
-      <span><small>${era[1]} · closest to you</small><b>${top.name}</b></span><em>${top.score}<small>%</small></em></button>` : '<p class="muted">No states from this era yet.</p>';
+      <span><small>${era[1]} · closest to ${who}</small><b>${top.name}</b></span><em>${top.score}<small>%</small></em></button>` : '<p class="muted">No states from this era yet.</p>';
     wrap.querySelector('.mkey .lo').textContent = list.length ? `${lo}%` : '';
     wrap.querySelector('.mkey .hi').textContent = list.length ? `${hi}%` : '';
     wrap.querySelector('.mrows').innerHTML = list.slice(1, 5).map((s, k) => `<button class="mcard" type="button" data-slug="${s.slug}">
       <span class="mrank">${k + 2}</span>${flagHtml(s, 160, 'flag')}
       <b>${s.name}</b><span class="mbar"><u style="width:${s.score}%"></u></span><em>${s.score}%</em></button>`).join('');
     let svg;
-    try { svg = await load(era[5]); } catch { box.innerHTML = '<p class="muted">The map could not be loaded.</p>'; return; }
-    if (current !== eraId) return; // another tab was picked while this map loaded
+    try { svg = await load(era[5]); if (byState) await addUsStates(svg); if (byNation) addUkNations(svg); } catch { box.innerHTML = '<p class="muted">The map could not be loaded.</p>'; return; }
+    if (current !== shown) return; // something else was picked while this map loaded
     box.replaceChildren(svg);
     if (!svg.dataset.cropped) { // crop the empty sea left by Antarctica (needs the map on the page)
       const b = svg.getBBox();
@@ -147,6 +228,20 @@ export function mountMap(states) {
     }
     svg.setAttribute('viewBox', svg.dataset.home);
     box.classList.remove('zoomed');
+    svg.getElementById('us-states')?.setAttribute('display', byState ? 'inline' : 'none');
+    svg.getElementById('uk-nations')?.setAttribute('display', byNation ? 'inline' : 'none');
+    if (eraId === 'today') {
+      svg.getElementById('us').setAttribute('display', byState ? 'none' : 'inline');
+      svg.getElementById('gb').setAttribute('display', byNation ? 'none' : 'inline');
+    }
+    if (byState) { // zoom in on the lower 48, or the states are too small to read
+      const home = svg.dataset.home.split(' ').map(Number);
+      pan(svg, home, 370, 225, 560, (560 * home[3]) / home[2]);
+    }
+    if (byNation) {
+      const home = svg.dataset.home.split(' ').map(Number), w = home[2] / 17, h = home[3] / 17;
+      pan(svg, home, 1291 - w / 2, 224 - h / 2, w, h);
+    }
     svg.querySelectorAll('[data-slug]').forEach((el) => { delete el.dataset.slug; el.removeAttribute('class'); el.querySelector(':scope > title')?.remove(); });
     for (const [code, s] of Object.entries(best)) {
       const el = svg.getElementById(code);
@@ -162,14 +257,14 @@ export function mountMap(states) {
     const b = e.target.closest('button');
     if (b) show(b.dataset.era);
   });
-  show('today');
+  splitBtns.forEach((b) => b.addEventListener('click', () => { split = split === b.dataset.split ? '' : b.dataset.split; show('today'); }));
 
   const view = () => box.querySelector('svg')?.getAttribute('viewBox').split(' ').map(Number);
   const zoom = (f, fx = 0.5, fy = 0.5) => { // f < 1 zooms in; fx, fy: the point that stays put, as fractions of the view
     const svg = box.querySelector('svg'), v = view();
     if (!v) return;
     const home = svg.dataset.home.split(' ').map(Number);
-    const w = Math.min(home[2], Math.max(home[2] / 12, v[2] * f)), h = (w * home[3]) / home[2];
+    const w = Math.min(home[2], Math.max(home[2] / 34, v[2] * f)), h = (w * home[3]) / home[2];
     pan(svg, home, v[0] + (v[2] - w) * fx, v[1] + (v[3] - h) * fy, w, h);
   };
   const pan = (svg, home, x, y, w, h) => {
@@ -204,4 +299,5 @@ export function mountMap(states) {
   const end = () => { if (drag?.moved) box.addEventListener('click', (e) => e.stopPropagation(), { capture: true, once: true }); drag = null; };
   box.addEventListener('pointerup', end);
   box.addEventListener('pointercancel', () => { drag = null; });
+  show('today');
 }

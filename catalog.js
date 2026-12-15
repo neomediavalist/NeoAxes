@@ -2,6 +2,10 @@ const PAGE = 24;
 const $ = (id) => document.getElementById(id);
 export const esc = (s) => s.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
+const PLAIN = { ø: 'o', ł: 'l', đ: 'd', '–': '-' }; // letters that normalize() can't split into letter + accent
+/** Text for searching: lower case, without accents, so "erdogan" finds Erdoğan. */
+export const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[øłđ–]/g, (c) => PLAIN[c]);
+
 export function mountCatalog({ items, groups, allTitle, card, empty, text = (x) => x.name }) {
   const all = [...items].sort((a, b) => a.name.localeCompare(b.name));
   let group = null, shown = PAGE;
@@ -12,8 +16,8 @@ export function mountCatalog({ items, groups, allTitle, card, empty, text = (x) 
     groups.map((g) => chip(g.key, g.name, all.filter(g.match).length, g.color)).join('');
 
   function render() {
-    const q = $('q').value.trim().toLowerCase();
-    const list = all.filter((x) => (!group || group.match(x)) && text(x).toLowerCase().includes(q));
+    const q = fold($('q').value.trim());
+    const list = all.filter((x) => (!group || group.match(x)) && fold(text(x)).includes(q));
     $('title').textContent = group ? group.name : allTitle;
     $('count').textContent = `Showing ${Math.min(shown, list.length)} of ${list.length}`;
     $('grid').innerHTML = list.slice(0, shown).map(card).join('') || `<li class="empty">${empty}</li>`;

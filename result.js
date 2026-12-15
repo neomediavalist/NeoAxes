@@ -1,10 +1,12 @@
 // The result page: rebuilt from the 14 scores in the address (#n,n,...), so a shared link shows the same result.
-import { AXES, applyReligion, findReligion, readScores, religionBonus, PROFILES, FAMILIES, STATES, LEADERS, PARTIES, ERAS, commonsUrl } from './data.js';
-import { rankProfiles, alsoClose } from './score.js';
-import { axisBars, distinctionCards, compass, ideologyCards, mountDetail, faceHtml, flagHtml, partyPic, poleIcon, logoIcon, word } from './detail.js';
-import { intensity } from './score.js';
-import { approximateValues, INNER, VALUE_DESC } from './values.js';
-import { drawCard } from './card.js';
+import { AXES, applyReligion, findReligion, readScores, religionBonus, PROFILES, FAMILIES, STATES, STATE_KINDS, US_STATES, LEADERS, PARTIES, ERAS, MODERN_ERAS, commonsUrl } from './data.js';
+import { contradictions } from './distinction.js';
+import { mountSpectra } from './spectra.js';
+import { PICKER, mountPicker } from './picker.js';
+import { rankProfiles, alsoClose, intensity } from './score.js';
+import { SPOKES, valuePill, axisBars, distinctionCards, compass, ideologyCards, mountDetail, faceHtml, flagHtml, partyPic, poleIcon, logoIcon, word } from './detail.js';
+import { approximateValues } from './values.js';
+import { cardData, drawCard } from './card.js';
 import { mapSection, mountMap } from './statemap.js';
 import { governmentSection, mountGovernment } from './government.js';
 
@@ -87,8 +89,17 @@ function disagreement(user, picks) {
   }).join('')}`;
 }
 
+/** "Your contradictions": your views that ideologies rarely combine, and the closest to you of those that do (`ranked` is ranked). */
+function contradictionCards(user, ranked) {
+  const found = contradictions(user, ranked, AXES);
+  return `<h4 class="minor">Your contradictions</h4>${found.length ? `<div class="contra">${found.map(({ poles: [a, b], shared }) => `<article class="dcard">
+    <span class="chip">${a.axis.label} and ${b.axis.label}</span><h3>${a.pole} + ${b.pole}</h3>
+    <p>${shared.length === 1 ? `Only one of ${ranked.length} ideologies combines these two:` : shared.length ? `Only ${shared.length} of ${ranked.length} ideologies combine these two. Closest to you:` : `None of the ${ranked.length} ideologies combines these two.`}</p>
+    ${shared.length ? `<div class="farrow">${shared.slice(0, 3).map((x) => `<button class="chip" type="button" data-slug="${x.slug}">${x.name}</button>`).join('')}</div>` : ''}
+  </article>`).join('')}</div>` : '<p class="muted">None found: you have no two strong views that rarely go together.</p>'}`;
+}
+
 // Lengths are stretched between your weakest and strongest family, since raw scores bunch up (≈50–90%).
-const SPOKES = ['third-way', 'hard-right', 'right', 'libertarian', 'right-anarchist', 'accelerationist', 'centre', 'anarchist', 'left-libertarian', 'left', 'radical-left'];
 function spectra(ranked) {
   const best = {};
   for (const p of ranked) best[p.family] ??= p;
@@ -115,25 +126,12 @@ function spectra(ranked) {
   </div>`;
 }
 
-function showFamily(spectra, f) {
-  spectra.classList.add('picking');
-  spectra.querySelectorAll('[data-f]').forEach((el) => el.classList.toggle('on', el.dataset.f === f));
-  const row = spectra.querySelector(`.sp-row[data-f="${f}"]`);
-  spectra.querySelector('.sp-core').innerHTML = `<b style="color:${FAMILIES[f].c}">${row.querySelector('em').textContent}</b>
-    <span>${FAMILIES[f].name}</span><small>${row.querySelector('small').textContent}</small>`;
-}
-for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, (e) => {
-  const el = e.target.closest?.('.spectra [data-f]');
-  if (el) showFamily(el.closest('.spectra'), el.dataset.f);
-});
-
-
 function showResults(user) {
 
   const bonus = religionBonus(religion, user);
   const ranked = rankProfiles(user, PROFILES, bonus);
   const top = ranked[0], fam = FAMILIES[top.family], far = ranked.at(-1);
-  const states = rankProfiles(user, STATES, bonus), leaders = rankProfiles(user, LEADERS, bonus), parties = rankProfiles(user, PARTIES, bonus);
+  const states = rankProfiles(user, STATES, bonus), usStates = rankProfiles(user, US_STATES, bonus), leaders = rankProfiles(user, LEADERS, bonus), parties = rankProfiles(user, PARTIES, bonus);
   const faith = findReligion(religion);
   const values = approximateValues(user, faith?.sets ? null : faith?.icon); // atheist symbols are not a faith
   document.body.style.cssText = `--c:${fam.c};--bg:${fam.bg}`;
@@ -156,23 +154,19 @@ function showResults(user) {
         <div class="rcard-actions"><button class="btn" id="dl" type="button" disabled>Drawing…</button>
         <button class="btn" id="dl-wide" type="button" disabled>Drawing…</button></div>`],
       ['profile', '14 axes', 'Your 14 axes', axisBars(user)],
-      ['distinction', 'Distinction', 'What sets you apart', distinctionCards({ name: 'you', vector: user }, PROFILES, 'ideologies', true)],
+      ['distinction', 'Distinction', 'What sets you apart', distinctionCards({ name: 'you', vector: user }, PROFILES, 'ideologies', true) + contradictionCards(user, ranked)],
       ['compass', 'Compass', 'Political compass', compass(user, fam.name)],
-      ['values', 'Values', 'Your values', `<div class="vals">${values.map((x, k) => {
-        const f = FAMILIES[x.family];
-        return `<button type="button" class="val" popovertarget="vpop-${k}" style="--c:${f.c};--bg:${f.bg}"><span class="vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${x.icon}"/>${x.inner ? `<path transform="translate(${INNER.x} ${INNER.y}) scale(${INNER.scale})" style="stroke-width:3.6" d="${x.inner}"/>` : ''}</svg></span>
-          <div><small>${x.label} · <i>${f.name}</i></small><b>${x.value}</b></div></button>
-          <div popover id="vpop-${k}" class="vpop" style="--c:${f.c}"><small>${x.label} · ${f.name}</small><b>${x.value}</b><p>${VALUE_DESC[x.value]}</p></div>`;
-      }).join('')}</div>`],
+      ['values', 'Values', 'Your values', `<div class="vals">${values.map((x, k) => valuePill(x, `vpop-${k}`)).join('')}</div>`],
       ['ideologies', 'Ideologies', 'Other close ideologies', `<div class="seg" role="tablist"><button type="button" role="tab" aria-selected="true">Overall compatibility</button><button type="button" role="tab" aria-selected="false">By field</button></div>
         <div class="cpane" role="tabpanel">${ideologyCards(ranked.slice(1, 4))}</div>
         <div class="cpane" role="tabpanel" hidden>${ideologyCards(alsoClose(user, ranked, top, bonus).map(({ dim, item, score }) => ({ ...item, score, dim })), (x) => `${x.score}% match ${x.dim.toLowerCase()}`)}</div>`
         + `<p class="furthest">Furthest from you: <a href="ideology.html?id=${far.slug}">${far.name}</a> (${far.score}%)</p>`],
       ['leaders', 'Leaders', 'Leaders closest to you', closePanel(user, 'leaders', leaders,
         [['Modern', (x) => MODERN_ERAS.has(x.era)], ['Historical', (x) => !MODERN_ERAS.has(x.era)]])],
+      ['compare', 'Compare', 'Compare with a leader or friends', `<p>Pick a leader to see both of you in one image and side by side on everything below it.</p>${PICKER}`],
       ['figures', 'Figures', 'The closest figures to your results', figureList(leaders)],
-      ['states', 'States', 'States closest to you', closePanel(user, 'states', states,
-        [['Present-day', (x) => x.kind === 'present'], ['Historical', (x) => x.kind === 'historical']])],
+      ['states', 'States', 'States closest to you', closePanel(user, 'states', [...states, ...usStates],
+        [['Present-day', (x) => x.kind === 'present'], ['Historical', (x) => x.kind === 'historical'], ['US states', (x) => x.kind === 'us']])],
       ['map', 'Map', 'Compatibility map', mapSection()],
       ['spectra', 'Spectra', 'Political spectra', spectra(ranked)],
       ['parties', 'Parties', 'Parties closest to you', closePanel(user, 'parties', parties,
@@ -187,17 +181,13 @@ function showResults(user) {
     },
   });
 
-  const cardData = {
-    questions: new URLSearchParams(location.search).get('q') === 'custom' ? 'custom' : Number(new URLSearchParams(location.search).get('q')) || null,
-    user, family: fam.name, color: fam.c, ideology: top, leaders, values, parties: parties.slice(0, 3),
-    present: states.filter((s) => s.kind === 'present').slice(0, 3),
-    historical: states.filter((s) => s.kind === 'historical').slice(0, 3),
-  };
+  const q = new URLSearchParams(location.search).get('q');
+  const card = cardData(user, religion, q === 'custom' ? q : Number(q) || null);
   let drawing = Promise.resolve();
   for (const [id, btnId, shape, label, suffix] of [['rcanvas', 'dl', 'tall', 'Download vertical', ''], ['rcanvas-wide', 'dl-wide', 'wide', 'Download horizontal', '-wide']]) {
     const canvas = $(id), dl = $(btnId);
-    // Draw one after the other: drawCard keeps the card size in shared module state.
-    drawing = drawing.then(() => drawCard(canvas, cardData, shape)).then(() => { dl.disabled = false; dl.textContent = label; })
+    // Draw one after the other, so the second card reuses the images the first one loaded.
+    drawing = drawing.then(() => drawCard(canvas, card, shape)).then(() => { dl.disabled = false; dl.textContent = label; })
       .catch(() => { dl.textContent = 'Could not draw the card'; });
     dl.addEventListener('click', () => canvas.toBlob((blob) => {
       const a = document.createElement('a');
@@ -206,9 +196,9 @@ function showResults(user) {
     }, 'image/png'));
   }
 
-  mountMap(states);
-  mountGovernment($('government'), user, leaders, (x) => openPopup('leaders', x), fam.c, cardData.questions);
-  for (const [id, items] of Object.entries({ states, leaders, parties, figures: leaders, map: states, ideologies: ranked })) {
+  mountMap(states, usStates);
+  mountGovernment($('government'), user, leaders, (x) => openPopup('leaders', x), fam.c, card.questions);
+  for (const [id, items] of Object.entries({ states: [...states, ...usStates], leaders, parties, figures: leaders, map: [...states, ...usStates], ideologies: ranked, distinction: ranked })) {
     $(id).addEventListener('click', (e) => {
       const tab = e.target.closest('.seg button');
       if (tab) {
@@ -222,9 +212,11 @@ function showResults(user) {
       if (hit && hit.matches('a') && (e.ctrlKey || e.metaKey || e.shiftKey)) return; // links still open in a new tab
       if (!hit) return;
       e.preventDefault();
-      openPopup({ figures: 'leaders', map: 'states' }[id] ?? id, items.find((x) => x.slug === hit.dataset.slug));
+      openPopup({ figures: 'leaders', map: 'states', distinction: 'ideologies' }[id] ?? id, items.find((x) => x.slug === hit.dataset.slug));
     });
   }
+
+  mountPicker(leaders);
 
   const marked = { ideology: ['ideologies', top], state: ['states', states[0]], leader: ['leaders', leaders[0]], party: ['parties', parties[0]] };
   $('analysis').addEventListener('click', (e) => {
@@ -240,8 +232,10 @@ function showResults(user) {
     const [kind, item] = marked[m.dataset.kind];
     openPopup(kind, m.dataset.slug ? leaders.find((x) => x.slug === m.dataset.slug) : item);
   });
-  showFamily($('spectra').querySelector('.spectra'), $('spectra').querySelector('.sp-row').dataset.f);
-  $('spectra').querySelector('.spectra').classList.remove('picking');
+  mountSpectra($('spectra').querySelector('.spectra'), (f) => {
+    const best = ranked.find((x) => x.family === f);
+    return `<b style="color:${FAMILIES[f].c}">${best.score}%</b><span>${FAMILIES[f].name}</span><small>${best.name}</small>`;
+  });
   $('spectra').addEventListener('click', (e) => {
     const el = e.target.closest('[data-slug]');
     if (el) openPopup('ideologies', ranked.find((x) => x.slug === el.dataset.slug));
@@ -256,7 +250,6 @@ function showResults(user) {
   });
 }
 
-const MODERN_ERAS = new Set(['coldwar', 'post1991']);
 const PICS = {
   states: (x, big) => flagHtml(x, big ? 330 : 120, big ? 'hero-flag' : 'flag'),
   leaders: (x, big) => faceHtml(x, big ? 120 : 52),
@@ -270,6 +263,7 @@ const SUBS = {
 
 function closePanel(user, kind, ranked, tabs) {
   const pic = PICS[kind], sub = SUBS[kind];
+  tabs = [kind === 'states' ? ['Countries', (x) => x.kind !== 'us'] : ['All', () => true], ...tabs]; // US states only in their own tab
   const panes = tabs.map(([label, keep], t) => {
     const list = ranked.filter(keep), top = list[0];
     if (!top) return `<div class="cpane"${t ? ' hidden' : ''}><p class="muted">Nothing here yet.</p></div>`;
@@ -336,7 +330,7 @@ function openPopup(kind, x) {
     },
     leaders: () => ({ pic: faceHtml(x, 140), kicker: ERAS[x.era], text: `${x.role}, ${x.place} · ${x.years}`,
       more: `leader.html?id=${x.slug}` }),
-    states: () => ({ pic: flagHtml(x, 330, 'hero-flag'), kicker: x.kind === 'present' ? 'Present-day state' : 'Historical regime',
+    states: () => ({ pic: flagHtml(x, 330, 'hero-flag'), kicker: STATE_KINDS[x.kind],
       text: x.regime, more: `state.html?id=${x.slug}` }),
     parties: () => ({ pic: partyPic(x, true), kicker: `Party · ${x.country}`,
       text: `${x.name} (${x.abbr}), ${x.country}, ${x.years}`, more: `party.html?id=${x.slug}` }),
@@ -352,7 +346,7 @@ function openPopup(kind, x) {
     ${body.pic ? `<div class="pop-pic">${body.pic}</div>` : ''}
     <small${body.kickerColor ? ` style="color:${body.kickerColor}"` : ''}>${body.kicker}</small><h2>${x.name}</h2><p>${body.text}</p>
     <b class="pop-match">${x.score}% match with you</b>
-    ${body.more ? `<a class="pop-more" href="${body.more}">${body.moreLabel || `More about ${x.name}`} →</a>` : ''}`;
+    ${body.more ? `<a class="pop-more" href="${body.more}">More about ${x.name} →</a>` : ''}`;
   dlg.querySelector('.pop-x').addEventListener('click', () => dlg.close());
   dlg.showModal();
 }
@@ -365,3 +359,4 @@ if (scores) {
 } else {
   location.replace('quiz.html'); // no valid result in the link: take the quiz
 }
+addEventListener('hashchange', () => location.reload()); // another result's link opened in this tab

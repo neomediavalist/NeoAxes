@@ -1,9 +1,10 @@
 import { AXES, PROFILES, LEADERS, FAMILIES, applyReligion, readScores, religionBonus } from './data.js';
 import { rankProfiles } from './score.js';
-import { faceHtml, poleIcon } from './detail.js';
+import { faceHtml, lastResult, poleIcon } from './detail.js';
+import { esc } from './catalog.js';
 
-const hash = localStorage.getItem('neoaxes:last');
-const [nums, religion] = (hash || '').split(';');
+const last = lastResult();
+const [nums, religion] = last.split('#').at(-1).split(';');
 const scores = readScores(nums);
 if (scores) {
   applyReligion(religion);
@@ -11,14 +12,13 @@ if (scores) {
   const bonus = religionBonus(religion, user);
   const top = rankProfiles(user, PROFILES, bonus)[0], lead = rankProfiles(user, LEADERS, bonus)[0];
   const fam = FAMILIES[top.family];
-  const esc = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const bars = AXES.map((a) => {
     const v = user[a.id], pole = v >= 50 ? 1 : 0;
     return `<li title="${a.label}: ${pole ? v : 100 - v}% ${pole ? a.right : a.left}">${poleIcon(a.icons[pole])}<span>${a.label}</span>`
       + `<i><b style="left:${Math.min(v, 50)}%;width:${Math.abs(v - 50)}%"></b><u style="left:${v}%"></u></i><em>${pole ? a.right : a.left}</em></li>`;
   }).join('');
   const card = document.createElement('a');
-  card.className = 'my-result'; card.href = `result.html#${hash}`;
+  card.className = 'my-result'; card.href = `result.html${last}`;
   card.style.setProperty('--fc', fam.c);
   card.innerHTML = `
     <span class="mr-kicker">Your last result · ${esc(fam.name)}</span>
