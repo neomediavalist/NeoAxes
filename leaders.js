@@ -3,7 +3,7 @@ import { faceHtml } from './detail.js';
 import { mountCatalog, esc } from './catalog.js';
 
 document.getElementById('subtitle').textContent =
-  `${LEADERS.length} rulers and political leaders from antiquity to today, each placed on all 14 axes.`;
+  `${LEADERS.length} rulers and political leaders from antiquity to today, each placed on all 20 axes.`;
 
 mountCatalog({
   items: LEADERS,

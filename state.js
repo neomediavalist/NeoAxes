@@ -17,8 +17,8 @@ else {
   document.body.style.cssText = `--c:${fam.c};--bg:${fam.bg}`;
 
   mountDetail({
-    title: `${s.name} — political profile on the 14 axes`,
-    description: `${s.name}: ${s.regime}. Its position on the 14 NeoAxes axes and closest ideologies.`,
+    title: `${s.name} — political profile on the 20 axes`,
+    description: `${s.name}: ${s.regime}. Its position on the 20 NeoAxes axes and closest ideologies.`,
     hero: `<article class="panel hero">
       <div class="hero-main"><span class="tag">${STATE_KINDS[s.kind]}</span><h1>${s.name}</h1><p>${s.regime}</p>
         <a class="btn" href="quiz.html">Compare with me</a></div>
@@ -32,7 +32,7 @@ else {
       </aside>
     </article>`,
     sections: [
-      ['profile', '14 axes', 'Profile on the 14 axes', axisBars(s.vector)],
+      ['profile', '20 axes', 'Profile on the 20 axes', axisBars(s.vector)],
       ['distinction', 'Distinction', `What sets ${s.name} apart`, distinctionCards(s, pool, 'states')],
       ['ideologies', 'Ideologies', 'Closest ideologies', ideologyCards(ideologies.slice(0, 3))],
       ['compass', 'Compass', 'Political compass', compass(s.vector, fam.name)],

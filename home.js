@@ -1,16 +1,19 @@
-import { AXES, PROFILES, LEADERS, FAMILIES, applyReligion, readScores, religionBonus } from './data.js';
+import { AXES, PROFILES, LEADERS, FAMILIES, applyReligion, religionBonus } from './data.js';
 import { rankProfiles } from './score.js';
 import { faceHtml, lastResult, poleIcon } from './detail.js';
 import { esc } from './catalog.js';
+import { readHash } from './friend.js';
+import { withoutOpponents } from './conflicts.js';
+import { inRegions } from './regions.js';
 
 const last = lastResult();
-const [nums, religion] = last.split('#').at(-1).split(';');
-const scores = readScores(nums);
-if (scores) {
+const { me } = readHash(last.split('#').at(-1));
+if (me) {
+  const { scores, religion, stances, regions } = me;
   applyReligion(religion);
   const user = Object.fromEntries(AXES.map((a, k) => [a.id, scores[k]]));
   const bonus = religionBonus(religion, user);
-  const top = rankProfiles(user, PROFILES, bonus)[0], lead = rankProfiles(user, LEADERS, bonus)[0];
+  const top = rankProfiles(user, withoutOpponents(PROFILES, stances), bonus)[0], lead = rankProfiles(user, withoutOpponents(inRegions(LEADERS, regions), stances), bonus)[0];
   const fam = FAMILIES[top.family];
   const bars = AXES.map((a) => {
     const v = user[a.id], pole = v >= 50 ? 1 : 0;

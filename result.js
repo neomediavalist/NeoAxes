@@ -1,14 +1,17 @@
-// The result page: rebuilt from the 14 scores in the address (#n,n,...), so a shared link shows the same result.
-import { AXES, applyReligion, findReligion, readScores, religionBonus, PROFILES, FAMILIES, STATES, STATE_KINDS, US_STATES, LEADERS, PARTIES, ERAS, MODERN_ERAS, commonsUrl } from './data.js';
+// The result page: rebuilt from the 20 scores in the address (#n,n,...), so a shared link shows the same result.
+import { AXES, applyReligion, findReligion, religionBonus, PROFILES, FAMILIES, STATES, STATE_KINDS, US_STATES, LEADERS, PARTIES, ERAS, MODERN_ERAS, commonsUrl } from './data.js';
 import { contradictions } from './distinction.js';
 import { mountSpectra } from './spectra.js';
 import { PICKER, mountPicker } from './picker.js';
 import { rankProfiles, alsoClose, intensity } from './score.js';
-import { SPOKES, valuePill, axisBars, distinctionCards, compass, ideologyCards, mountDetail, faceHtml, flagHtml, partyPic, poleIcon, logoIcon, word } from './detail.js';
+import { SPOKES, valuePill, axisBars, distinctionCards, compass, ideologyCards, mountDetail, oldResult, lastResult, faceHtml, flagHtml, partyPic, poleIcon, logoIcon, word } from './detail.js';
 import { approximateValues } from './values.js';
 import { cardData, drawCard } from './card.js';
 import { mapSection, mountMap } from './statemap.js';
 import { governmentSection, mountGovernment } from './government.js';
+import { hasOldResult, readHash, resultHash } from './friend.js';
+import { REGION_NOTE, inRegions, mountRegions, regionText } from './regions.js';
+import { CONFLICTS, lowerOpponents, withoutOpponents } from './conflicts.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,7 +20,7 @@ const AXIS_TEXT = {
   state: ['You want power close to people: towns, regions and communities deciding for themselves.', 'You want a strong central government that sets one direction for the whole country.'],
   auth: ['You put personal freedom first and want the state to stay out of private life.', 'You value order, discipline and authority, even at some cost to personal freedom.'],
   social: ['You welcome social change and new ways of living, and question inherited norms.', 'You hold on to tradition, family and inherited customs as the backbone of society.'],
-  world: ['You see the world as one community, open to trade, migration and global institutions.', 'You put your own nation first: its sovereignty, borders and interests.'],
+  world: ['You see the world as one community, open to migration and global institutions.', 'You put your own nation first: its sovereignty, borders and interests.'],
   faith: ['You prefer a secular state, neutral between religions, with faith kept out of law.', 'You want religion to shape law and public life, with the state guided by faith.'],
   piety: ['Religion plays little part in how you see the world; you look to reason and experience instead.', 'Faith is central to your life and to the values you bring to politics.'],
   eco: ['You put nature first and accept slower growth to protect the environment.', 'You put industry and growth first, using natural resources to raise living standards.'],
@@ -27,6 +30,12 @@ const AXIS_TEXT = {
   praxis: ['You prefer gradual reform through existing institutions.', 'You think the system must be overturned, by revolution if need be.'],
   identity: ['You define the nation by citizenship and shared laws, open to anyone who joins it.', 'You define the nation by shared ancestry, ethnicity and culture.'],
   equality: ['You want people as equal as possible in wealth, status and power.', 'You accept natural hierarchy and think some should rank above others.'],
+  regime: ['You want power limited and contested, with courts, rival parties and regular changes of leader.', 'You trust one strong leader or party to govern without constant checks and opposition.'],
+  diversity: ['You want minorities to keep their own languages and customs side by side.', 'You want everyone to share one common culture, with newcomers adopting it.'],
+  land: ['You see farms and villages as the base of a healthy country.', 'You see cities as the place where a country’s future is made.'],
+  community: ['You put each person’s own path before the expectations of the group.', 'You put duties to the community before personal ambition.'],
+  method: ['You care about what works, whichever ideology it comes from.', 'You hold firmly to principles, even when compromise would bring quicker results.'],
+  trade: ['You want open trade with the world, with few tariffs or limits.', 'You want home producers protected from foreign competition.'],
 };
 
 function axisAnalysis(user, ideology, state, leader, party) {
@@ -129,16 +138,16 @@ function spectra(ranked) {
 function showResults(user) {
 
   const bonus = religionBonus(religion, user);
-  const ranked = rankProfiles(user, PROFILES, bonus);
+  const ranked = rankProfiles(user, withoutOpponents(PROFILES, stances), bonus);
   const top = ranked[0], fam = FAMILIES[top.family], far = ranked.at(-1);
-  const states = rankProfiles(user, STATES, bonus), usStates = rankProfiles(user, US_STATES, bonus), leaders = rankProfiles(user, LEADERS, bonus), parties = rankProfiles(user, PARTIES, bonus);
+  const states = rankProfiles(user, withoutOpponents(inRegions(STATES, regions), stances), bonus), usStates = rankProfiles(user, inRegions(US_STATES, regions), bonus), leaders = rankProfiles(user, withoutOpponents(inRegions(LEADERS, regions), stances), bonus), parties = rankProfiles(user, withoutOpponents(inRegions(PARTIES, regions), stances), bonus);
   const faith = findReligion(religion);
   const values = approximateValues(user, faith?.sets ? null : faith?.icon); // atheist symbols are not a faith
   document.body.style.cssText = `--c:${fam.c};--bg:${fam.bg}`;
 
   mountDetail({
     title: `${top.name} — your NeoAxes result`,
-    description: `Closest match: ${top.name} (${top.score}%). A NeoAxes result on 14 axes.`,
+    description: `Closest match: ${top.name} (${top.score}%). A NeoAxes result on 20 axes.`,
     hero: `<h1 class="rh1">Your ideological <span>profile</span></h1>
       <article class="rhero">
         <div class="rtop">
@@ -147,16 +156,19 @@ function showResults(user) {
         </div>
         <blockquote>${top.desc}</blockquote>
         <a class="about" href="ideology.html?id=${top.slug}"><i aria-hidden="true">+</i>About ${top.name}</a>
-      </article>`,
+      </article>
+      <div class="rgn-bar"><span>Leaders, parties and countries from: <b>${regionText(regions)}</b></span><button class="btn" id="region-btn" type="button">Change region</button></div>`,
     sections: [
       ['card', 'Result card', 'Your result card', `<div class="rcard"><canvas id="rcanvas" aria-label="Result card image, vertical"></canvas>
         <canvas id="rcanvas-wide" class="wide" aria-label="Result card image, horizontal"></canvas></div>
         <div class="rcard-actions"><button class="btn" id="dl" type="button" disabled>Drawing…</button>
         <button class="btn" id="dl-wide" type="button" disabled>Drawing…</button></div>`],
-      ['profile', '14 axes', 'Your 14 axes', axisBars(user)],
+      ['profile', '20 axes', 'Your 20 axes', axisBars(user)],
       ['distinction', 'Distinction', 'What sets you apart', distinctionCards({ name: 'you', vector: user }, PROFILES, 'ideologies', true) + contradictionCards(user, ranked)],
       ['compass', 'Compass', 'Political compass', compass(user, fam.name)],
       ['values', 'Values', 'Your values', `<div class="vals">${values.map((x, k) => valuePill(x, `vpop-${k}`)).join('')}</div>`],
+      ...(stances ? [['conflicts', 'Conflicts', 'Where you stand on conflicts', '<p>Ideologies, people, states and parties clearly on the side you lean against are left out of your matches, and opposing states score lower on the map. This section is not on your result card.</p>'
+        + axisBars(Object.fromEntries(CONFLICTS.map((c, k) => [c.id, stances[k]])), CONFLICTS)]] : []),
       ['ideologies', 'Ideologies', 'Other close ideologies', `<div class="seg" role="tablist"><button type="button" role="tab" aria-selected="true">Overall compatibility</button><button type="button" role="tab" aria-selected="false">By field</button></div>
         <div class="cpane" role="tabpanel">${ideologyCards(ranked.slice(1, 4))}</div>
         <div class="cpane" role="tabpanel" hidden>${ideologyCards(alsoClose(user, ranked, top, bonus).map(({ dim, item, score }) => ({ ...item, score, dim })), (x) => `${x.score}% match ${x.dim.toLowerCase()}`)}</div>`
@@ -166,7 +178,7 @@ function showResults(user) {
       ['compare', 'Compare', 'Compare with a leader or friends', `<p>Pick a leader to see both of you in one image and side by side on everything below it.</p>${PICKER}`],
       ['figures', 'Figures', 'The closest figures to your results', figureList(leaders)],
       ['states', 'States', 'States closest to you', closePanel(user, 'states', [...states, ...usStates],
-        [['Present-day', (x) => x.kind === 'present'], ['Historical', (x) => x.kind === 'historical'], ['US states', (x) => x.kind === 'us']])],
+        [['Present-day', (x) => x.kind === 'present'], ['Historical', (x) => x.kind === 'historical'], ...(usStates.length ? [['US states', (x) => x.kind === 'us']] : [])])],
       ['map', 'Map', 'Compatibility map', mapSection()],
       ['spectra', 'Spectra', 'Political spectra', spectra(ranked)],
       ['parties', 'Parties', 'Parties closest to you', closePanel(user, 'parties', parties,
@@ -176,13 +188,13 @@ function showResults(user) {
     ],
     cta: {
       title: 'Share your result',
-      text: 'The link holds your 14 scores, so anyone who opens it sees this page. Your answers are not in it.',
+      text: `The link holds your 20 scores${stances ? ', where you stand on conflicts' : ''} and your region, so anyone who opens it sees this page. Your answers to the statements are not in it.`,
       actions: '<button class="btn" id="copy" type="button">Copy link</button><button class="btn outline" id="retake" type="button">Retake quiz</button>',
     },
   });
 
   const q = new URLSearchParams(location.search).get('q');
-  const card = cardData(user, religion, q === 'custom' ? q : Number(q) || null);
+  const card = cardData(user, religion, q === 'custom' ? q : Number(q) || null, null, stances, regions);
   let drawing = Promise.resolve();
   for (const [id, btnId, shape, label, suffix] of [['rcanvas', 'dl', 'tall', 'Download vertical', ''], ['rcanvas-wide', 'dl-wide', 'wide', 'Download horizontal', '-wide']]) {
     const canvas = $(id), dl = $(btnId);
@@ -196,9 +208,10 @@ function showResults(user) {
     }, 'image/png'));
   }
 
-  mountMap(states, usStates);
-  mountGovernment($('government'), user, leaders, (x) => openPopup('leaders', x), fam.c, card.questions);
-  for (const [id, items] of Object.entries({ states: [...states, ...usStates], leaders, parties, figures: leaders, map: [...states, ...usStates], ideologies: ranked, distinction: ranked })) {
+  const allStates = lowerOpponents(rankProfiles(user, STATES, bonus), stances); // the map shades opponents and other regions too
+  mountMap(allStates, usStates, 'you', states);
+  mountGovernment($('government'), user, leaders, (x) => openPopup('leaders', x), fam.c, card.questions, null, card.region);
+  for (const [id, items] of Object.entries({ states: [...states, ...usStates], leaders, parties, figures: leaders, map: [...allStates, ...usStates], ideologies: ranked, distinction: ranked })) {
     $(id).addEventListener('click', (e) => {
       const tab = e.target.closest('.seg button');
       if (tab) {
@@ -216,7 +229,7 @@ function showResults(user) {
     });
   }
 
-  mountPicker(leaders);
+  mountPicker([...leaders, ...LEADERS.filter((x) => !leaders.some((l) => l.slug === x.slug))]); // opponents last: found by name, not suggested
 
   const marked = { ideology: ['ideologies', top], state: ['states', states[0]], leader: ['leaders', leaders[0]], party: ['parties', parties[0]] };
   $('analysis').addEventListener('click', (e) => {
@@ -242,12 +255,31 @@ function showResults(user) {
   });
   $('ideologies').querySelector('.furthest a').addEventListener('click', (e) => { e.preventDefault(); openPopup('ideologies', far); });
 
+  $('region-btn').addEventListener('click', changeRegion);
   $('retake').addEventListener('click', () => location.assign('quiz.html'));
   $('copy').addEventListener('click', async (e) => {
     const b = e.currentTarget;
     try { await navigator.clipboard.writeText(location.href); b.textContent = 'Link copied'; }
     catch { b.textContent = 'Copy the address bar instead'; }
   });
+}
+
+function changeRegion() {
+  const dlg = document.createElement('dialog');
+  dlg.className = 'popup rgn-dlg';
+  dlg.innerHTML = `<button class="pop-x" type="button" aria-label="Close">✕</button><h2>Change region</h2><p>Pick one, or several to make your own combination. Regions already inside your choice turn grey. With Whole World you can also exclude regions instead.</p>
+    <p class="rgn-note">${REGION_NOTE}</p><div role="group" aria-label="Regions"></div><button class="btn" type="button">Show results</button>`;
+  const picked = mountRegions(dlg.querySelector('[role="group"]'), regions);
+  dlg.querySelector('.btn').addEventListener('click', () => {
+    const hash = `#${resultHash({ scores, religion, stances, regions: picked() })}`;
+    if (lastResult() === location.search + location.hash) try { localStorage.setItem('neoaxes:last', location.search + hash); } catch {} // only your own result
+    dlg.close();
+    location.hash = hash; // reloads the page, see the end of this file
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.pop-x')) dlg.close(); });
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
 }
 
 const PICS = {
@@ -351,11 +383,13 @@ function openPopup(kind, x) {
   dlg.showModal();
 }
 
-const [nums, religion] = location.hash.slice(1).split(';'); // '#n,n,…' plus ';christian' etc. when a religion was picked
+// '#n,n,…' plus ';christian' etc. when a religion was picked and '~n.n.…~europe' for stances on conflicts and regions
+const { scores, religion, stances, regions } = readHash(location.hash).me ?? {};
 applyReligion(religion);
-const scores = readScores(nums);
 if (scores) {
   showResults(Object.fromEntries(AXES.map((a, k) => [a.id, scores[k]])));
+} else if (hasOldResult(location.hash)) {
+  oldResult();
 } else {
   location.replace('quiz.html'); // no valid result in the link: take the quiz
 }

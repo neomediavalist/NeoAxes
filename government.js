@@ -7,11 +7,11 @@ import { esc } from './catalog.js';
 // [role, axes the portfolio is judged on]; the first two seats are judged on all axes (your closest leaders overall).
 const CABINET = [
   ['Political leader'], ['Deputy political leader'],
-  ['Minister of the economy', ['econ', 'equality']],
+  ['Minister of the economy', ['econ', 'equality', 'trade']],
   ['Foreign minister', ['world', 'identity']],
   ['Minister of defence', ['force', 'auth']],
-  ['Minister of the interior', ['auth', 'state']],
-  ['Minister of justice', ['rule', 'praxis']],
+  ['Minister of the interior', ['auth', 'state', 'diversity']],
+  ['Minister of justice', ['rule', 'praxis', 'regime']],
   ['Minister of culture and religion', ['social', 'faith', 'piety']],
   ['Minister of the environment', ['eco']],
   ['Minister of science and technology', ['tech']],
@@ -54,9 +54,9 @@ function preview(url, title) {
   dlg.showModal();
 }
 
-/** `leaders` is ranked against `user`; `open(leader)` shows a leader's popup; `color` tints the downloaded image (your family's colour), `questions` goes in its header.
+/** `leaders` is ranked against `user`; `open(leader)` shows a leader's popup; `color` tints the downloaded image (your family's colour), `questions` and `region` (in words) go in its header.
  *  `partner` (optional): { colors, title }: the family colours of whoever you govern with, and the image's heading; `user` is then the middle ground between all of you. `theirs`: it is between two leaders, you are not one of them. */
-export function mountGovernment(root, user, leaders, open, color, questions, partner) {
+export function mountGovernment(root, user, leaders, open, color, questions, partner, region) {
   const whose = partner ? 'Middle' : 'You', ground = `${partner?.theirs ? 'their' : 'your'} middle ground`;
   const fit = (k, x) => {
     const keys = CABINET[k][1];
@@ -65,7 +65,7 @@ export function mountGovernment(root, user, leaders, open, color, questions, par
   let pool, cands, seats, sel = 0;
   const best = () => { // greedy, seat by seat; no one sits twice
     const taken = new Set();
-    return CABINET.map((_, k) => { const x = cands[k].find((c) => !taken.has(c)); taken.add(x); return x; });
+    return CABINET.map((_, k) => { const x = cands[k].find((c) => !taken.has(c)); taken.add(x); return x; }).filter(Boolean); // a small region can run out of leaders
   };
   const setPool = (id) => {
     const keep = POOLS.find((p) => p[0] === id)[2];
@@ -74,18 +74,19 @@ export function mountGovernment(root, user, leaders, open, color, questions, par
     seats = best();
     root.querySelectorAll('[data-pool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.pool === id));
   };
+  root.querySelectorAll('[data-pool]').forEach((b) => { b.disabled = !leaders.some(POOLS.find((p) => p[0] === b.dataset.pool)[2]); });
   const free = (k) => cands[k].filter((c) => !seats.includes(c));
 
   const render = () => {
     const n = seats.length, m = Math.round(seats.reduce((s, x, k) => s + fit(k, x), 0) / n);
     let pairs = 0, sum = 0;
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { sum += similarity(seats[i].vector, seats[j].vector); pairs++; }
-    const unity = Math.round(sum / pairs);
+    const unity = pairs ? `${Math.round(sum / pairs)}%` : '–';
     const split = AXES.map((a) => { const v = seats.map((x) => x.vector[a.id]); return [a, Math.max(...v) - Math.min(...v)]; }).sort((p, q) => q[1] - p[1])[0];
     const eras = new Set(seats.map((x) => x.era)).size;
     root.querySelector('.gv-stats').innerHTML = [
       [partner ? `Fit with ${ground}` : 'Fit with you', `${m}%`, `how close each minister is to ${partner ? ground : 'you'} on their portfolio`],
-      ['Cabinet unity', `${unity}%`, 'how much the ministers agree with each other'],
+      ['Cabinet unity', unity, 'how much the ministers agree with each other'],
       ['Most divided on', split[0].label, `${split[1]} points between the furthest two`],
       ['Eras at the table', eras, eras === 1 ? 'one period of history' : 'periods of history'],
     ].map(([k, v, s]) => `<div><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('');
@@ -98,13 +99,13 @@ export function mountGovernment(root, user, leaders, open, color, questions, par
         <em><s><u style="width:${f}%"></u></s>${f}%</em></button>`;
     };
     root.querySelector('.gov').innerHTML = `<div class="gov-lead">${seats.slice(0, 2).map((x, k) => card(x, k)).join('')}</div>
-      <div class="gov-min">${seats.slice(2).map((x, k) => card(x, k + 2)).join('')}</div>`;
+      <div class="gov-min">${seats.slice(2).map((x, k) => card(x, k + 2)).join('')}</div>${n < CABINET.length ? `<p class="gv-why">Only ${n} ${n === 1 ? 'leader' : 'leaders'} to pick from here, so the other seats stay empty.</p>` : ''}`;
 
     const x = seats[sel], [role, keys] = CABINET[sel], alt = free(sel).slice(0, 4);
     const rows = (keys ?? AXES.map((a) => a.id).sort((a, b) => Math.abs(user[b] - x.vector[b]) - Math.abs(user[a] - x.vector[a])).slice(0, 3));
     root.querySelector('.gv-seat').innerHTML = `<small class="gv-role">${role}</small>
       <div class="gv-who">${faceHtml(x, 72)}<div><b>${x.name}</b><span>${x.role}, ${x.place}</span><span>${x.years} · ${ERAS[x.era]}</span></div><em>${fit(sel, x)}%</em></div>
-      <p class="gv-why">${keys ? 'Judged on this portfolio’s axes:' : 'Judged on all 14 axes. Where ' + (partner ? `they differ most from ${ground}:` : 'you differ most:')}</p>
+      <p class="gv-why">${keys ? 'Judged on this portfolio’s axes:' : 'Judged on all 20 axes. Where ' + (partner ? `they differ most from ${ground}:` : 'you differ most:')}</p>
       ${rows.map((id) => `<div class="gv-ax" style="--pc:${AXIS[id].colors[+(user[id] >= 50)]}">
         <div><b>${AXIS[id].label}</b><span>${whose}: ${word(user, id)} · ${x.name.split(' ').at(-1)}: ${word(x.vector, id)}</span></div>
         <i><u class="m" style="left:${x.vector[id]}%"></u><u class="y" style="left:${user[id]}%"></u></i></div>`).join('')}
@@ -126,7 +127,7 @@ export function mountGovernment(root, user, leaders, open, color, questions, par
     else if (b.dataset.act === 'best') seats = best();
     else if (b.dataset.act === 'shuffle') {
       seats = [];
-      CABINET.forEach((_, k) => { const top = cands[k].filter((c) => !seats.includes(c)).slice(0, 6); seats.push(top[Math.floor(Math.random() * top.length)]); });
+      CABINET.forEach((_, k) => { const top = cands[k].filter((c) => !seats.includes(c)).slice(0, 6); if (top.length) seats.push(top[Math.floor(Math.random() * top.length)]); });
     }
     else if (b.dataset.act === 'open') return open(seats[sel]);
     else if (b.dataset.act === 'image') {
@@ -134,7 +135,7 @@ export function mountGovernment(root, user, leaders, open, color, questions, par
       const canvas = document.createElement('canvas');
       try {
         await drawCabinet(canvas, color, seats.map((x, k) => ({ role: CABINET[k][0], person: x, fit: fit(k, x), family: familyOf(x),
-          detail: CABINET[k][1] ? CABINET[k][1].map((id) => AXIS[id].label).join(' · ') : `${x.years} · ${ERAS[x.era]}` })), questions, partner);
+          detail: CABINET[k][1] ? CABINET[k][1].map((id) => AXIS[id].label).join(' · ') : `${x.years} · ${ERAS[x.era]}` })), questions, partner, region);
         const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
         preview(URL.createObjectURL(blob), partner ? partner.title : 'Your ideal government');
         b.textContent = 'Download image';
@@ -144,6 +145,7 @@ export function mountGovernment(root, user, leaders, open, color, questions, par
     }
     render();
   });
+  if (!leaders.length) { root.querySelector('.gv').innerHTML = '<p class="muted">No leaders to pick from.</p>'; return; }
   setPool('all');
   render();
 }

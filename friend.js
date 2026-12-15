@@ -1,16 +1,20 @@
 // The part after '#' in a comparison link: '<my scores>;<my religion>', with a friend also
 // ';<friend's scores>;<friend's religion>;<friend's questions>;<my name>;<friend's name>', and with a second friend also
-// ';<their scores>;<their religion>;<their questions>;<their name>'. Browsers don't send it to the server.
+// ';<their scores>;<their religion>;<their questions>;<their name>'. A religion can be followed by '~<stances>' (conflicts.js) and '~<regions>' (regions.js). Browsers don't send it to the server.
 // Everything read here was typed or pasted by someone: scores and religion are checked, names must be escaped before use in HTML.
-import { findReligion, readScores } from './data.js';
+import { findReligion, isOldResult, readScores } from './data.js';
+import { readStances } from './conflicts.js';
+import { readRegions } from './regions.js';
 
 export const NAME_MAX = 40;
 const cleanName = (s) => [...s.replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('');
-const person = (nums, religion) => {
-  const scores = readScores(nums);
-  return scores && { scores, religion: findReligion(religion) ? religion : undefined };
+const person = (nums, extra = '') => {
+  const scores = readScores(nums), [religion, sides, places] = extra.split('~'), stances = readStances(sides), regions = readRegions(places);
+  return scores && { scores, religion: findReligion(religion) ? religion : undefined, ...(stances && { stances }), ...(regions && { regions }) };
 };
-const own = ({ scores, religion }) => `${scores.join(',')}${religion ? `;${religion}` : ''}`;
+const extra = ({ religion, stances, regions }) => [religion, stances?.join('.'), regions?.join('.')].map((s) => s ?? '').join('~').replace(/~+$/, '');
+/** One person's result as the part of a result link after '#'. */
+export const resultHash = (p) => `${p.scores.join(',')}${extra(p) ? `;${extra(p)}` : ''}`;
 const questions = (q) => (q === 'custom' ? q : Number(q) || null);
 
 /** A pasted result link → { scores, religion, questions }, or null if it holds no valid result. */
@@ -31,10 +35,16 @@ export function readHash(hash) {
   return { me: { ...me, name: readName(myName) }, friends: second ? [first, second] : [first] };
 }
 
+/** Does a link (or only its hash) hold anybody's result from an older version? The places are those readHash() reads scores from. */
+export const hasOldResult = (link) => {
+  const parts = link.split('#').at(-1).trim().split(';');
+  return [0, 2, 7].some((k) => isOldResult(parts[k]));
+};
+
 /** Only your own part of a hash, for links back to your result. */
-export const ownHash = (hash) => { const { me } = readHash(hash); return me ? `#${own(me)}` : ''; };
+export const ownHash = (hash) => { const { me } = readHash(hash); return me ? `#${resultHash(me)}` : ''; };
 
 export function friendHash(me, first, second) {
-  const name = (p) => encodeURIComponent(cleanName(p.name)), result = (p) => [p.scores, p.religion ?? ''];
+  const name = (p) => encodeURIComponent(cleanName(p.name)), result = (p) => [p.scores, extra(p)];
   return `#${[...result(me), ...result(first), first.questions ?? '', name(me), name(first), ...(second ? [...result(second), second.questions ?? '', name(second)] : [])].join(';')}`;
 }

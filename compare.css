@@ -6,7 +6,7 @@
 .vh-top h2 { margin-top: 10px; font-size: clamp(1.2rem, 3vw, 2rem); letter-spacing: -.03em; color: var(--ct, var(--c)); overflow-wrap: anywhere; }
 .vh-top small { display: block; margin-bottom: 8px; color: var(--muted); }
 .vh p { margin: 14px 0 0; color: var(--muted); } .vh p a { color: var(--ink); text-decoration: underline; }
-#vs-canvas { display: block; width: 100%; height: auto; aspect-ratio: 2924 / 2338; border-radius: 14px; background: #8a909c; }
+#vs-canvas { display: block; width: 100%; height: auto; aspect-ratio: 2924 / 2506; border-radius: 14px; background: #8a909c; }
 .vs-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .vs-note { margin: -6px 0 18px; color: var(--muted); font-size: 14px; }
 

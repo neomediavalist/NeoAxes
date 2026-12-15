@@ -1,7 +1,7 @@
 import { FAMILIES, PROFILES } from './data.js';
 import { mountCatalog, esc } from './catalog.js';
 
-document.getElementById('subtitle').textContent = `${PROFILES.length} political currents, each placed on all 14 axes.`;
+document.getElementById('subtitle').textContent = `${PROFILES.length} political currents, each placed on all 20 axes.`;
 
 mountCatalog({
   items: PROFILES,

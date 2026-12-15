@@ -5,6 +5,13 @@ import { flagHtml } from './detail.js';
 // and the 1985 map has the period's own codes: su (USSR), yu (Yugoslavia), dd (East Germany), zr (Zaire).
 const MAP_TODAY = 'https://upload.wikimedia.org/wikipedia/commons/4/4d/BlankMap-World.svg';
 const MAP_1985 = 'https://upload.wikimedia.org/wikipedia/commons/b/bd/BlankMap-World_1985.svg';
+// Our own map of late March 1939, drawn from a Commons map of 1938 (see license.html): one shape per state, with its colonies,
+// and the state's slug as its id. Madrid is still Republican, and Germany has just taken the Czech lands and Memel.
+const MAP_1939 = 'map-1939.svg';
+// The same for July 1914, just before the war, from a CC0 map.
+const MAP_1914 = 'map-1914.svg';
+// The Russian Civil War, also drawn by us. No single date fits all its sides, so each has roughly the land it held at its height.
+const MAP_CIVIL_WAR = 'map-civil-war.svg';
 // The same world map with the USA split into states, 30 right and 61 up of the Today map; only its states are used.
 const MAP_US = 'https://upload.wikimedia.org/wikipedia/commons/8/83/Blank_Map_with_US_subdivisions.svg';
 const LANDS = {
@@ -45,7 +52,7 @@ const LANDS = {
   'Vichy France': 'fr', 'Federal State of Austria': 'at', 'Regency Hungary': 'hu', 'Independent State of Croatia': 'hr ba',
   'Second Spanish Republic': 'es', 'Nationalist China': 'tw', /* after 1949 it held only Taiwan, the part that overlaps the Cold War */ 'Kemalist Turkey': 'tr', 'Pahlavi Iran': 'ir', 'Maoist China': 'cn',
   'East Germany': 'dd', 'Socialist Romania': 'ro', 'Hoxhaist Albania': 'al', 'Democratic Kampuchea': 'kh', 'South Vietnam': 'vn-s', 'North Vietnam': 'vn-n', "Reagan's USA": 'us', "Castro's Cuba": 'cu', "De Gaulle's France": 'fr', "Indira Gandhi's India": 'in',
-  "Ba'athist Iraq": 'iq', 'Nasserist Egypt': 'eg', 'Libyan Jamahiriya': 'ly', 'Apartheid South Africa': 'za na', 'Rhodesia': 'zw',
+  "Ba'athist Iraq": 'iq', 'Nasserist Egypt': 'eg', 'Kingdom of Libya': 'ly', 'Libyan Jamahiriya': 'ly', 'Apartheid South Africa': 'za na', 'Rhodesia': 'zw',
   'Zaire': 'zr', 'Ujamaa Tanzania': 'tz', 'Revolutionary Burkina Faso': 'bf', 'Derg Ethiopia': 'et er', "Amin's Uganda": 'ug',
   "Polish People's Republic": 'pl', 'Socialist Czechoslovakia': 'cs', "Hungarian People's Republic": 'hu', "People's Republic of Bulgaria": 'bg', "Mongolian People's Republic": 'mn',
   "Kim Il Sung's North Korea": 'kp', 'Socialist Vietnam': 'vn-n vn-s', 'Socialist Laos': 'la', "People's Republic of Kampuchea": 'kh', 'Democratic Republic of Afghanistan': 'af',
@@ -57,15 +64,40 @@ const LANDS = {
   "Nimeiry's Sudan": 'sd',
   'Military-Ruled South Korea': 'kr', 'Postwar Shōwa Japan': 'jp', "Ayub Khan's Pakistan": 'pk bd', "Zia-ul-Haq's Pakistan": 'pk', 'Labor Zionist Israel': 'il', 'PLO-Led Palestine': 'ps', "Lee Kuan Yew's Singapore": 'sg',
   'Peronist Argentina': 'ar', 'Argentine Junta': 'ar', "Pinochet's Chile": 'cl', 'Brazilian Military Dictatorship': 'br',
-  'Stronato Paraguay': 'py', 'Duvalierist Haiti': 'ht', 'Greek Military Junta': 'gr', 'New Order Indonesia': 'id', 'Marcos Philippines': 'ph',
+  'Stronato Paraguay': 'py', 'Duvalierist Haiti': 'ht', 'Greek Military Junta': 'gr', 'New Order Indonesia': 'id', 'Marcos Philippines': 'ph', "Orbán's Hungary": 'hu',
+  "Postwar Britain": 'gb', "Thatcher's Britain": 'gb', "West Germany": 'de', "Postwar Ireland": 'ie', "Postwar Norway": 'no', "Postwar Sweden": 'se', "Postwar Denmark": 'dk gl', "Kekkonen's Finland": 'fi', "Postwar Iceland": 'is', "Postwar Netherlands": 'nl', "Postwar Belgium": 'be', "Postwar Luxembourg": 'lu', "Postwar Switzerland": 'ch', "Postwar Austria": 'at', "First Italian Republic": 'it', "Mintoff's Malta": 'mt', "Makarios's Cyprus": 'cy', "Rainier III's Monaco": 'mc', "Postwar San Marino": 'sm', "Postwar Liechtenstein": 'li', "Postwar Andorra": 'ad', "Postwar Canada": 'ca',
+  "Stalin's USSR": 'su', "De Valera's Ireland": 'ie', "Leopold III's Belgium": 'be', "Pius XII's Vatican": 'va',
 };
-export const landsOf = (s) => (s.code || (LANDS[s.name] ?? '')).split(' ').filter(Boolean);
+// States the two maps have no land for, though their dates fit. 1914: Prussia was part of Germany, Portugal abolished
+// Kongo, and Bukhara and Khiva were Russian protectorates.
+// 1939: the map has Stalin's USSR, Italy held Ethiopia, and the Catalan revolution was over.
+export const NOT_ON_MAP = { civilwar: [], ww1: ['Kingdom of Prussia', 'Kingdom of Kongo', 'Emirate of Bukhara', 'Khanate of Khiva'], ww2: ['Soviet Union', 'Ethiopian Empire', 'Revolutionary Catalonia'] };
+export const landsOf = (s, eraId) => (NOT_ON_MAP[eraId] ? (NOT_ON_MAP[eraId].includes(s.name) ? [] : [s.slug]) : (s.code || (LANDS[s.name] ?? '')).split(' ').filter(Boolean));
+
+// The sides of the Russian Civil War, listed by name: many other states existed in those years.
+const CIVIL_WAR = new Set([
+  'Soviet Russia', 'Donetsk-Krivoy Rog Republic', 'Far Eastern Republic', 'Red Finland', 'Soviet Turkestan', "Kolchak's Russia",
+  "Denikin's South Russia", "Wrangel's Crimea", 'Komuch', 'Don Host', "Kuban People's Republic", 'Orenburg Host', 'Northern Region',
+  "Yudenich's Northwest", 'West Russian Army', "Semyonov's Transbaikal", 'Priamurye Government', "Ungern's Mongolia", 'Transcaspian Government',
+  'Makhnovshchina', 'Tambov Rebellion', 'Ishim Uprising', 'Black Sea Greens', "Hryhoriv's Uprising", 'Kholodny Yar Republic', 'Kronstadt Republic',
+  "Ukrainian People's Republic", 'Hetmanate of Skoropadsky', "West Ukrainian People's Republic", "Belarusian People's Republic", 'Early Estonia',
+  'Early Latvia', 'Early Lithuania', 'White Finland', 'North Ingria', 'Republic of Uhtua', 'Moldavian Democratic Republic',
+  "Crimean People's Republic", 'Menshevik Georgia', 'First Armenian Republic', 'Azerbaijan Democratic Republic', 'Mountain Republic',
+  'Idel-Ural State', 'Bashkurdistan', 'Alash Autonomy', 'Kokand Autonomy', 'Basmachi Movement', 'Emirate of Bukhara', 'Khanate of Khiva',
+  'Green Ukraine', 'Second Polish Republic', "Tuvan People's Republic",
+]);
 
 // Era tabs: [id, label, from, to, sentence start, map]; historical states join an era their years overlap.
 // shortcut: only eras with a period map so far; older eras need their own blank maps and LANDS codes for them.
 const ERA_TABS = [
   ['today', 'Today', 0, 0, 'Today, the country', MAP_TODAY],
   ['coldwar', 'Cold War', 1945, 1991, 'During the Cold War, the state', MAP_1985],
+  ['ww2', 'WWII (1939)', 1938, 1939, 'In 1939, the state', MAP_1939],
+  ['ww1', 'WWI (1914)', 1913, 1914, 'In 1914, the state', MAP_1914],
+];
+// The second row: single conflicts. The last item is a note shown under the map.
+const CONFLICT_TABS = [
+  ['civilwar', 'Russian Civil War', 1917, 1922, 'In the Russian Civil War, the side', MAP_CIVIL_WAR, 'Each side has roughly the land it held at its height, between 1917 and 1922.'],
 ];
 /** [start, end] years from the regime line's last part, e.g. "c. 1047–930 BC", "202 BC–220 AD", "1871". BC years are negative. */
 export function yearsOf(s) {
@@ -74,8 +106,9 @@ export function yearsOf(s) {
   const endBC = m[4] === 'BC', a = +m[1], b = m[3] ? +m[3] : a;
   return [m[2] || endBC ? -a : a, endBC ? -b : b];
 }
-const inEra = (s, [id, , from, to]) => {
+export const inEra = (s, [id, , from, to]) => {
   if (id === 'today') return s.kind !== 'historical';
+  if (id === 'civilwar') return CIVIL_WAR.has(s.name);
   const y = s.kind === 'historical' && yearsOf(s);
   return !!y && y[0] <= to && y[1] > from; // strictly after: regimes that ended in 1945 aren't Cold War states
 };
@@ -150,19 +183,22 @@ function addUkNations(svg) {
 export function mapSection() {
   return `<div class="cmap-wrap">
     <div class="msea">
-      <div class="mtabs" role="tablist">${ERA_TABS.map(([id, label], k) =>
-        `<button type="button" role="tab" data-era="${id}" aria-selected="${k === 0}">${label}</button>`).join('')}</div>
+      ${[ERA_TABS, CONFLICT_TABS].map((row, r) => `<div class="mtabs" role="tablist" aria-label="${r ? 'Conflicts' : 'Eras'}">${row.map(([id, label], k) =>
+        `<button type="button" role="tab" data-era="${id}" aria-selected="${!r && k === 0}">${label}</button>`).join('')}</div>`).join('')}
       <div id="cmap" class="cmap" role="img" aria-label="World map shaded by compatibility"><p class="muted">Loading the map…</p></div>
       <div class="mzoom"><button type="button" data-z="0.5" aria-label="Zoom in">+</button><button type="button" data-z="2" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset zoom">⟲</button><button type="button" class="mus" data-split="us" aria-pressed="false" aria-label="Show US states" title="Show US states">US</button><button type="button" class="mus" data-split="gb" aria-pressed="false" aria-label="Show UK nations" title="Show UK nations">UK</button></div>
       <div class="mspot"></div>
       <div class="mkey"><i></i><span class="lo"></span><span>compatibility</span><span class="hi"></span></div>
     </div>
+    <p class="mnote muted" hidden></p>
     <div class="mrows"></div>
   </div>`;
 }
 
-/** `who`: whose closest states these are, for the label; `usStates`: the ranked US states, which can take the USA's place. */
-export function mountMap(states, usStates, who = 'you') {
+/** `who`: whose closest states these are, for the label; `usStates`: the ranked US states, which can take the USA's place.
+ *  `matches`: the states that may be named as closest; the others (opponents and other regions) are only shaded. */
+export function mountMap(states, usStates, who = 'you', matches = states) {
+  const named = new Set([...matches, ...usStates].map((s) => s.slug));
   const wrap = document.querySelector('.cmap-wrap'), box = wrap.querySelector('#cmap'), maps = {};
   const load = (url) => maps[url] ??= fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((text) => {
     const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
@@ -198,21 +234,23 @@ export function mountMap(states, usStates, who = 'you') {
   let current, split = ''; // the country drawn as its parts: 'us', 'gb' or none
   const show = async (eraId) => {
     const parts = eraId === 'today' ? split : '', byState = parts === 'us', byNation = parts === 'gb', shown = current = `${eraId} ${parts}`;
-    const era = ERA_TABS.find(([id]) => id === eraId);
-    splitBtns.forEach((b) => { b.hidden = eraId !== 'today'; b.setAttribute('aria-pressed', b.dataset.split === parts); });
+    const era = [...ERA_TABS, ...CONFLICT_TABS].find(([id]) => id === eraId), note = wrap.querySelector('.mnote');
+    note.hidden = !era[6];
+    note.textContent = era[6] ?? '';
+    splitBtns.forEach((b) => { b.hidden = eraId !== 'today' || (b.dataset.split === 'us' && !usStates.length); b.setAttribute('aria-pressed', b.dataset.split === parts); });
     const drawn = states.filter((s) => (byNation ? s.code !== 'gb' : !s.code.startsWith('gb-'))); // the UK or its nations, never both
-    const list = (byState ? [...drawn.filter((s) => s.code !== 'us'), ...usStates].sort((a, b) => b.score - a.score) : drawn).filter((s) => inEra(s, era) && landsOf(s).length);
+    const list = (byState ? [...drawn.filter((s) => s.code !== 'us'), ...usStates].sort((a, b) => b.score - a.score) : drawn).filter((s) => inEra(s, era) && landsOf(s, eraId).length);
     const best = {};
-    for (const s of list) for (const c of landsOf(s)) best[c] ??= s; // list is ranked, so the first is the closest
+    for (const s of list) for (const c of landsOf(s, eraId)) best[c] ??= s; // list is ranked, so the first is the closest
     const scores = list.map((s) => s.score), lo = Math.min(...scores), hi = Math.max(...scores);
     const shade = (v) => Math.min(4, Math.floor(((v - lo) / (hi - lo || 1)) * 5));
     wrap.querySelectorAll('.mtabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.era === eraId));
-    const top = list[0];
+    const close = list.filter((s) => named.has(s.slug)), top = close[0];
     wrap.querySelector('.mspot').innerHTML = top ? `<button type="button" data-slug="${top.slug}">${flagHtml(top, 120, 'flag')}
       <span><small>${era[1]} · closest to ${who}</small><b>${top.name}</b></span><em>${top.score}<small>%</small></em></button>` : '<p class="muted">No states from this era yet.</p>';
     wrap.querySelector('.mkey .lo').textContent = list.length ? `${lo}%` : '';
     wrap.querySelector('.mkey .hi').textContent = list.length ? `${hi}%` : '';
-    wrap.querySelector('.mrows').innerHTML = list.slice(1, 5).map((s, k) => `<button class="mcard" type="button" data-slug="${s.slug}">
+    wrap.querySelector('.mrows').innerHTML = close.slice(1, 5).map((s, k) => `<button class="mcard" type="button" data-slug="${s.slug}">
       <span class="mrank">${k + 2}</span>${flagHtml(s, 160, 'flag')}
       <b>${s.name}</b><span class="mbar"><u style="width:${s.score}%"></u></span><em>${s.score}%</em></button>`).join('');
     let svg;
@@ -253,10 +291,7 @@ export function mountMap(states, usStates, who = 'you') {
       el.prepend(t);
     }
   };
-  wrap.querySelector('.mtabs').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (b) show(b.dataset.era);
-  });
+  wrap.querySelectorAll('.mtabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.era)));
   splitBtns.forEach((b) => b.addEventListener('click', () => { split = split === b.dataset.split ? '' : b.dataset.split; show('today'); }));
 
   const view = () => box.querySelector('svg')?.getAttribute('viewBox').split(' ').map(Number);

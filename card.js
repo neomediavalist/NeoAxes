@@ -1,12 +1,14 @@
+import { withoutOpponents } from './conflicts.js';
+import { inRegions, regionText } from './regions.js';
 import { AXES, FAMILIES, LEADERS, PARTIES, PROFILES, STATES, US_STATES, applyReligion, religionBonus } from './data.js';
-import { alsoClose, individualism, rankProfiles, religiosity } from './score.js';
+import { alsoClose, authority, conservatism, individualism, intensity, rankProfiles, religiosity, rightness } from './score.js';
 import { INNER, approximateValues } from './values.js';
 import { initials } from './detail.js';
 
-export const VERSION = '1.1'; // test version printed on the share image
+export const VERSION = '2.0'; // test version printed on the share image
 export const SITE = 'neomediavalist.github.io/NeoAxes'; // shortcut: hard-coded public address; change it if the site is deployed elsewhere.
 
-const SIZES_PX = { tall: [1500, 2338], middle: [1500, 2338], mirror: [1500, 2338], wide: [2400, 1786] };
+const SIZES_PX = { tall: [1500, 2506], middle: [1500, 2506], mirror: [1500, 2506], wide: [2400, 1954] };
 let W = 1500, H = 2000;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
@@ -21,24 +23,6 @@ function theme(hex) {
   };
 }
 const DISPLAY = '"Space Grotesk", sans-serif', BODY = '"DM Sans", sans-serif';
-
-// Brighter pole colours for the dark card, [left, right] (the page uses AXES[].colors).
-const AXIS_COLOR = {
-  econ: ['#e8574d', '#2fb67c'],
-  state: ['#4caf6a', '#f08a4b'],
-  auth: ['#f2c14e', '#6f8fd1'],
-  social: ['#b57bdc', '#c08a5a'],
-  world: ['#2fc2b0', '#d0586a'],
-  faith: ['#9aa7b6', '#7b86e8'],
-  piety: ['#a3afbd', '#e0b84a'],
-  eco: ['#8cc43f', '#d27a4a'],
-  tech: ['#6fa3d8', '#e05a95'],
-  rule: ['#f07a75', '#e0b23a'],
-  force: ['#5fb0ef', '#e05a5a'],
-  praxis: ['#3cc1b1', '#a77bf5'],
-  identity: ['#3fa7e0', '#f0a03a'],
-  equality: ['#f06aa6', '#9aa8bd'],
-};
 
 /**
  * Direct thumbnail URLs for Commons files, via the API (CORS-enabled). The Special:FilePath links the
@@ -193,7 +177,7 @@ function compassBox(ctx, user, x, y, s) {
   ctx.strokeStyle = T.ink; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(x + s / 2, y); ctx.lineTo(x + s / 2, y + s); ctx.moveTo(x, y + s / 2); ctx.lineTo(x + s, y + s / 2); ctx.stroke();
   // Marker: x = economy (market to the right), y = authority (order at the top).
-  const mx = x + (user.econ / 100) * s, my = y + (1 - user.auth / 100) * s;
+  const mx = x + (rightness(user) / 100) * s, my = y + (1 - authority(user) / 100) * s;
   ctx.beginPath(); ctx.arc(mx, my, 16, 0, Math.PI * 2); ctx.fillStyle = T.deep; ctx.fill();
   ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
   ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
@@ -220,7 +204,7 @@ function avatar(ctx, person, img, cx, cy, d) {
 const questionText = (questions) => (questions === 'custom' ? 'Custom' : questions ? `${questions} questions` : '');
 
 /** Header with a person at the outer edge (right when `mirrored`) and a badge, if any, at the inner one. */
-function personHeader(ctx, person, img, mirrored, text) {
+function personHeader(ctx, person, img, mirrored, text, region) {
   let bw = 0;
   if (text) {
     ctx.font = `700 28px ${DISPLAY}`;
@@ -230,17 +214,20 @@ function personHeader(ctx, person, img, mirrored, text) {
   const edge = person.portrait ? 214 : 62; // friends have no portrait: only their name
   if (person.portrait) avatar(ctx, person, img, mirrored ? W - 62 - 64 : 62 + 64, 100, 128);
   fitText(ctx, person.name, mirrored ? W - edge : edge, 112, W - edge - 62 - bw - 34, 64, 700, DISPLAY, '#fff', mirrored ? 'right' : 'left');
+  if (region) fitText(ctx, region, mirrored ? 62 : W - 62, 148, 560, 24, 500, BODY, T.soft(0.85), mirrored ? 'left' : 'right'); // under the question count
 }
 
-function header(ctx, questions, badgeText) {
+function header(ctx, questions, region, badgeText) {
   ctx.font = `700 64px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText('Neo', 62, 112);
   const neoW = ctx.measureText('Neo').width;
   ctx.font = `400 64px ${DISPLAY}`; ctx.fillText('Axes', 62 + neoW, 112);
   const logoEnd = 62 + neoW + ctx.measureText('Axes').width;
-  const meta = [`v${VERSION}`, questionText(questions)].filter(Boolean).join(' · ');
+  const meta = [`v${VERSION}`, questionText(questions), region].filter(Boolean).join(' · ');
   const bw = badge(ctx, badgeText, W - 62, 90, 28);
-  ctx.font = `500 26px ${BODY}`;
-  const metaW = ctx.measureText(meta).width, gapL = logoEnd + 34, gapR = W - 62 - bw - 34, metaX = (gapL + gapR - metaW) / 2;
+  const gapL = logoEnd + 34, gapR = W - 62 - bw - 34;
+  let size = 26;
+  do ctx.font = `500 ${size}px ${BODY}`; while (ctx.measureText(meta).width > gapR - gapL - 100 && --size > 14); // several regions can be long
+  const metaW = ctx.measureText(meta).width, metaX = (gapL + gapR - metaW) / 2;
   hline(ctx, gapL, metaX - 24, 90, 2, T.soft(0.45));
   hline(ctx, metaX + metaW + 24, gapR, 90, 2, T.soft(0.45));
   ctx.fillStyle = T.soft(0.85); ctx.fillText(meta, metaX, 99);
@@ -363,42 +350,46 @@ function leaderPortrait(ctx, person, img, p) {
 // Panel origins and widths for each layout: [x, y, width]; the compass also has its height and the size of its square.
 const LAYOUTS = {
   tall: { leader: [62, 400, 675], blocks: [62, 755, 675], axes: [762, 398, 676], people: [62, 993, 675], values: [762, 993, 676],
-    parties: [62, 1346, 675], modern: [62, 1618, 675], compass: [762, 1346, 676, 518, 350], hist: [62, 1890, 675], us: [762, 1890, 676], foot: 2225 },
+    parties: [62, 1514, 675], modern: [62, 1786, 675], compass: [762, 1514, 676, 518, 350], hist: [62, 2058, 675], us: [762, 2058, 676], foot: 2393 },
   // 'tall' with its columns swapped, for the leader's side of the comparison image.
   mirror: { leader: [763, 400, 675], blocks: [763, 755, 675], axes: [62, 398, 676], people: [763, 993, 675], values: [62, 993, 676],
-    parties: [763, 1346, 675], modern: [763, 1618, 675], compass: [62, 1346, 676, 518, 350], hist: [763, 1890, 675], us: [62, 1890, 676], foot: 2225 },
+    parties: [763, 1514, 675], modern: [763, 1786, 675], compass: [62, 1514, 676, 518, 350], hist: [763, 2058, 675], us: [62, 2058, 676], foot: 2393 },
   get middle() { return this.tall; }, // the person between two others
-  wide: { leader: [62, 390, 746], blocks: [62, 745, 746], people: [62, 984, 746], parties: [62, 1338, 746], axes: [827, 390, 746], values: [827, 985, 746],
-    us: [827, 1338, 746], modern: [1592, 390, 746], hist: [1592, 662, 746], compass: [1592, 934, 746, 650, 420], foot: 1673 },
+  wide: { leader: [62, 390, 746], blocks: [62, 745, 746], people: [62, 984, 746], parties: [62, 1506, 746], axes: [827, 390, 746], values: [827, 985, 746],
+    us: [827, 1506, 746], modern: [1592, 390, 746], hist: [1592, 662, 746], compass: [1592, 934, 746, 818, 420], foot: 1841 },
 };
 
-/** Everything drawCard() shows for `user` (a vector) with this religion. `self` is left out of the leaders: a leader is not their own match. */
-export function cardData(user, religion, questions = null, self = null) {
+// Without US states the panel above theirs takes the room: the compass, or in the wide layout the values (with their height).
+const NO_US = { tall: { compass: [762, 1514, 676, 790, 365] }, mirror: { compass: [62, 1514, 676, 790, 365] }, wide: { values: [827, 985, 746, 767] } };
+
+/** Everything drawCard() shows for `user` (a vector) with this religion, these stances on conflicts and these regions. `self` is left out of the leaders: a leader is not their own match. */
+export function cardData(user, religion, questions = null, self = null, stances, regions) {
   const faith = applyReligion(religion), bonus = religionBonus(religion, user);
-  const [ideologies, states, usStates, leaders, parties] = [PROFILES, STATES, US_STATES, LEADERS.filter((x) => x.slug !== self?.slug), PARTIES].map((list) => rankProfiles(user, list, bonus));
+  const [ideologies, states, usStates, leaders, parties] = [PROFILES, STATES, US_STATES, LEADERS.filter((x) => x.slug !== self?.slug), PARTIES].map((list) => rankProfiles(user, withoutOpponents(list === PROFILES ? list : inRegions(list, regions), stances), bonus));
   const fam = FAMILIES[ideologies[0].family];
   const byField = (list) => alsoClose(user, list, list[0], bonus).map(({ dim, item, score }) => ({ ...item, score, dim }));
   const four = (list) => [{ ...list[0], dim: 'Overall' }, ...byField(list)];
+  const near = byField(leaders), others = leaders.slice(1).filter((l) => !near.some((n) => n.slug === l.slug)).slice(0, 2);
   return {
-    questions, user, person: self, family: fam.name, color: fam.c, ideology: ideologies[0],
+    questions, region: regionText(regions), user, person: self, family: fam.name, color: fam.c, ideology: ideologies[0],
     values: approximateValues(user, faith?.sets ? null : faith?.icon).map((x) => ({ ...x, color: FAMILIES[x.family].c })), // atheist symbols are not a faith
     parties: four(parties), leader: leaders[0],
-    people: byField(leaders),
-    present: four(states.filter((s) => s.kind === 'present')), historical: four(states.filter((s) => s.kind === 'historical')), american: four(usStates),
+    people: [...others.map((l) => ({ ...l, dim: 'Overall' })), ...near],
+    present: four(states.filter((s) => s.kind === 'present')), historical: four(states.filter((s) => s.kind === 'historical')), american: usStates.length ? four(usStates) : [], // none in most regions
   };
 }
 
 const SEAM = 1424; // from one person's part to the next: their margins overlap, so the middle gap is 48 px
 
 /** You on the left, a leader or friend mirrored on the right and a second friend between, on one background that fades
- *  from your colour to theirs (2924 × 2338, or 4348 × 2338 for three).
+ *  from your colour to theirs (2924 × 2506, or 4348 × 2506 for three).
  *  me = { user, religion, questions }; others = [a ranked leader (with `score`)], or people who go by name, friends or leaders: { name, vector, religion, questions, named: true };
  *  then `me` has a name too and `matches` = [{ names: [a, b], score }] holds every two of you. */
 export async function drawComparison(canvas, me, others, matches) {
   const parts = [], last = others.at(-1);
   // One after the other: each side's religion changes the shared axis icons while it is drawn.
-  for (const [shape, ...args] of [['tall', me.user, me.religion, me.questions, last.named ? { ...me, named: true } : null],
-    ...others.map((p) => [p === last ? 'mirror' : 'middle', p.vector, p.religion, p.questions ?? null, p])]) {
+  for (const [shape, ...args] of [['tall', me.user, me.religion, me.questions, last.named ? { ...me, named: true } : null, me.stances, me.regions],
+    ...others.map((p) => [p === last ? 'mirror' : 'middle', p.vector, p.religion, p.questions ?? null, p, p.stances, p.named ? p.regions : me.regions])]) {
     const part = document.createElement('canvas'), data = cardData(...args);
     await drawCard(part, data, shape, false);
     parts.push({ part, color: data.color });
@@ -419,13 +410,13 @@ export async function drawComparison(canvas, me, others, matches) {
 }
 
 /**
- * Draw the card. r = { user, family, color, ideology, leader, people, present, historical, american, values, parties, person }:
- * ranked lists carry `score`; `people` are the closest leaders by field and carry `dim`; parties and states are the closest overall, then by field, with `dim` too; leaders carry `portrait` and `face`, states carry `flag`.
- * `person` (optional) is whose card this is, instead of yours: a leader, or anyone with { name, named: true }. Shape 'tall', 'middle' or 'mirror' (1500 × 2338) or 'wide' (2400 × 1786).
+ * Draw the card. r = { user, region, family, color, ideology, leader, people, present, historical, american, values, parties, person }:
+ * ranked lists carry `score`; `people` are the two next closest leaders, then the closest by field, and carry `dim`; parties and states are the closest overall, then by field, with `dim` too; leaders carry `portrait` and `face`, states carry `flag`.
+ * `person` (optional) is whose card this is, instead of yours: a leader, or anyone with { name, named: true }. Shape 'tall', 'middle' or 'mirror' (1500 × 2506) or 'wide' (2400 × 1954).
  * `backdrop` false leaves the background clear.
  */
 export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
-  const L = LAYOUTS[shape], mirrored = shape === 'mirror';
+  const us = r.american.length > 0, L = { ...LAYOUTS[shape], ...(us ? {} : NO_US[shape === 'wide' ? 'wide' : shape === 'mirror' ? 'mirror' : 'tall']) }, mirrored = shape === 'mirror';
   const ctx = canvas.getContext('2d');
   await Promise.all([`700 64px ${DISPLAY}`, `500 26px ${DISPLAY}`, `400 64px ${DISPLAY}`, `500 26px ${BODY}`, `700 26px ${BODY}`].map((f) => document.fonts.load(f)));
   const { leader: lead, people } = r;
@@ -447,8 +438,8 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
   canvas.width = W; canvas.height = H;
   if (backdrop) background(ctx);
   const named = r.person?.named; // everybody's part carries a name, nobody is "you"
-  if (r.person) personHeader(ctx, r.person, own, mirrored, named ? questionText(r.questions) : `${r.person.score}% match with you`);
-  else header(ctx, r.questions, 'My result');
+  if (r.person) personHeader(ctx, r.person, own, mirrored, named ? questionText(r.questions) : `${r.person.score}% match with you`, named && !r.person.slug && r.region); // two leaders have picked no region
+  else header(ctx, r.questions, r.region, 'My result');
 
   ctx.font = `500 30px ${BODY}`;
   const famW = ctx.measureText(r.family).width + 44;
@@ -477,11 +468,11 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
   const stateThumb = (s) => (px, cy) => flag(ctx, s, flags[states.indexOf(s)], px, cy, 54, 36);
   {
     const [x, y, w] = L.blocks, bw = (w - 13) / 2, party = r.parties[0];
-    [['Modern state', r.present[0]], ['Historical state', r.historical[0]], ['US state', r.american[0]], ['Party', party]].forEach(([kind, item], k) =>
-      matchBlock(ctx, (item === party ? partyThumb : stateThumb)(item), kind, item.name, item.score, item.country, x + (k % 2) * (bw + 13), y + Math.floor(k / 2) * 113, bw, 100));
+    [['Modern state', r.present[0]], ['Historical state', r.historical[0]], ...(us ? [['US state', r.american[0]]] : []), ['Party', party]].forEach(([kind, item], k) =>
+      matchBlock(ctx, (item === party ? partyThumb : stateThumb)(item), kind, item.name, item.score, item.country, x + (k % 2) * (bw + 13), y + Math.floor(k / 2) * 113, !us && k === 2 ? w : bw, 100));
   }
   for (const [[x, y, w], title, [, ...near], thumb] of [[L.parties, 'Parties', r.parties, partyThumb], [L.modern, 'Modern states', r.present, stateThumb],
-    [L.hist, 'Historical states', r.historical, stateThumb], [L.us, 'US states', r.american, stateThumb]]) {
+    [L.hist, 'Historical states', r.historical, stateThumb], ...(us ? [[L.us, 'US states', r.american, stateThumb]] : [])]) {
     panel(ctx, x, y, w, 246, title);
     rows(ctx, near.map((item) => [thumb(item), item.country ? `${item.name} · ${item.country}` : item.name, item.score, item.dim]), x + 26, y + 97, 57, w - 45, 26, 54);
   }
@@ -489,31 +480,30 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
   {
     const [x, y, w] = L.axes;
     panel(ctx, x, y, w, 570, named ? 'NeoAxes' : r.person ? 'Their NeoAxes' : 'Your NeoAxes');
-    const step = Math.min(57, 462 / AXES.length), fs = Math.round(Math.min(27, step * 0.6)), ir = Math.round(step * 0.38);
-    const barX = x + w - 386;
+    const perCol = Math.ceil(AXES.length / 2), step = 480 / perCol, fs = 20, ir = 16, gap = 26, cw = (w - 50 - gap) / 2; // two columns
     AXES.forEach((a, k) => {
-      const v = r.user[a.id], right = v >= 50, pct = right ? v : 100 - v, ry = y + 88 + k * step;
-      const color = AXIS_COLOR[a.id][right ? 1 : 0], cy = ry - fs * 0.36;
-      ctx.beginPath(); ctx.arc(x + 25 + ir, cy, ir, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
-      icon(ctx, a.icons[right ? 1 : 0], x + 25 + ir - ir * 0.9, cy - ir * 0.9, ir * 1.8, '#fff');
-      const lx = x + 25 + 2 * ir + 14;
-      fitText(ctx, right ? a.right : a.left, lx, ry, barX - lx - 10, fs, 500, BODY, '#fff');
+      const v = r.user[a.id], right = v >= 50, pct = right ? v : 100 - v, ry = y + 88 + (k % perCol) * step, x0 = x + 25 + Math.floor(k / perCol) * (cw + gap);
+      const color = intensity(v) === 'Balanced' ? '#8a909c' : a.colors[+right], cy = ry + 2;
+      ctx.beginPath(); ctx.arc(x0 + ir, cy, ir, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+      icon(ctx, a.icons[right ? 1 : 0], x0 + ir - ir * 0.9, cy - ir * 0.9, ir * 1.8, '#fff');
+      const lx = x0 + 2 * ir + 11, bw = (x0 + cw - lx + 3) / 10;
+      fitText(ctx, right ? a.right : a.left, lx, ry, x0 + cw - lx - 58, fs, 500, BODY, '#fff');
       const lit = Math.round(pct / 10); // ten segments, lit by tenths of the share
-      for (let b = 0; b < 10; b++) roundRect(ctx, barX + b * 27, cy - 7, 23, 14, 3, b < lit ? color : T.soft(0.14));
-      ctx.font = `700 ${fs}px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(`${pct}%`, x + w - 25, ry); ctx.textAlign = 'left';
+      for (let b = 0; b < 10; b++) roundRect(ctx, lx + b * bw, ry + 9, bw - 3, 9, 2, b < lit ? color : T.soft(0.14));
+      ctx.font = `700 ${fs}px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(`${pct}%`, x0 + cw, ry); ctx.textAlign = 'left';
     });
   }
 
   {
     const [x, y, w] = L.people;
-    panel(ctx, x, y, w, 328, 'Leaders');
+    panel(ctx, x, y, w, 496, 'Leaders');
     rows(ctx, people.map((l, k) => [(px, cy) => avatar(ctx, l, faces[k], px + 29, cy, 58), l.name, l.score, l.dim]), x + 26, y + 109, 80, w - 45, 30, 58);
   }
 
   {
-    const [x, y, w] = L.values, bw = (w - 62) / 2;
-    panel(ctx, x, y, w, 328, named ? 'Values' : r.person ? 'Their values' : 'Your values');
-    r.values.forEach((val, k) => valueBubble(ctx, val, x + 25 + (k % 2) * (bw + 12), y + 67 + Math.floor(k / 2) * 84, bw, 72));
+    const [x, y, w, h = 496] = L.values, bw = (w - 62) / 2, step = (h - 76) / 5;
+    panel(ctx, x, y, w, h, named ? 'Values' : r.person ? 'Their values' : 'Your values');
+    r.values.forEach((val, k) => valueBubble(ctx, val, x + 25 + (k % 2) * (bw + 12), y + 67 + Math.floor(k / 2) * step, bw, step - 12));
   }
 
 
@@ -521,8 +511,7 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
     const [x, y, w, h, s] = L.compass, cx = x + (w - s - 248) / 2 + 2, top = y + (h - s) / 2 + 26; // box + three bars = s + 248 px, centred
     panel(ctx, x, y, w, h, 'Political compass');
     compassBox(ctx, r.user, cx, top, s);
-    // Culture: conservative (blue) on top; Collective (red) ↔ Individual (cyan), computed from other axes.
-    vBar(ctx, r.user.social, cx + s + 40, top, 40, s, ['#5b8fd9', '#4fb86e'], ['CONSERVATIVE', 'PROGRESSIVE']);
+    vBar(ctx, conservatism(r.user), cx + s + 40, top, 40, s, ['#5b8fd9', '#4fb86e'], ['CONSERVATIVE', 'PROGRESSIVE']);
     vBar(ctx, 100 - individualism(r.user), cx + s + 124, top, 40, s, ['#e05a5a', '#3fc6d9'], ['COLLECTIVE', 'INDIVIDUAL']);
     vBar(ctx, religiosity(r.user), cx + s + 208, top, 40, s, ['#e0b84a', '#9aa3ad'], ['RELIGIOUS', 'SECULAR']);
   }
@@ -538,19 +527,19 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
 /**
  * "My ideal government" image (1500 wide): the two leaders, then the eight ministers, each card in its
  * leader's ideology family colour. seats: [{role, person, fit, family, detail}]; color: your family colour;
- * questions: quiz length or 'custom', for the header; partner (optional): { colors, title }: the family colours of whoever you share the cabinet with.
+ * questions: quiz length or 'custom', and region (in words), for the header; partner (optional): { colors, title }: the family colours of whoever you share the cabinet with.
  */
-export async function drawCabinet(canvas, color, seats, questions, partner) {
+export async function drawCabinet(canvas, color, seats, questions, partner, region) {
   const M = 62, GAP = 24, CW = (1500 - 2 * M - GAP) / 2, LH = 290, MH = 234, TOP = 300;
   const ctx = canvas.getContext('2d');
   await Promise.all([`700 64px ${DISPLAY}`, `400 64px ${DISPLAY}`, `500 26px ${BODY}`, `700 26px ${BODY}`].map((f) => document.fonts.load(f)));
   const urls = await commonsThumbs(seats.map((s) => s.person.portrait), 300);
   const faces = await Promise.all(seats.map((s) => loadImage(urls[s.person.portrait])));
 
-  [W, H] = [1500, TOP + LH + GAP + 4 * (MH + GAP) + 150]; T = theme(color); // after the last await, as in drawCard
+  [W, H] = [1500, TOP + LH + GAP + Math.ceil(Math.max(0, seats.length - 2) / 2) * (MH + GAP) + 150]; T = theme(color); // after the last await, as in drawCard
   canvas.width = W; canvas.height = H;
   if (partner) blendedBackground(ctx, color, ...partner.colors); else background(ctx);
-  header(ctx, questions, partner ? `${partner.theirs ? 'Their' : 'Our'} cabinet` : 'My cabinet');
+  header(ctx, questions, region, partner ? `${partner.theirs ? 'Their' : 'Our'} cabinet` : 'My cabinet');
   fitText(ctx, partner ? partner.title : 'My ideal government', M, 240, W - 2 * M, 72, 700, DISPLAY, '#fff');
 
   seats.forEach((s, k) => {

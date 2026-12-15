@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>NeoAxes — Find where you really stand</title>
-  <meta name="description" content="A free political values quiz across 14 independent axes." />
+  <meta name="description" content="A free political values quiz across 20 independent axes." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="site.css" />
@@ -142,7 +142,7 @@
     .mr-lead small { display: block; font-size: 11.5px; font-weight: 500; opacity: .75; }
     .mr-axes { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
     .mr-axes li { display: grid; grid-template-columns: 16px 82px 1fr 90px; align-items: center; gap: 8px; font-size: 12.5px; }
-    .mr-axes .picon { width: 15px; height: 15px; stroke: #fff; }
+    .mr-axes .picon { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .mr-axes i { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); }
     .mr-axes i b { position: absolute; top: 0; bottom: 0; background: #fff; border-radius: 3px; }
     .mr-axes i u { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--fc); }
@@ -201,19 +201,19 @@
     <div class="wrap">
       <div>
         <h1>Where do you <span>actually stand</span> politically?</h1>
-        <p class="lead">Labels like "left" and "right" hide most of what you believe. Answer a few statements and see your position on 14 separate axes, plus the ideologies that think most like you.</p>
+        <p class="lead">Labels like "left" and "right" hide most of what you believe. Answer a few statements and see your position on 20 separate axes, plus the ideologies that think most like you.</p>
         <ul class="formats" aria-label="Choose a length">
-          <li><a class="fmt" href="quiz.html?n=28">
-            <span class="fmt-main"><span class="tag">Quick</span><span class="fmt-num"><strong>28</strong>statements</span></span>
-            <span class="fmt-meta"><span><svg class="ico" style="width:14px"><use href="#i-clock"/></svg>About 5 min</span><span>Depth<span class="depth"><i class="on"></i><i></i><i></i></span></span></span>
+          <li><a class="fmt" href="quiz.html?n=40">
+            <span class="fmt-main"><span class="tag">Quick</span><span class="fmt-num"><strong>40</strong>statements</span></span>
+            <span class="fmt-meta"><span><svg class="ico" style="width:14px"><use href="#i-clock"/></svg>About 7 min</span><span>Depth<span class="depth"><i class="on"></i><i></i><i></i></span></span></span>
             <span class="go"><svg class="ico"><use href="#i-arrow"/></svg></span></a></li>
-          <li><a class="fmt" href="quiz.html?n=56">
-            <span class="fmt-main"><span class="tag">Standard <span class="badge">Recommended</span></span><span class="fmt-num"><strong>56</strong>statements</span></span>
-            <span class="fmt-meta"><span><svg class="ico" style="width:14px"><use href="#i-clock"/></svg>About 10 min</span><span>Depth<span class="depth"><i class="on"></i><i class="on"></i><i></i></span></span></span>
+          <li><a class="fmt" href="quiz.html?n=80">
+            <span class="fmt-main"><span class="tag">Standard <span class="badge">Recommended</span></span><span class="fmt-num"><strong>80</strong>statements</span></span>
+            <span class="fmt-meta"><span><svg class="ico" style="width:14px"><use href="#i-clock"/></svg>About 15 min</span><span>Depth<span class="depth"><i class="on"></i><i class="on"></i><i></i></span></span></span>
             <span class="go"><svg class="ico"><use href="#i-arrow"/></svg></span></a></li>
-          <li><a class="fmt" href="quiz.html?n=112">
-            <span class="fmt-main"><span class="tag">Deep</span><span class="fmt-num"><strong>112</strong>statements</span></span>
-            <span class="fmt-meta"><span><svg class="ico" style="width:14px"><use href="#i-clock"/></svg>About 20 min</span><span>Depth<span class="depth"><i class="on"></i><i class="on"></i><i class="on"></i></span></span></span>
+          <li><a class="fmt" href="quiz.html?n=160">
+            <span class="fmt-main"><span class="tag">Deep</span><span class="fmt-num"><strong>160</strong>statements</span></span>
+            <span class="fmt-meta"><span><svg class="ico" style="width:14px"><use href="#i-clock"/></svg>About 30 min</span><span>Depth<span class="depth"><i class="on"></i><i class="on"></i><i class="on"></i></span></span></span>
             <span class="go"><svg class="ico"><use href="#i-arrow"/></svg></span></a></li>
         </ul>
         <ul class="perks"><li>Free</li><li>No sign-up</li><li>Runs in your browser</li><li>Instant result</li></ul>
@@ -229,11 +229,11 @@
         <p>Not one dot on a line: a full breakdown of what you believe, how strongly, and who agrees with you.</p>
       </div>
       <div class="features">
-        <div class="feat"><svg class="ico"><use href="#i-id"/></svg><div><h3>Your 14 axes</h3><p>Fourteen separate scores, each with how strongly you lean</p></div></div>
+        <div class="feat"><svg class="ico"><use href="#i-id"/></svg><div><h3>Your 20 axes</h3><p>Twenty separate scores, each with how strongly you lean</p></div></div>
         <div class="feat"><svg class="ico"><use href="#i-flag"/></svg><div><h3>Closest ideologies</h3><p>The currents nearest to you, and the one furthest away</p></div></div>
         <div class="feat"><svg class="ico"><use href="#i-user"/></svg><div><h3>Leaders, states and parties</h3><p>Who matches you, past and present, and where you disagree most</p></div></div>
         <div class="feat"><svg class="ico"><use href="#i-gov"/></svg><div><h3>Your ideal government</h3><p>A cabinet of leaders picked to fit your views, which you can change</p></div></div>
-        <div class="feat"><svg class="ico"><use href="#i-compass"/></svg><div><h3>Compass and values</h3><p>Your spot on the political compass, and six values that describe you</p></div></div>
+        <div class="feat"><svg class="ico"><use href="#i-compass"/></svg><div><h3>Compass and values</h3><p>Your spot on the political compass, and ten values that describe you</p></div></div>
         <div class="feat"><svg class="ico"><use href="#i-globe"/></svg><div><h3>Compatibility map</h3><p>A world map shaded by how close each state is to you</p></div></div>
       </div>
     </div>
@@ -253,8 +253,8 @@
       <p class="lead">You react to short statements, we average your answers per axis, and your profile is compared with every ideology in the catalog.</p>
       <div class="steps">
         <div class="step"><small>01</small><h3>Answer statements</h3><p>Agree or disagree with claims about the economy, the state, freedom, culture, faith, the planet and technology.</p></div>
-        <div class="step"><small>02</small><h3>Score 14 axes</h3><p>Every answer nudges one axis toward one of its poles. Each axis is scored on its own, so mixed views stay visible.</p></div>
-        <div class="step"><small>03</small><h3>Get your profile</h3><p>See your 14 scores, the ideologies closest to you, the one furthest away, and your spot on the compass.</p></div>
+        <div class="step"><small>02</small><h3>Score 20 axes</h3><p>Every answer nudges one axis toward one of its poles. Each axis is scored on its own, so mixed views stay visible.</p></div>
+        <div class="step"><small>03</small><h3>Get your profile</h3><p>See your 20 scores, the ideologies closest to you, the one furthest away, and your spot on the compass.</p></div>
       </div>
     </div>
   </section>
@@ -262,7 +262,7 @@
   <section class="sec reveal" id="axes">
     <div class="wrap">
       <div class="split" style="border:0;padding:0">
-        <h2>The 14 axes</h2>
+        <h2>The 20 axes</h2>
         <p>Each axis runs between two poles. You get a percentage toward each one, not a yes-or-no label.</p>
       </div>
       <div class="axes">
@@ -280,6 +280,12 @@
         <div class="axis-card"><h3><small>12</small>Praxis</h3><div class="poles">Reform <i>↔</i> Revolution</div><p>Whether change should come step by step, or by overturning the system.</p></div>
         <div class="axis-card"><h3><small>13</small>Identity</h3><div class="poles">Civic <i>↔</i> Ethnic</div><p>Whether a nation is defined by shared citizenship or by shared ancestry.</p></div>
         <div class="axis-card"><h3><small>14</small>Equality</h3><div class="poles">Egalitarian <i>↔</i> Hierarchical</div><p>Whether people should end up equal in status, or rank is natural and good.</p></div>
+        <div class="axis-card"><h3><small>15</small>Regime</h3><div class="poles">Pluralist <i>↔</i> Autocratic</div><p>Whether power is contested and limited, or held by one leader or party.</p></div>
+        <div class="axis-card"><h3><small>16</small>Diversity</h3><div class="poles">Multicultural <i>↔</i> Assimilationist</div><p>Whether minorities keep their own culture or adopt a shared one.</p></div>
+        <div class="axis-card"><h3><small>17</small>Land</h3><div class="poles">Agrarian <i>↔</i> Urban</div><p>Whether farms and villages or cities are the base of a good society.</p></div>
+        <div class="axis-card"><h3><small>18</small>Community</h3><div class="poles">Individualist <i>↔</i> Communitarian</div><p>Which comes first: your own path, or your duties to the group.</p></div>
+        <div class="axis-card"><h3><small>19</small>Method</h3><div class="poles">Pragmatic <i>↔</i> Doctrinaire</div><p>Doing whatever works versus holding firmly to principles.</p></div>
+        <div class="axis-card"><h3><small>20</small>Trade</h3><div class="poles">Open <i>↔</i> Protectionist</div><p>Free trade with the world versus shielding producers at home.</p></div>
       </div>
     </div>
   </section>
@@ -310,9 +316,9 @@
     <div class="wrap">
       <div><h2>Questions people ask</h2><p class="lead">The short answers, before you start.</p></div>
       <div class="faq-list">
-        <details><summary>How long does it take?</summary><p>About 5 minutes for the quick version, 10 for the standard one and 20 for the deep one.</p></details>
+        <details><summary>How long does it take?</summary><p>About 7 minutes for the quick version, 15 for the standard one and 30 for the deep one.</p></details>
         <details><summary>Is there a right answer?</summary><p>No. The quiz measures preferences, not knowledge. Answer what you actually think.</p></details>
-        <details><summary>How is my result calculated?</summary><p>Each answer moves one axis toward a pole. Your 14 averages form a profile, which is compared with every ideology by distance: the closer, the higher the match.</p></details>
+        <details><summary>How is my result calculated?</summary><p>Each answer moves one axis toward a pole. Your 20 averages form a profile, which is compared with every ideology by distance: the closer, the higher the match.</p></details>
         <details><summary>Do you store my answers?</summary><p>No. Everything runs in your browser, and the developer of the test doesn't receive or store your data anywhere. Only your last result is kept, in your own browser, so the home page can show it.</p></details>
         <details><summary>Can I share my result?</summary><p>Yes. The result page's address contains your scores, so sending the link shares the result.</p></details>
         <details><summary>Is it scientific?</summary><p>No. It's a tool for reflection and conversation, not a validated psychological instrument.</p></details>
@@ -326,7 +332,7 @@
   <section class="sec dark reveal">
     <div class="wrap">
       <h2>Build your own result</h2>
-      <p class="lead">Already know where you stand? Pick your religion, set each of the 14 axes yourself, and see the ideologies, states, leaders and parties closest to you.</p>
+      <p class="lead">Already know where you stand? Pick your religion, set each of the 20 axes yourself, and see the ideologies, states, leaders and parties closest to you.</p>
       <a class="btn custom-btn" href="quiz.html?custom">Set my axes <svg class="ico"><use href="#i-arrow"/></svg></a>
     </div>
   </section>

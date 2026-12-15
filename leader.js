@@ -19,8 +19,8 @@ else {
   const compare = scores ? `compare.html${query ? `${query}&` : '?'}vs=${l.slug}#${scores}` : 'quiz.html';
 
   mountDetail({
-    title: `${l.name} — political profile on the 14 axes`,
-    description: `${l.name}, ${l.role.toLowerCase()} of ${l.place} (${l.years}). Their position on the 14 NeoAxes axes and closest ideologies.`,
+    title: `${l.name} — political profile on the 20 axes`,
+    description: `${l.name}, ${l.role.toLowerCase()} of ${l.place} (${l.years}). Their position on the 20 NeoAxes axes and closest ideologies.`,
     hero: `<article class="panel hero">
       <div class="hero-main"><span class="tag">${ERAS[l.era]}</span><h1>${l.name}</h1><p>${l.role} · ${home ? `<a href="state.html?id=${home.slug}">${l.place}</a>` : l.place} · ${l.years}</p>
         <a class="btn" href="${compare}">Compare with me</a>
@@ -34,7 +34,7 @@ else {
       </aside>
     </article>`,
     sections: [
-      ['profile', '14 axes', 'Profile on the 14 axes', axisBars(l.vector)],
+      ['profile', '20 axes', 'Profile on the 20 axes', axisBars(l.vector)],
       ['distinction', 'Distinction', `What sets ${l.name} apart`, distinctionCards(l, LEADERS, 'leaders')],
       ['ideologies', 'Ideologies', 'Closest ideologies', ideologyCards(ideologies.slice(0, 3))],
       ['compass', 'Compass', 'Political compass', compass(l.vector, fam.name)],

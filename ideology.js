@@ -13,7 +13,7 @@ else {
   document.body.style.cssText = `--c:${fam.c};--bg:${fam.bg}`;
 
   mountDetail({
-    title: `${p.name} — position on the 14 axes`,
+    title: `${p.name} — position on the 20 axes`,
     description: p.desc,
     hero: `<article class="panel hero">
       <div class="hero-main"><span class="tag">${fam.name}</span><h1>${p.name}</h1><p>${p.desc}</p>
@@ -27,7 +27,7 @@ else {
       </aside>
     </article>`,
     sections: [
-      ['profile', '14 axes', 'Profile on the 14 axes', axisBars(p.vector)],
+      ['profile', '20 axes', 'Profile on the 20 axes', axisBars(p.vector)],
       ['distinction', 'Distinction', `What sets ${p.name} apart`, distinctionCards(p, PROFILES, 'ideologies')],
       ['states', 'States', 'Closest states', stateCards(rankProfiles(p.vector, STATES, faith).slice(0, 3))],
       ['compass', 'Compass', 'Political compass', compass(p.vector, fam.name)],

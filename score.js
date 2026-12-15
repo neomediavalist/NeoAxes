@@ -36,11 +36,11 @@ export function rankProfiles(user, profiles, bonus = () => 0) {
 
 /**
  * Several people's rankings of the same items as one: each item gets `scores` (one per ranking) and `score`, the lowest
- * of them, so only items close to everyone come first.
+ * of them, so only items close to everyone come first. Items missing from someone's ranking (see conflicts.js) are left out.
  */
 export function together(first, ...rest) {
   const others = rest.map((list) => new Map(list.map((x) => [x.slug, x.score]))), sum = (x) => x.scores.reduce((a, b) => a + b);
-  return first.map((x) => { const scores = [x.score, ...others.map((o) => o.get(x.slug))]; return { ...x, scores, score: Math.min(...scores) }; })
+  return first.filter((x) => others.every((o) => o.has(x.slug))).map((x) => { const scores = [x.score, ...others.map((o) => o.get(x.slug))]; return { ...x, scores, score: Math.min(...scores) }; })
     .sort((a, b) => b.score - a.score || sum(b) - sum(a) || a.name.localeCompare(b.name));
 }
 
@@ -50,9 +50,9 @@ export function intensity(value) {
 }
 
 export const DIMENSIONS = [
-  ['Politically', ['state', 'auth', 'rule', 'force', 'praxis']],
-  ['Economically', ['econ', 'equality', 'eco', 'tech']],
-  ['Socially', ['social', 'faith', 'piety', 'world', 'identity']],
+  ['Politically', ['state', 'auth', 'rule', 'force', 'praxis', 'regime', 'method']],
+  ['Economically', ['econ', 'equality', 'eco', 'tech', 'land', 'trade']],
+  ['Socially', ['social', 'faith', 'piety', 'world', 'identity', 'diversity', 'community']],
 ];
 
 /**
@@ -74,11 +74,15 @@ export function alsoClose(user, items, exclude, bonus = () => 0) {
   }).filter(Boolean);
 }
 
-/**
- * Collective ↔ Individual, computed from existing axes (0 = collective, 100 = individual):
- * liberty over order, civic over ethnic identity, global over national, local over central power.
- */
-/** Secular ↔ Religious, 0 = secular: the mean of Piety (personal) and Theocracy (the state). */
-export const religiosity = (v) => Math.round((v.piety + v.faith) / 2);
-
-export const individualism = (v) => Math.round(100 - (v.auth + v.identity + v.world + v.state) / 4);
+// The compass and the three bars beside it, each 0–100 and the mean of its axes.
+const mean = (...values) => Math.round(values.reduce((a, b) => a + b) / values.length);
+/** Left ↔ Right: Economy and Trade; protection is regulation, so it counts as left. Economy weighs triple, or protectionists like Trump would land on the left. */
+export const rightness = (v) => mean(v.econ, v.econ, v.econ, 100 - v.trade);
+/** Liberty ↔ Authority: Freedom and Regime. */
+export const authority = (v) => mean(v.auth, v.regime);
+/** Progressive ↔ Conservative: Culture and Technology, where caution is conservative. */
+export const conservatism = (v) => mean(v.social, 100 - v.tech);
+/** Collective ↔ Individual: Community and Equality, where egalitarian is collective. */
+export const individualism = (v) => mean(100 - v.community, v.equality);
+/** Secular ↔ Religious: Piety (personal) and Theocracy (the state). */
+export const religiosity = (v) => mean(v.piety, v.faith);

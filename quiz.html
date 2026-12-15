@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>Take the quiz — NeoAxes</title>
-  <meta name="description" content="56 statements, 14 axes. Your answers stay in your browser." />
+  <meta name="description" content="80 statements, 20 axes. Your answers stay in your browser." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="site.css" />
@@ -78,6 +78,7 @@
     .note { margin-top: 18px; text-align: center; font-size: 13px; color: var(--faint); }
 
     .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 8px; }
+    #conflicts { margin-top: 22px; }
     .slider .head { display: flex; justify-content: space-between; font: 600 14px var(--display); }
     .slider .head span { color: var(--pc); font: 600 13px var(--body); }
     .slider input { width: 100%; margin: 8px 0 4px; accent-color: var(--pc); }
@@ -125,9 +126,9 @@
       <h2 class="q" id="length-q">How deep do you want to go?</h2>
       <p class="help">Longer quizzes ask more statements per axis, so your result is more precise.</p>
       <div class="answers rel" id="lengths" role="group" aria-labelledby="length-q">
-        <a class="ans" href="?n=28"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Quick · 28 statements<small>About 5 minutes. A fast first read of where you stand.</small></span><span class="radio" aria-hidden="true"></span></a>
-        <a class="ans" href="?n=56"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 2"/></svg></span><span>Standard · 56 statements<small>About 10 minutes. Recommended: a solid, balanced result.</small></span><span class="radio" aria-hidden="true"></span></a>
-        <a class="ans" href="?n=112"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Deep · 112 statements<small>About 20 minutes. The most detailed picture of your views.</small></span><span class="radio" aria-hidden="true"></span></a>
+        <a class="ans" href="?n=40"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Quick · 40 statements<small>About 7 minutes. A fast first read of where you stand.</small></span><span class="radio" aria-hidden="true"></span></a>
+        <a class="ans" href="?n=80"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 2"/></svg></span><span>Standard · 80 statements<small>About 15 minutes. Recommended: a solid, balanced result.</small></span><span class="radio" aria-hidden="true"></span></a>
+        <a class="ans" href="?n=160"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Deep · 160 statements<small>About 30 minutes. The most detailed picture of your views.</small></span><span class="radio" aria-hidden="true"></span></a>
       </div>
     </article>
     <p class="note">Your answers stay in your browser.</p>
@@ -145,13 +146,41 @@
 
   <section class="quiz" id="custom-step" aria-labelledby="custom-q" hidden>
     <article class="card">
-      <h2 class="q" id="custom-q">Set your 14 axes</h2>
+      <h2 class="q" id="custom-q">Set your 20 axes</h2>
       <p class="help">Drag each point to where you stand. The middle is balanced.</p>
       <div class="sliders" id="sliders"></div>
     </article>
     <div class="actions">
       <div><button class="sec" id="custom-back" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button></div>
       <button class="next" id="custom-save" type="button">Save <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="note">Your answers stay in your browser.</p>
+  </section>
+
+  <section class="quiz" id="conflict-step" aria-labelledby="conflict-q" hidden>
+    <article class="card">
+      <h2 class="q" id="conflict-q">Where do you stand on these conflicts?</h2>
+      <p class="help">Optional. Drag each point toward the side you support, or leave it in the middle to take no side. Ideologies, people, states and parties clearly on the other side are left out of your matches. Your 20 axes don't change.</p>
+      <div class="sliders" id="conflicts"></div>
+    </article>
+    <div class="actions">
+      <div><button class="sec" id="conflict-back" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button class="sec" id="conflict-skip" type="button">Skip this section</button></div>
+      <button class="next" id="conflict-save" type="button">Next <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="note">Your answers stay in your browser.</p>
+  </section>
+
+  <section class="quiz" id="region-step" aria-labelledby="region-q" hidden>
+    <article class="card">
+      <h2 class="q" id="region-q">Which part of the world should we compare you with?</h2>
+      <p class="help">Your leaders, parties and countries will come from here. Pick one region, or several to make your own combination; regions already inside your choice turn grey. With Whole World you can also exclude regions instead. You can change this later on the results page.</p>
+      <p class="rgn-note" id="region-note"></p>
+      <div id="regions" role="group" aria-labelledby="region-q"></div>
+    </article>
+    <div class="actions">
+      <div><button class="sec" id="region-back" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button></div>
+      <button class="next" id="region-save" type="button">See results <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
     <p class="note">Your answers stay in your browser.</p>
   </section>

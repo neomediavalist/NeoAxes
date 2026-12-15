@@ -3,7 +3,7 @@ import { partyPic } from './detail.js';
 import { mountCatalog, esc } from './catalog.js';
 
 document.getElementById('subtitle').textContent =
-  `${PARTIES.length} political parties, present-day and historical, each placed on all 14 axes.`;
+  `${PARTIES.length} political parties, present-day and historical, each placed on all 20 axes.`;
 
 mountCatalog({
   items: PARTIES,

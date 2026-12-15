@@ -1,5 +1,5 @@
 import { AXES, FAMILIES, commonsUrl, imageSource, findReligion, readScores } from './data.js';
-import { intensity, individualism, religiosity } from './score.js';
+import { authority, conservatism, intensity, individualism, religiosity, rightness } from './score.js';
 import { distinction } from './distinction.js';
 import { INNER, VALUE_DESC } from './values.js';
 
@@ -13,6 +13,8 @@ function lean(vector, axis) {
 export const poleIcon = (path) =>
   `<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 export const logoIcon = (file) => `<img class="picon" src="${commonsUrl(file, 120)}" alt="">`;
+/** The symbol of an axis' left (0) or right (1) pole; conflicts have flags instead. */
+export const sideIcon = (a, k) => (a.flags ? logoIcon(a.flags[k]) : k && a.logo ? logoIcon(a.logo) : poleIcon(a.icons[k]));
 
 /** Your last result as the end of a result.html address ('?q=56#35,60,…;catholic'), or '' when there is none. */
 export function lastResult() {
@@ -34,8 +36,8 @@ export function word(vector, axisId) {
   return intensity(l.v) === 'Balanced' ? 'Balanced' : `${intensity(l.v)} · ${l.pole}`;
 }
 
-export function axisBars(vector) {
-  return `<div class="bars">${AXES.map((a) => {
+export function axisBars(vector, axes = AXES) {
+  return `<div class="bars">${axes.map((a) => {
     const l = lean(vector, a);
     const [from, to] = [Math.min(50, l.v), Math.max(50, l.v)];
     const bal = intensity(l.v) === 'Balanced';
@@ -43,7 +45,7 @@ export function axisBars(vector) {
     return `<div class="${bal ? 'bal' : ''}" style="--pc:${pc}">
       <div class="bar-head">${a.label}<span>${bal ? 'Balanced' : `${l.pct}% ${l.pole}`}</span></div>
       <div class="track" role="img" aria-label="${a.left} ${100 - l.v}%, ${a.right} ${l.v}%"><i class="fill" style="left:${from}%;width:${to - from}%"></i><i class="dot" style="left:${l.v}%"></i></div>
-      <div class="poles"><span class="${!bal && l.v < 50 ? 'win' : ''}">${poleIcon(a.icons[0])}${a.left}</span><span class="${!bal && l.v >= 50 ? 'win' : ''}">${a.right}${a.logo ? logoIcon(a.logo) : poleIcon(a.icons[1])}</span></div>
+      <div class="poles"><span class="${!bal && l.v < 50 ? 'win' : ''}">${sideIcon(a, 0)}${a.left}</span><span class="${!bal && l.v >= 50 ? 'win' : ''}">${a.right}${sideIcon(a, 1)}</span></div>
     </div>`;
   }).join('')}</div>`;
 }
@@ -77,17 +79,17 @@ export function compass(vector, politically, others = [], me = 'You') {
     return places.map(mark).join('') + everyone.map(({ name }, k) =>
       `<b class="cname${where(k)}" style="left:${places[k][0]}%;top:${places[k][1]}%;--x:${-places[k][0]}%" title="${name}">${name}</b>`).join('');
   };
-  const also = others.map((o) => `; ${o.name}: economy ${o.vector.econ}% market, authority ${o.vector.auth}% order, ${o.vector.social}% traditional, ${individualism(o.vector)}% individual, ${religiosity(o.vector)}% religious`).join('');
+  const also = others.map((o) => `; ${o.name}: ${rightness(o.vector)}% right, ${authority(o.vector)}% authority, ${conservatism(o.vector)}% conservative, ${individualism(o.vector)}% individual, ${religiosity(o.vector)}% religious`).join('');
   const fact = (title, of) => `<div class="fact"><small>${title}</small>${everyone.map((p) => `<b>${others.length ? `${p.name}: ` : ''}${of(p)}</b>`).join('')}</div>`;
   return `<div class="compass">
     <div class="grid-wrap">
       <div class="cmp">
-        <div class="grid-box" role="img" aria-label="Compass position: economy ${vector.econ}% market, authority ${vector.auth}% order${also}">
+        <div class="grid-box" role="img" aria-label="Compass position: ${rightness(vector)}% right, ${authority(vector)}% authority${also}">
           <span class="gl t">AUTHORITY</span><span class="gl b">LIBERTY</span><span class="gl l">LEFT</span><span class="gl r">RIGHT</span>
-          ${spots('marker', (v) => [v.econ, 100 - v.auth])}</div>
-        <div class="vscale" role="img" aria-label="Culture: ${vector.social}% traditional">
+          ${spots('marker', (v) => [rightness(v), 100 - authority(v)])}</div>
+        <div class="vscale" role="img" aria-label="${conservatism(vector)}% conservative">
           <span class="vl top">CONSERVATIVE</span><span class="vl bot">PROGRESSIVE</span>
-          ${spots('vmark', (v) => [50, 100 - v.social])}</div>
+          ${spots('vmark', (v) => [50, 100 - conservatism(v)])}</div>
         <div class="vscale coll" role="img" aria-label="${individualism(vector)}% individual">
           <span class="vl top">COLLECTIVE</span><span class="vl bot">INDIVIDUAL</span>
           ${spots('vmark', (v) => [50, individualism(v)])}</div>
@@ -169,6 +171,13 @@ export function notFound(what, back, backLabel) {
   document.title = `${what} not found — NeoAxes`;
   document.getElementById('app').innerHTML =
     `<div class="missing"><h1>${what} not found</h1><a class="btn" href="${back}">${backLabel}</a></div>`;
+}
+
+/** Instead of a result or comparison whose link has fewer axes than there are now. */
+export function oldResult() {
+  document.title = 'Results from an old version — NeoAxes';
+  document.getElementById('app').innerHTML = `<div class="missing"><h1>These results are from an old version</h1>
+    <p>NeoAxes now has ${AXES.length} axes, and this link has fewer. Please take the test again to get a new result.</p><a class="btn" href="quiz.html">Take the test again</a></div>`;
 }
 
 /** sections: [[id, menu label, title, html]]. Renders hero + sections + optional closing box + "On this page" menu.

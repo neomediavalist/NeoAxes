@@ -1,6 +1,6 @@
 // Leader search and friend form that open compare.html; used on the result page and on compare.html itself, the search alone also on a leader's page.
 import { esc, fold } from './catalog.js';
-import { NAME_MAX, friendHash, ownHash, readHash, readLink } from './friend.js';
+import { NAME_MAX, friendHash, hasOldResult, ownHash, readHash, readLink } from './friend.js';
 
 export const SEARCH = `<label class="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
   <input id="vs-q" type="search" placeholder="Search name, role or country" aria-label="Search for a leader to compare with" autocomplete="off" /></label>
@@ -48,7 +48,8 @@ export function mountPicker(leaders, params = location.search) {
     const value = (k) => form.elements[k].value.trim(), mine = value('me');
     const typed = [[value('friend'), value('link')], [value('friend2'), value('link2')]].filter(([name, link], k) => !k || name || link); // the second is optional
     if (!mine || typed.some(([name]) => !name)) { err.textContent = 'Please fill in all names.'; return; }
-    const friends = typed.map(([name, link]) => ({ ...readLink(link), name })), bad = friends.find((f) => !f.scores);
+    const friends = typed.map(([name, link]) => ({ ...readLink(link), name, old: hasOldResult(link) })), bad = friends.find((f) => !f.scores);
+    if (bad?.old) { err.textContent = `The result of ${bad.name} is from an old version with fewer axes. Ask them to take the test again.`; return; }
     if (bad) { err.textContent = `The link for ${bad.name} has no result in it. Make sure the whole link was copied, including the numbers after “#”.`; return; }
     const q = new URLSearchParams(location.search).get('q');
     location.assign(`compare.html${q ? `?q=${encodeURIComponent(q)}` : ''}${friendHash({ ...me, name: mine }, ...friends)}`);

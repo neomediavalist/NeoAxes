@@ -3,11 +3,13 @@
 // or two leaders, by name too and without any result of yours: compare.html?leader=<leader>&vs=<leader>
 import { AXES, ERAS, FAMILIES, LEADERS, MODERN_ERAS, PARTIES, PROFILES, STATES, US_STATES, applyReligion, religionBonus } from './data.js';
 import { esc } from './catalog.js';
-import { ownHash, readHash } from './friend.js';
+import { hasOldResult, ownHash, readHash, resultHash } from './friend.js';
+import { lowerOpponents, withoutOpponents } from './conflicts.js';
+import { inRegions, joinRegions, regionText } from './regions.js';
 import { intensity, rankProfiles, together } from './score.js';
 import { distinction } from './distinction.js';
 import { approximateValues } from './values.js';
-import { SPOKES, compass, faceHtml, flagHtml, logoIcon, mountDetail, notFound, partyPic, poleIcon, valuePill, word } from './detail.js';
+import { SPOKES, compass, faceHtml, flagHtml, logoIcon, mountDetail, notFound, oldResult, partyPic, poleIcon, valuePill, word } from './detail.js';
 import { drawComparison } from './card.js';
 import { mapSection, mountMap } from './statemap.js';
 import { governmentSection, mountGovernment } from './government.js';
@@ -27,10 +29,10 @@ const COLOR_VARS = ['--me', '--them', '--third'];
 const listed = (names) => (names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join(' and '));
 
 /** Every catalogue ranked for one person, and their values. Leaves the catalogues adapted to that person's religion. */
-function rankAll(vector, faithId) {
+function rankAll(vector, faithId, stances, regions) {
   const faith = applyReligion(faithId), bonus = religionBonus(faithId, vector);
-  const [ideologies, leaders, states, usStates, parties] = [PROFILES, LEADERS, STATES, US_STATES, PARTIES].map((list) => rankProfiles(vector, list, bonus));
-  return { vector, ideologies, leaders, states, usStates, parties, values: approximateValues(vector, faith?.sets ? null : faith?.icon), fam: FAMILIES[ideologies[0].family] };
+  const [ideologies, leaders, states, usStates, parties] = [PROFILES, LEADERS, STATES, US_STATES, PARTIES].map((list) => rankProfiles(vector, withoutOpponents(list === PROFILES ? list : inRegions(list, regions), stances), bonus));
+  return { vector, allStates: lowerOpponents(rankProfiles(vector, STATES, bonus), stances), ideologies, leaders, states, usStates, parties, values: approximateValues(vector, faith?.sets ? null : faith?.icon), fam: FAMILIES[ideologies[0].family] };
 }
 
 /* In everything below, `people` = [you, the leader], [you, friend, friend?] or [leader, leader]. Each has their rankAll(), and, safe to put in HTML:
@@ -142,14 +144,16 @@ const mutual = (a, b) => Math.round((match(a, b) + match(b, a)) / 2);
 /** `raw` = you and the others as { name, vector, religion, questions }; a leader is their whole catalogue entry. For two leaders, `me` is the first. */
 function show(raw) {
   const [me, ...others] = raw, leader = named ? null : others[0], slugs = raw.map((p) => p.slug);
-  const ranked = others.map((p) => rankAll(p.vector, p.religion));
-  ranked.unshift(rankAll(me.vector, religion)); // yours last: the page keeps your religion's symbols
+  // Everybody's regions together, so different choices still leave something to share; leaders have none.
+  const pickers = raw.filter((p) => !p.slug), regions = joinRegions(pickers.map((p) => p.regions));
+  const ranked = others.map((p) => rankAll(p.vector, p.religion, p.stances, regions));
+  ranked.unshift(rankAll(me.vector, religion, me.stances, regions)); // yours last: the page keeps your religion's symbols
   query.delete('vs');
   const back = `result.html${query.size ? `?${query}` : ''}${ownHash(location.hash)}`;
   const people = ranked.map((r, k) => {
     const name = esc(raw[k].name), p = raw[k];
     if (leader) return { ...r, ...(k ? { name, label: 'Them', to: name, whose: 'Their', page: `leader.html?id=${leader.slug}`, face: (size) => faceHtml(leader, size) } : { name, label: 'You', to: 'you', whose: 'Your', page: esc(back) }) };
-    return { ...r, name, label: name, to: name, whose: `${name}’s`, page: pair ? `leader.html?id=${p.slug}` : esc(k ? `result.html${p.questions ? `?q=${p.questions}` : ''}#${p.scores.join(',')}${p.religion ? `;${p.religion}` : ''}` : back) };
+    return { ...r, name, label: name, to: name, whose: `${name}’s`, page: pair ? `leader.html?id=${p.slug}` : esc(k ? `result.html${p.questions ? `?q=${p.questions}` : ''}#${resultHash(p)}` : back) };
   });
   const matches = leader ? [{ score: match(me, leader) }]
     : raw.flatMap((a, i) => raw.slice(i + 1).map((b) => ({ names: [a.name, b.name], score: pair ? rankProfiles(a.vector, [b])[0].score : mutual(a, b) }))); // two leaders: the same number as on their own pages
@@ -170,21 +174,21 @@ function show(raw) {
 
   mountDetail({
     title,
-    description: pair ? `${title}: positions on the 14 axes, agreements and differences.` : `${trio ? 'Three' : 'Two'} NeoAxes results side by side.`,
+    description: pair ? `${title}: positions on the 20 axes, agreements and differences.` : `${trio ? 'Three' : 'Two'} NeoAxes results side by side.`,
     hero: `<header class="vh"><h1>${esc(title)}</h1><div class="vh-top">${people.map(side).join(trio ? '' : ring)}</div>
       ${trio ? `<ul class="vs-match">${matches.map((m) => `<li><b>${m.score}%</b> ${esc(m.names.join(' and '))}</li>`).join('')}</ul>` : ''}
-      <p>${leader ? `<a href="${people[0].page}">Back to your result</a> · <a href="${people[1].page}">More about ${people[1].name}</a>` : people.map((p) => `<a href="${p.page}">${pair ? `More about ${p.name}` : `${p.name}’s result`}</a>`).join(' · ')}</p></header>`,
+      <p>${leader ? `<a href="${people[0].page}">Back to your result</a> · <a href="${people[1].page}">More about ${people[1].name}</a>` : people.map((p) => `<a href="${p.page}">${pair ? `More about ${p.name}` : `${p.name}’s result`}</a>`).join(' · ')}</p>${pair ? '' : `<p>Leaders, parties and countries from: <b>${regionText(regions)}</b></p>`}</header>`,
     sections: [
-      ['card', 'Image', `${ALL_CAP} in one image`, `<canvas id="vs-canvas"${trio ? ' style="aspect-ratio:4348/2338"' : ''} role="img" aria-label="From left to right: the results of ${listed(people.map((p) => p.to))}"></canvas>
+      ['card', 'Image', `${ALL_CAP} in one image`, `<canvas id="vs-canvas"${trio ? ' style="aspect-ratio:4348/2506"' : ''} role="img" aria-label="From left to right: the results of ${listed(people.map((p) => p.to))}"></canvas>
         <div class="vs-acts"><button class="btn" id="vs-dl" type="button" disabled>Drawing…</button>${named ? ' <button class="btn" id="vs-copy" type="button">Copy link to this page</button>' : ''}</div>`],
-      ['profile', '14 axes', `${ALL_CAP} on the 14 axes`, axisRows(people)],
+      ['profile', '20 axes', `${ALL_CAP} on the 20 axes`, axisRows(people)],
       ['distinction', 'Agreement', 'Where you agree and disagree', agreement(people)],
       ['compass', 'Compass', 'Political compass', compass(me.vector, people[0].fam.name, people.slice(1).map((p) => ({ name: p.name, vector: p.vector, politically: p.fam.name, face: p.face?.(24) })), people[0].name)],
       ['values', 'Values', leader ? 'Your values and theirs' : `The values of ${ALL}`, sharedValues(people)],
       ['ideologies', 'Ideologies', `Ideologies closest to ${ALL}`, sharedPanel('ideology', both.ideologies, people)],
       ['leaders', 'Leaders', `Leaders closest to ${ALL}`, sharedPanel('leader', both.leaders, people, [['Modern', only((x) => MODERN_ERAS.has(x.era))], ['Historical', only((x) => !MODERN_ERAS.has(x.era))],
         ['By era', (list) => Object.keys(ERAS).map((era) => list.find((x) => x.era === era)).filter(Boolean)]])],
-      ['states', 'States', `States closest to ${ALL}`, sharedPanel('state', both.states, people, [['Present-day', only((x) => x.kind === 'present')], ['Historical', only((x) => x.kind === 'historical')], ['US states', () => both.usStates.slice(0, 6)]], 'Countries')],
+      ['states', 'States', `States closest to ${ALL}`, sharedPanel('state', both.states, people, [['Present-day', only((x) => x.kind === 'present')], ['Historical', only((x) => x.kind === 'historical')], ...(both.usStates.length ? [['US states', () => both.usStates.slice(0, 6)]] : [])], 'Countries')],
       ['map', 'Map', `Map of states close to ${ALL}`, `<p class="vs-note">Each state counts with the ${trio ? 'lowest of your three' : `lower of ${pair ? 'the' : 'your'} two`} matches, so a dark one is close to ${ALL}.</p>${mapSection()}`],
       ['spectra', 'Spectra', 'Political spectra', sharedSpectra(people)],
       ['parties', 'Parties', `Parties closest to ${ALL}`, sharedPanel('party', both.parties, people, [['Present-day', only((x) => !x.historical)], ['Historical', only((x) => x.historical)]])],
@@ -199,14 +203,15 @@ function show(raw) {
     const panes = seg.parentNode.querySelectorAll('.cpane');
     [...seg.children].forEach((b, k) => { b.setAttribute('aria-selected', b === tab); panes[k].hidden = b !== tab; });
   });
-  mountPicker(people[0].leaders.filter((x) => !slugs.includes(x.slug)));
-  mountMap(both.states, both.usStates, trio ? 'all of you' : pair ? 'both leaders' : 'you both');
+  const mine = people[0].leaders;
+  mountPicker([...mine, ...LEADERS.filter((x) => !mine.some((l) => l.slug === x.slug))].filter((x) => !slugs.includes(x.slug))); // opponents last: found by name, not suggested
+  mountMap(together(...people.map((p) => p.allStates)), both.usStates, trio ? 'all of you' : pair ? 'both leaders' : 'you both', both.states);
   $('map').addEventListener('click', (e) => { const s = e.target.closest('[data-slug]'); if (s) location.assign(`state.html?id=${s.dataset.slug}`); });
   const wheel = document.querySelector('.spectra');
   mountSpectra(wheel, (f) => `<span style="--c:${FAMILIES[f].c};color:var(--ct, var(--c))">${FAMILIES[f].name}</span>${people.map((p) => `<b>${closestIn(p, f).score}%</b><small>${p.label}</small>`).join('')}`);
   wheel.addEventListener('click', (e) => { const el = e.target.closest('[data-f]'); if (el) familyPopup(el.dataset.f, people); });
   const middle = Object.fromEntries(AXES.map((a) => [a.id, Math.round(raw.reduce((sum, p) => sum + p.vector[a.id], 0) / raw.length)]));
-  mountGovernment($('government'), middle, rankProfiles(middle, LEADERS.filter((x) => !slugs.includes(x.slug))), (x) => location.assign(`leader.html?id=${x.slug}`), fams[0].c, me.questions, { colors: fams.slice(1).map((f) => f.c), title: government, theirs: pair });
+  mountGovernment($('government'), middle, rankProfiles(middle, raw.reduce((list, p) => withoutOpponents(list, p.stances), inRegions(LEADERS, regions)).filter((x) => !slugs.includes(x.slug))), (x) => location.assign(`leader.html?id=${x.slug}`), fams[0].c, me.questions, { colors: fams.slice(1).map((f) => f.c), title: government, theirs: pair }, pair ? '' : regionText(regions));
 
   const canvas = $('vs-canvas'), dl = $('vs-dl');
   drawComparison(canvas, { ...me, user: me.vector }, leader ? [{ ...leader, score }] : others.map((p) => ({ ...p, named: true })), matches)
@@ -229,7 +234,8 @@ const others = withFriends ? friends.map((f) => ({ ...f, vector: byAxis(f.scores
 if (pair) {
   if (first && others.length) show([first, ...others]);
   else notFound('Leader', 'leaders.html', 'Back to all leaders');
-} else if (!self) location.replace('quiz.html'); // no valid result in the link: take the quiz
+} else if (hasOldResult(location.hash)) oldResult();
+else if (!self) location.replace('quiz.html'); // no valid result in the link: take the quiz
 else if (!others.length) notFound('Leader', 'leaders.html', 'Back to all leaders');
 else show([{ name: 'You', ...self, vector: byAxis(self.scores), questions: q === 'custom' ? q : Number(q) || null }, ...others]);
 addEventListener('hashchange', () => location.reload()); // another result's link opened in this tab

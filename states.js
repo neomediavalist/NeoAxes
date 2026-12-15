@@ -4,7 +4,7 @@ import { mountCatalog, esc } from './catalog.js';
 
 const ITEMS = [...STATES, ...US_STATES];
 document.getElementById('subtitle').textContent =
-  `${ITEMS.length} present-day states, historical regimes and US states, each placed on all 14 axes.`;
+  `${ITEMS.length} present-day states, historical regimes and US states, each placed on all 20 axes.`;
 
 mountCatalog({
   items: ITEMS,
