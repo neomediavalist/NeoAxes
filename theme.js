@@ -11,4 +11,8 @@
     try { localStorage.setItem('theme', root.dataset.theme); } catch {}
     sync();
   });
+  // Side menu: close it on Escape, on a click outside it, or after picking a page.
+  const closeMenu = () => document.querySelectorAll('.nav.open').forEach(n => { n.classList.remove('open'); n.querySelector('.burger')?.setAttribute('aria-expanded', false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.burger') && (!e.target.closest('.nav-links') || e.target.closest('.nav-links a'))) closeMenu(); });
 }

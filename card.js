@@ -1,27 +1,44 @@
-import { withoutOpponents } from './conflicts.js';
-import { inRegions, regionText } from './regions.js';
-import { AXES, FAMILIES, LEADERS, PARTIES, PROFILES, STATES, US_STATES, applyReligion, religionBonus } from './data.js';
-import { alsoClose, authority, conservatism, individualism, intensity, rankProfiles, religiosity, rightness } from './score.js';
+import { CONFLICTS, STANCES, weighStances, regionText } from './filters.js';
+import { issuesOf, stancesOf } from './guesses.js';
+import { ISSUES } from './issues.js';
+import { HISTORY } from './history.js';
+import { AXES, FAMILIES, LEADERS, PARTIES, PROFILES, STATES, AUTONOMOUS_REGIONS, applyReligion, religionBonus } from './data.js';
+import { alsoClose, authority, compassWords, conservatism, individualism, intensity, rankProfiles, religiosity, rightness } from './score.js';
 import { INNER, approximateValues } from './values.js';
 import { initials } from './detail.js';
 
-export const VERSION = '2.0'; // test version printed on the share image
+export const VERSION = '2.1'; // test version printed on the share image
 export const SITE = 'neomediavalist.github.io/NeoAxes'; // shortcut: hard-coded public address; change it if the site is deployed elsewhere.
 
 const SIZES_PX = { tall: [1500, 2506], middle: [1500, 2506], mirror: [1500, 2506], wide: [2400, 1954] };
+// Conflicts, historical conflicts and issues side by side under all the other panels: [x, y, width, columns, height] each, on the wider card.
+const SIDES_ROW = { tall: [[62, 2330, 668, 2, 372], [755, 2330, 668, 2, 372], [1448, 2330, 668, 2, 372]], wide: [[62, 1778, 909, 2, 372], [990, 1778, 909, 2, 372], [1918, 1778, 909, 2, 372]] };
+SIDES_ROW.middle = SIDES_ROW.mirror = SIDES_ROW.tall;
+// With them the card is taller, and every column wider by `add`, to keep the wide card's proportions and make the tall one 3:4. `pitch`: from one column to the next.
+const WIDER = { tall: { pitch: 700, add: 339, cols: 2 }, wide: { pitch: 765, add: 163, cols: 3 } };
+const widerOf = (shape) => WIDER[shape === 'wide' ? 'wide' : 'tall'];
+const extraHeight = (shape, sides) => (sides ? SIDES_ROW[shape][0][4] + 26 : 0);
+const extraWidth = (shape, sides) => (sides ? widerOf(shape).add * widerOf(shape).cols : 0);
+/** A panel [x, y, width, ...] moved and widened for the wider card. */
+function widen([x, y, w, ...rest], shape) {
+  const { pitch, add } = widerOf(shape);
+  return [x + Math.round((x - 62) / pitch) * add, y, w + Math.round((w + 24) / pitch) * add, ...rest];
+}
 let W = 1500, H = 2000;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const css = (c, a = 1) => `rgba(${c.join(', ')}, ${a})`;
 let T;
+/** Colours of a light card with a band in the family colour `hex` across the top. soft() and accent are for text on the band. */
 function theme(hex) {
-  const base = rgb(hex), light = mix(base, [255, 255, 255], 0.74), deep = mix(base, [0, 0, 0], 0.45);
+  const base = rgb(hex), light = mix(base, [255, 255, 255], 0.74), deep = mix(base, [0, 0, 0], 0.4);
   return {
-    top: css(mix(base, [255, 255, 255], 0.04)), bottom: css(mix(base, [0, 0, 0], 0.16)),
-    panel: css(deep, 0.45), border: css(light, 0.14), accent: css(light), line: css(light, 0.85),
-    soft: (a) => css(light, a), deep: css(deep), ink: css(mix(base, [0, 0, 0], 0.7)),
+    top: css(mix(base, [0, 0, 0], 0.08)), bottom: css(mix(base, [0, 0, 0], 0.32)),
+    soft: (a) => css(light, a), accent: css(light), deep: css(deep), label: css(mix(base, [0, 0, 0], 0.3)),
+    paper: '#f3f4f7', panel: '#ffffff', line: '#dde1e8', text: '#111827', sub: '#5d6676', track: '#e6e9ef', tint: css(mix(base, [255, 255, 255], 0.84)),
   };
 }
+const BAND = 372; // height of the coloured band behind the header and the ideology's name
 const DISPLAY = '"Space Grotesk", sans-serif', BODY = '"DM Sans", sans-serif';
 
 /**
@@ -70,24 +87,32 @@ function fitText(ctx, text, x, y, maxW, size, weight, family, color, align = 'le
   ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(text, x, y); ctx.textAlign = 'left';
 }
 
-function label(ctx, text, x, y, size = 24, color = T.accent, align = 'left') {
+function label(ctx, text, x, y, size = 24, color = T.sub, align = 'left') {
   ctx.font = `500 ${Math.round(size * 1.15)}px ${DISPLAY}`; ctx.fillStyle = color; ctx.textAlign = align;
   ctx.fillText(text, x, y); ctx.textAlign = 'left';
 }
 
-function hline(ctx, x1, x2, y, width = 4, color = T.line) {
+function hline(ctx, x1, x2, y, width = 4, color = T.soft(0.45)) {
   ctx.fillStyle = color; ctx.fillRect(x1, y - width / 2, x2 - x1, width);
 }
 
+/** A white panel with a hairline border; its title is small capitals in the family colour, after a short bar. */
 function panel(ctx, x, y, w, h, title) {
-  roundRect(ctx, x, y, w, h, 14, T.panel);
-  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.clip();
-  ctx.fillStyle = T.accent; ctx.fillRect(x, y, 6, h); ctx.restore();
+  roundRect(ctx, x, y, w, h, 18, T.panel, T.line);
   if (!title) return;
-  ctx.font = `700 30px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText(title, x + 30, y + 48);
+  roundRect(ctx, x + 28, y + 30, 28, 6, 3, T.label);
+  ctx.font = `700 22px ${DISPLAY}`; ctx.letterSpacing = '3px'; ctx.fillStyle = T.label;
+  ctx.fillText(title.toUpperCase(), x + 68, y + 41); ctx.letterSpacing = '0px';
 }
 
-function badge(ctx, text, right, cy, size, fill = T.accent, color = T.ink) {
+/** A score as a bold number in the family colour, right-aligned at `right`; returns its width. */
+function scoreText(ctx, text, right, cy, size) {
+  ctx.font = `700 ${size}px ${DISPLAY}`; ctx.fillStyle = T.deep; ctx.textAlign = 'right';
+  ctx.fillText(text, right, cy + size * 0.36); ctx.textAlign = 'left';
+  return ctx.measureText(text).width;
+}
+
+function badge(ctx, text, right, cy, size, fill = '#fff', color = T.deep) {
   ctx.font = `700 ${size}px ${DISPLAY}`;
   const w = ctx.measureText(text).width + size * 0.9, h = size * 1.45;
   roundRect(ctx, right - w, cy - h / 2, w, h, 8, fill);
@@ -102,38 +127,32 @@ function icon(ctx, path, x, y, size, color, bg) {
   ctx.stroke(new Path2D(path)); ctx.restore();
 }
 
+/** The site's address with its arrow, which is drawn because many devices show the ↗ character as an emoji. */
+function siteAddress(ctx, x, y) {
+  ctx.font = `500 30px ${BODY}`; ctx.fillStyle = T.label; ctx.fillText(SITE, x, y);
+  icon(ctx, 'M6 18L18 6M9 6h9v9', x + ctx.measureText(SITE).width - 7, y - 33, 48, T.label);
+}
+
 const PERSON = 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7z';
 
-function background(ctx) {
-  const g = ctx.createLinearGradient(0, 0, W, H);
+/** A light card with the family colour as a band across the top (`band` px high). */
+function background(ctx, band = BAND) {
+  ctx.fillStyle = T.paper; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, 0, band);
   g.addColorStop(0, T.top); g.addColorStop(1, T.bottom);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.save();
-  ctx.fillStyle = T.soft(0.10);
-  ctx.beginPath(); ctx.moveTo(W - 600, 0); ctx.bezierCurveTo(W - 450, 220, W - 200, 120, W, 420); ctx.lineTo(W, 0); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = T.soft(0.15); ctx.lineWidth = 2;
-  const bundle = (n, dx, dy, p0, c1, c2, p3) => {
-    for (let i = 0; i < n; i++) {
-      const o = (pt) => [pt[0] + i * dx, pt[1] + i * dy];
-      ctx.beginPath(); ctx.moveTo(...o(p0)); ctx.bezierCurveTo(...o(c1), ...o(c2), ...o(p3)); ctx.stroke();
-    }
-  };
-  // Wave positions are drawn for 1500 × 2000 and stretched to the card's actual size.
-  const sx = W / 1500, sy = H / 2000, sc = (b) => b.map((pt) => [pt[0] * sx, pt[1] * sy]);
-  const wave = (n, dx, dy, ...pts) => bundle(n, dx * sx, dy * sy, ...sc(pts));
-  wave(9, 26, 30, [760, 0], [900, 220], [1250, 140], [1500, 380]);
-  wave(8, 0, 24, [0, 820], [320, 700], [520, 1120], [900, 980]);
-  wave(9, 0, 26, [560, 2000], [860, 1640], [1180, 1960], [1500, 1520]);
-  ctx.restore();
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, band);
+  // A row of thin rising bars along the band's lower edge, like axes scores: the card's own mark.
+  ctx.fillStyle = T.soft(0.12);
+  for (let x = 0, k = 0; x < W; x += 22, k++) { const h = 18 + ((k * 37) % 61); ctx.fillRect(x, band - h, 8, h); }
 }
 
 /** The background fading from your colour on the left through the others' to the right; leaves T on your colour. */
-function blendedBackground(ctx, mine, ...others) {
-  T = theme(mine); background(ctx);
+function blendedBackground(ctx, band, mine, ...others) {
+  T = theme(mine); background(ctx, band);
   const n = others.length + 1;
   others.forEach((color, k) => {
     const over = new OffscreenCanvas(W, H), o = over.getContext('2d'), mid = (k + 1) / n;
-    T = theme(color); background(o);
+    T = theme(color); background(o, band);
     const fade = o.createLinearGradient(W * (mid - 0.6 / n), 0, W * (mid + 0.6 / n), 0); // same eased curve as the portrait's edge
     for (let i = 0; i <= 12; i++) { const t = i / 12; fade.addColorStop(t, `rgba(0,0,0,${(t * t * (3 - 2 * t)).toFixed(3)})`); }
     o.globalCompositeOperation = 'destination-in'; o.fillStyle = fade; o.fillRect(0, 0, W, H);
@@ -174,28 +193,32 @@ function compassBox(ctx, user, x, y, s) {
     ctx.beginPath(); ctx.moveTo(p, y); ctx.lineTo(p, y + s); ctx.moveTo(x, q); ctx.lineTo(x + s, q); ctx.stroke();
   }
   ctx.restore();
-  ctx.strokeStyle = T.ink; ctx.lineWidth = 2;
+  ctx.strokeStyle = T.text; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(x + s / 2, y); ctx.lineTo(x + s / 2, y + s); ctx.moveTo(x, y + s / 2); ctx.lineTo(x + s, y + s / 2); ctx.stroke();
   // Marker: x = economy (market to the right), y = authority (order at the top).
   const mx = x + (rightness(user) / 100) * s, my = y + (1 - authority(user) / 100) * s;
   ctx.beginPath(); ctx.arc(mx, my, 16, 0, Math.PI * 2); ctx.fillStyle = T.deep; ctx.fill();
   ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
   ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-  label(ctx, 'Authority', x + s / 2, y - 12, 17, T.accent, 'center');
-  label(ctx, 'Liberty', x + s / 2, y + s + 30, 17, T.accent, 'center');
-  ctx.save(); ctx.translate(x - 14, y + s / 2); ctx.rotate(-Math.PI / 2); label(ctx, 'Left', 0, 0, 17, T.accent, 'center'); ctx.restore();
-  ctx.save(); ctx.translate(x + s + 14, y + s / 2); ctx.rotate(Math.PI / 2); label(ctx, 'Right', 0, 0, 17, T.accent, 'center'); ctx.restore();
+  label(ctx, 'Authority', x + s / 2, y - 12, 17, T.sub, 'center');
+  label(ctx, 'Liberty', x + s / 2, y + s + 30, 17, T.sub, 'center');
+  ctx.save(); ctx.translate(x - 14, y + s / 2); ctx.rotate(-Math.PI / 2); label(ctx, 'Left', 0, 0, 17, T.sub, 'center'); ctx.restore();
+  ctx.save(); ctx.translate(x + s + 14, y + s / 2); ctx.rotate(Math.PI / 2); label(ctx, 'Right', 0, 0, 17, T.sub, 'center'); ctx.restore();
 }
 
 /** Portrait in a circle, framed on the face (face = [left, top, width] in % of the frame), or initials. */
 function avatar(ctx, person, img, cx, cy, d) {
   ctx.save(); ctx.beginPath(); ctx.roundRect(cx - d / 2, cy - d / 2, d, d, d * 0.22); ctx.clip();
-  ctx.fillStyle = T.soft(0.25); ctx.fillRect(cx - d / 2, cy - d / 2, d, d);
+  ctx.fillStyle = T.tint; ctx.fillRect(cx - d / 2, cy - d / 2, d, d);
   if (img) {
     const [l, t, fw] = person.face, iw = (d * fw) / 100;
+    if (fw < 100) { // shortcut: Safari has no ctx.filter and fills the sides unblurred; scale down and up instead if it shows
+      const bw = d * 1.2, bh = bw * Math.max(1, img.height / img.width);
+      ctx.filter = `blur(${d * 0.08}px)`; ctx.drawImage(img, cx - bw / 2, cy - bh / 2, bw, bh); ctx.filter = 'none';
+    }
     ctx.drawImage(img, cx - d / 2 + (d * l) / 100, cy - d / 2 + (d * t) / 100, iw, iw * (img.height / img.width));
   } else {
-    ctx.font = `700 ${Math.round(d * 0.36)}px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.font = `700 ${Math.round(d * 0.36)}px ${DISPLAY}`; ctx.fillStyle = T.deep; ctx.textAlign = 'center';
     ctx.fillText(initials(person.name), cx, cy + d * 0.13); ctx.textAlign = 'left';
   }
   ctx.restore();
@@ -240,11 +263,12 @@ function flag(ctx, state, img, x, cy, w, h) {
   ctx.save(); ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 6); ctx.clip();
   if (img) ctx.drawImage(img, fx, fy, fw, fh);
   else {
-    ctx.fillStyle = T.soft(0.25); ctx.fillRect(fx, fy, fw, fh);
-    ctx.font = `700 ${Math.round(h * 0.42)}px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.fillStyle = T.tint; ctx.fillRect(fx, fy, fw, fh);
+    ctx.font = `700 ${Math.round(h * 0.42)}px ${DISPLAY}`; ctx.fillStyle = T.deep; ctx.textAlign = 'center';
     ctx.fillText(initials(state.name), x + w / 2, cy + h * 0.15); ctx.textAlign = 'left';
   }
   ctx.restore();
+  if (img) { ctx.strokeStyle = T.line; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 6); ctx.stroke(); } // white flags on the white panel
 }
 
 /** Rows of [drawThumb(x, cy), name, score, small line above the name (optional)], like "◯ Name ........ 94%". */
@@ -252,9 +276,10 @@ function rows(ctx, items, x, y, step, w, size, thumbW) {
   items.forEach(([thumb, name, score, note], k) => {
     const cy = y + k * step;
     thumb(x, cy);
-    if (note) fitText(ctx, note, x + thumbW + 18, cy - 12, w - thumbW - 140, 20, 500, BODY, T.accent);
-    fitText(ctx, name, x + thumbW + 18, cy + size * (note ? 0.62 : 0.36), w - thumbW - 140, size, 500, BODY, '#fff');
-    badge(ctx, `${score}%`, x + w - 6, cy, Math.round(size * 0.8));
+    if (note) fitText(ctx, note.toUpperCase(), x + thumbW + 18, cy - 12, w - thumbW - 140, 16, 700, BODY, T.label);
+    fitText(ctx, name, x + thumbW + 18, cy + size * (note ? 0.62 : 0.36), w - thumbW - 140, size, 500, BODY, T.text);
+    scoreText(ctx, `${score}%`, x + w - 6, cy, Math.round(size * 0.95));
+    if (k < items.length - 1) hline(ctx, x + thumbW + 18, x + w - 6, cy + step / 2, 1.5, T.line);
   });
 }
 
@@ -263,14 +288,14 @@ function matchBlock(ctx, thumb, kind, name, score, below, x, y, w, h) {
   panel(ctx, x, y, w, h);
   const cy = y + h / 2, tx = x + 94, base = cy + (below ? -15 : -5);
   thumb(x + 24, cy);
-  const bw = badge(ctx, `${score}%`, x + w - 14, base - 6, 20);
-  fitText(ctx, kind, tx, base, w - 94 - bw - 24, 18, 500, BODY, T.accent);
-  fitText(ctx, name, tx, base + 28, w - 94 - 16, 25, 600, BODY, '#fff');
-  if (below) fitText(ctx, below, tx, base + 49, w - 94 - 16, 16, 500, BODY, T.soft(0.7));
+  const bw = scoreText(ctx, `${score}%`, x + w - 18, base - 6, 24);
+  fitText(ctx, kind.toUpperCase(), tx, base, w - 94 - bw - 28, 15, 700, BODY, T.label);
+  fitText(ctx, name, tx, base + 28, w - 94 - 16, 25, 600, BODY, T.text);
+  if (below) fitText(ctx, below, tx, base + 49, w - 94 - 16, 16, 500, BODY, T.sub);
 }
 
 function partyTile(ctx, party, x, cy, w, h) {
-  roundRect(ctx, x, cy - h / 2, w, h, 6, party.color, 'rgba(255, 255, 255, .25)');
+  roundRect(ctx, x, cy - h / 2, w, h, 6, party.color);
   fitText(ctx, party.abbr, x + w / 2, cy + 6, w - 8, 17, 700, DISPLAY, '#fff', 'center');
 }
 
@@ -282,15 +307,38 @@ function partyPic(ctx, party, img, x, cy, w, h) {
     ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, cy - h / 2, w, h);
     ctx.restore(); return;
   }
-  roundRect(ctx, x, cy - h / 2, w, h, 6, '#fff');
+  roundRect(ctx, x, cy - h / 2, w, h, 6, '#fff', T.line);
   const r = img.width / img.height, bw = w - 16, bh = h - 12;
   const [dw, dh] = r > bw / bh ? [bw, bw / r] : [bh * r, bh];
   ctx.drawImage(img, x + (w - dw) / 2, cy - dh / 2, dw, dh);
 }
 
+/** Conflicts or issues in columns: the side taken, how strongly (a leader's known sides and guesses have no percentage), and what it is about. */
+function sidesPanel(ctx, title, list, sides, flags, [x, y, w, cols, h]) {
+  panel(ctx, x, y, w, h, title);
+  const perCol = Math.ceil(list.length / cols), gap = 26, cw = (w - 50 - gap * (cols - 1)) / cols, step = (h - 84) / perCol;
+  list.forEach((c, k) => {
+    const v = sides.scores[c.id], none = intensity(v) === 'Balanced', right = +(v >= 50), pct = right ? v : 100 - v;
+    const x0 = x + 25 + Math.floor(k / perCol) * (cw + gap), cy = y + 76 + (k % perCol + 0.5) * step, color = none ? '#8a909c' : c.colors[right], tx = x0 + 60, tw = cw - 60;
+    const note = sides.guesses?.has(c.id) ? 'guess' : none || sides.guesses ? '' : `${pct}%`;
+    if (c.flags && !none) flag(ctx, { name: right ? c.right : c.left }, flags[c.flags[right]], x0, cy, 46, 32);
+    else {
+      ctx.beginPath(); ctx.arc(x0 + 23, cy, 19, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+      icon(ctx, none ? 'M6 12h12' : c.icons[right], x0 + 6, cy - 17, 34, '#fff');
+    }
+    fitText(ctx, c.label, tx, cy - 14, tw, 16, 500, BODY, T.sub);
+    fitText(ctx, none ? 'No side' : right ? c.right : c.left, tx, cy + 10, tw - (note ? 58 : 0), 22, 600, BODY, none ? T.sub : T.text);
+    if (note) fitText(ctx, note, x0 + cw, cy + 10, 56, 20, 700, DISPLAY, T.deep, 'right');
+    const fill = (tw * Math.abs(v - 50)) / 100; // from the middle toward the side, as on the page
+    roundRect(ctx, tx, cy + 20, tw, 7, 3, T.track);
+    if (!none) roundRect(ctx, tx + tw / 2 - (right ? 0 : fill), cy + 20, fill, 7, 3, color);
+    ctx.fillStyle = T.sub; ctx.fillRect(tx + tw / 2 - 1, cy + 17, 2, 13);
+  });
+}
+
 /** A value in its ideology family's colour (val.color), outlined so it also shows on a card of that colour. */
 function valueBubble(ctx, val, x, y, w, h) {
-  roundRect(ctx, x, y, w, h, 12, val.color, 'rgba(255, 255, 255, .25)');
+  roundRect(ctx, x, y, w, h, 12, val.color);
   const r = h / 2 - 10, cx = x + 10 + r, cy = y + h / 2;
   icon(ctx, val.icon, cx - r, cy - r, 2 * r, '#fff', 'rgba(255, 255, 255, .18)');
   if (val.inner) { // the religion's symbol inside the shield: same 24-grid placement as on the page
@@ -332,7 +380,7 @@ function leaderPortrait(ctx, person, img, p) {
     o.drawImage(img, ix, iy, iw, ih);
   } else {
     o.save(); o.translate(aw * 0.2, ah * 0.2); o.scale((aw * 0.7) / 24, (aw * 0.7) / 24);
-    o.strokeStyle = T.soft(0.5); o.lineWidth = 1.2; o.stroke(new Path2D(PERSON)); o.restore();
+    o.strokeStyle = T.line; o.lineWidth = 1.2; o.stroke(new Path2D(PERSON)); o.restore();
   }
   // Soften the picture's left edge with an eased (smoothstep) curve, so there is no visible start
   // line; from 45% across (before the face, which sits at the middle) the picture is untouched.
@@ -359,46 +407,52 @@ const LAYOUTS = {
     us: [827, 1506, 746], modern: [1592, 390, 746], hist: [1592, 662, 746], compass: [1592, 934, 746, 818, 420], foot: 1841 },
 };
 
-// Without US states the panel above theirs takes the room: the compass, or in the wide layout the values (with their height).
-const NO_US = { tall: { compass: [762, 1514, 676, 790, 365] }, mirror: { compass: [62, 1514, 676, 790, 365] }, wide: { values: [827, 985, 746, 767] } };
+/** Where to stand on every conflict and issue, for sidesPanel(): a leader's known sides and guesses, or somebody's own stances. */
+const sidesFor = (slug, stances) => (slug ? stancesOf(LEADERS.find((l) => l.slug === slug)) : { scores: Object.fromEntries(STANCES.map((c, k) => [c.id, stances?.[k] ?? 50])) });
+const takesSides = (stances) => Boolean(stances?.some((v) => intensity(v) !== 'Balanced'));
 
-/** Everything drawCard() shows for `user` (a vector) with this religion, these stances on conflicts and these regions. `self` is left out of the leaders: a leader is not their own match. */
+/** Everything drawCard() shows for `user` (a vector) with this religion, these stances on conflicts and these priority regions. `self` is left out of the leaders: a leader is not their own match. */
 export function cardData(user, religion, questions = null, self = null, stances, regions) {
   const faith = applyReligion(religion), bonus = religionBonus(religion, user);
-  const [ideologies, states, usStates, leaders, parties] = [PROFILES, STATES, US_STATES, LEADERS.filter((x) => x.slug !== self?.slug), PARTIES].map((list) => rankProfiles(user, withoutOpponents(list === PROFILES ? list : inRegions(list, regions), stances), bonus));
+  const [ideologies, states, regionList, leaders, parties] = [PROFILES, STATES, AUTONOMOUS_REGIONS, LEADERS.filter((x) => x.slug !== self?.slug), PARTIES].map((list) => weighStances(rankProfiles(user, list, bonus), stances, list === PROFILES ? undefined : regions));
   const fam = FAMILIES[ideologies[0].family];
   const byField = (list) => alsoClose(user, list, list[0], bonus).map(({ dim, item, score }) => ({ ...item, score, dim }));
   const four = (list) => [{ ...list[0], dim: 'Overall' }, ...byField(list)];
   const near = byField(leaders), others = leaders.slice(1).filter((l) => !near.some((n) => n.slug === l.slug)).slice(0, 2);
   return {
-    questions, region: regionText(regions), user, person: self, family: fam.name, color: fam.c, ideology: ideologies[0],
+    sides: self?.slug || takesSides(stances) ? sidesFor(self?.slug, stances) : undefined, // skipped: no panels
+    questions, issues: issuesOf(self?.slug ? self : { stances }), region: regions && `Priority: ${regionText(regions)}`, user, person: self, family: fam.name, color: fam.c, ideology: ideologies[0],
     values: approximateValues(user, faith?.sets ? null : faith?.icon).map((x) => ({ ...x, color: FAMILIES[x.family].c })), // atheist symbols are not a faith
     parties: four(parties), leader: leaders[0],
     people: [...others.map((l) => ({ ...l, dim: 'Overall' })), ...near],
-    present: four(states.filter((s) => s.kind === 'present')), historical: four(states.filter((s) => s.kind === 'historical')), american: usStates.length ? four(usStates) : [], // none in most regions
+    present: four(states.filter((s) => s.kind === 'present')), historical: four(states.filter((s) => s.kind === 'historical')), autonomous: four(regionList),
   };
 }
 
 const SEAM = 1424; // from one person's part to the next: their margins overlap, so the middle gap is 48 px
 
 /** You on the left, a leader or friend mirrored on the right and a second friend between, on one background that fades
- *  from your colour to theirs (2924 × 2506, or 4348 × 2506 for three).
+ *  from your colour to theirs (2924 × 2506, or 4348 × 2506 for three, and bigger with conflicts and issues).
  *  me = { user, religion, questions }; others = [a ranked leader (with `score`)], or people who go by name, friends or leaders: { name, vector, religion, questions, named: true };
  *  then `me` has a name too and `matches` = [{ names: [a, b], score }] holds every two of you. */
 export async function drawComparison(canvas, me, others, matches) {
   const parts = [], last = others.at(-1);
+  // Conflicts and issues show when one of you (not counting leaders) takes a side on any, or when you are all leaders; then every part has them.
+  const own = [me, ...others].filter((p) => !p.slug), sides = !own.length || own.some((p) => takesSides(p.stances));
   // One after the other: each side's religion changes the shared axis icons while it is drawn.
   for (const [shape, ...args] of [['tall', me.user, me.religion, me.questions, last.named ? { ...me, named: true } : null, me.stances, me.regions],
     ...others.map((p) => [p === last ? 'mirror' : 'middle', p.vector, p.religion, p.questions ?? null, p, p.stances, p.named ? p.regions : me.regions])]) {
     const part = document.createElement('canvas'), data = cardData(...args);
+    data.sides = sides ? sidesFor(args[3]?.slug, args[4]) : undefined;
     await drawCard(part, data, shape, false);
     parts.push({ part, color: data.color });
   }
   const ctx = canvas.getContext('2d');
-  [W, H] = [others.length * SEAM + 1500, SIZES_PX.tall[1]];
-  canvas.width = W; canvas.height = H;
-  blendedBackground(ctx, ...parts.map((p) => p.color));
-  parts.forEach(({ part }, k) => ctx.drawImage(part, k * SEAM, 0));
+  const extra = extraHeight('tall', sides), wider = extraWidth('tall', sides), seam = SEAM + wider;
+  [W, H] = [others.length * seam + SIZES_PX.tall[0] + wider, SIZES_PX.tall[1] + extra];
+  canvas.width = W; canvas.height = H; canvas.style.aspectRatio = `${W} / ${H}`;
+  blendedBackground(ctx, BAND, ...parts.map((p) => p.color));
+  parts.forEach(({ part }, k) => ctx.drawImage(part, k * seam, 0));
   if (!last.named) return;
   // Two people: one badge at the top between them. Three: every two of them, in a row at the bottom.
   const two = matches.length === 1, texts = matches.map((m) => (two ? `${m.score}% match` : `${m.names.join(' + ')}: ${m.score}%`)), gap = 36;
@@ -406,36 +460,41 @@ export async function drawComparison(canvas, me, others, matches) {
   const total = () => { ctx.font = `700 ${size}px ${DISPLAY}`; widths = texts.map((t) => ctx.measureText(t).width + size * 0.9); return widths.reduce((a, b) => a + b) + gap * (texts.length - 1); };
   while (total() > W - 1500 && size > 16) size -= 1; // keep clear of the footer texts at both ends
   let x = (W - total()) / 2;
-  texts.forEach((t, k) => { badge(ctx, t, x + widths[k], two ? 200 : LAYOUTS.tall.foot + 4, size); x += widths[k] + gap; });
+  texts.forEach((t, k) => { badge(ctx, t, x + widths[k], two ? 200 : LAYOUTS.tall.foot + extra + 4, size, two ? '#fff' : T.deep, two ? T.deep : '#fff'); x += widths[k] + gap; });
 }
 
 /**
- * Draw the card. r = { user, region, family, color, ideology, leader, people, present, historical, american, values, parties, person }:
+ * Draw the card. r = { user, issues, region, family, color, ideology, leader, people, present, historical, autonomous, values, parties, sides, person }:
  * ranked lists carry `score`; `people` are the two next closest leaders, then the closest by field, and carry `dim`; parties and states are the closest overall, then by field, with `dim` too; leaders carry `portrait` and `face`, states carry `flag`.
+ * `sides` (optional) makes the card bigger, for conflicts and issues.
  * `person` (optional) is whose card this is, instead of yours: a leader, or anyone with { name, named: true }. Shape 'tall', 'middle' or 'mirror' (1500 × 2506) or 'wide' (2400 × 1954).
  * `backdrop` false leaves the background clear.
  */
 export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
-  const us = r.american.length > 0, L = { ...LAYOUTS[shape], ...(us ? {} : NO_US[shape === 'wide' ? 'wide' : shape === 'mirror' ? 'mirror' : 'tall']) }, mirrored = shape === 'mirror';
+  const L = { ...LAYOUTS[shape] }, mirrored = shape === 'mirror';
+  if (r.sides) for (const k in L) if (Array.isArray(L[k])) L[k] = widen(L[k], shape);
   const ctx = canvas.getContext('2d');
   await Promise.all([`700 64px ${DISPLAY}`, `500 26px ${DISPLAY}`, `400 64px ${DISPLAY}`, `500 26px ${BODY}`, `700 26px ${BODY}`].map((f) => document.fonts.load(f)));
   const { leader: lead, people } = r;
-  const states = [...r.present, ...r.historical, ...r.american];
+  const states = [...r.present, ...r.historical, ...r.autonomous];
   // States and parties share one thumbnail request; a party's image is its flag or its logo.
   const smallFiles = [...states.map((s) => s.flag), ...r.parties.map((p) => p.flag || p.logo)];
+  const sideFiles = r.sides ? [...CONFLICTS, ...HISTORY].filter((c) => intensity(r.sides.scores[c.id]) !== 'Balanced').map((c) => c.flags[+(r.sides.scores[c.id] >= 50)]) : [];
   const [bigUrl, faceUrls, flagUrls] = await Promise.all([commonsThumbs([lead.portrait], 960),
-    commonsThumbs(people.map((l) => l.portrait), 250), commonsThumbs(smallFiles, 120)]);
+    commonsThumbs(people.map((l) => l.portrait), 250), commonsThumbs([...smallFiles, ...sideFiles], 120)]);
   const own = r.person && await loadImage((await commonsThumbs([r.person.portrait], 250))[r.person.portrait]);
   const [portrait, faces, flags] = await Promise.all([
     loadImage(bigUrl[lead.portrait]),
     Promise.all(people.map((l) => loadImage(faceUrls[l.portrait]))),
     Promise.all(states.map((s) => loadImage(flagUrls[s.flag]))),
   ]);
+  const sideFlags = Object.fromEntries(await Promise.all(sideFiles.map(async (f) => [f, await loadImage(flagUrls[f])])));
   const partyImgs = await Promise.all(r.parties.map((p) => loadImage(flagUrls[p.flag || p.logo])));
 
   // Shared state: set it only after the last await, so another image being drawn can't change it midway.
-  [W, H] = SIZES_PX[shape]; T = theme(r.color);
-  canvas.width = W; canvas.height = H;
+  const extra = extraHeight(shape, r.sides), foot = L.foot + extra;
+  [W, H] = SIZES_PX[shape]; W += extraWidth(shape, r.sides); H += extra; T = theme(r.color);
+  canvas.width = W; canvas.height = H; canvas.style.aspectRatio = `${W} / ${H}`;
   if (backdrop) background(ctx);
   const named = r.person?.named; // everybody's part carries a name, nobody is "you"
   if (r.person) personHeader(ctx, r.person, own, mirrored, named ? questionText(r.questions) : `${r.person.score}% match with you`, named && !r.person.slug && r.region); // two leaders have picked no region
@@ -444,8 +503,8 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
   ctx.font = `500 30px ${BODY}`;
   const famW = ctx.measureText(r.family).width + 44;
   const famX = mirrored ? W - 62 - famW : 62;
-  roundRect(ctx, famX, 188, famW, 52, 10, T.soft(0.14));
-  ctx.fillStyle = T.accent; ctx.fillText(r.family, famX + 22, 225);
+  roundRect(ctx, famX, 188, famW, 52, 10, 'rgba(255, 255, 255, .16)');
+  ctx.fillStyle = '#fff'; ctx.fillText(r.family, famX + 22, 225);
   fitText(ctx, r.ideology.name, mirrored ? W - 58 : 58, 344, W - 120, 124, 700, DISPLAY, '#fbf7ee', mirrored ? 'right' : 'left');
 
   {
@@ -456,11 +515,11 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
     const nameLines = wrap(ctx, lead.name, tw, `600 46px ${DISPLAY}`);
     const roleLines = wrap(ctx, `${lead.role}, ${lead.place} · ${lead.years}`, tw - 10, `500 21px ${BODY}`);
     let ty = y + (LH - (70 + 34 + nameLines.length * 50 + 18 + roleLines.length * 28)) / 2 + 58;
-    ctx.font = `700 72px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText(`${lead.score}%`, x + 30, ty);
-    ctx.font = `500 22px ${BODY}`; ctx.fillStyle = T.soft(0.7); ctx.fillText('Most compatible', x + 32, ty += 34);
-    ctx.font = `600 46px ${DISPLAY}`; ctx.fillStyle = '#fff';
+    ctx.font = `700 72px ${DISPLAY}`; ctx.fillStyle = T.deep; ctx.fillText(`${lead.score}%`, x + 30, ty);
+    ctx.font = `700 18px ${BODY}`; ctx.letterSpacing = '2px'; ctx.fillStyle = T.label; ctx.fillText('MOST COMPATIBLE LEADER', x + 32, ty += 34); ctx.letterSpacing = '0px';
+    ctx.font = `600 46px ${DISPLAY}`; ctx.fillStyle = T.text;
     for (const line of nameLines) ctx.fillText(line, x + 30, ty += 50);
-    ty += 18; ctx.font = `500 21px ${BODY}`; ctx.fillStyle = T.accent;
+    ty += 18; ctx.font = `500 21px ${BODY}`; ctx.fillStyle = T.sub;
     for (const line of roleLines) ctx.fillText(line, x + 32, ty += 28);
   }
 
@@ -468,13 +527,13 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
   const stateThumb = (s) => (px, cy) => flag(ctx, s, flags[states.indexOf(s)], px, cy, 54, 36);
   {
     const [x, y, w] = L.blocks, bw = (w - 13) / 2, party = r.parties[0];
-    [['Modern state', r.present[0]], ['Historical state', r.historical[0]], ...(us ? [['US state', r.american[0]]] : []), ['Party', party]].forEach(([kind, item], k) =>
-      matchBlock(ctx, (item === party ? partyThumb : stateThumb)(item), kind, item.name, item.score, item.country, x + (k % 2) * (bw + 13), y + Math.floor(k / 2) * 113, !us && k === 2 ? w : bw, 100));
+    [['Modern state', r.present[0]], ['Historical state', r.historical[0]], ['Autonomous region', r.autonomous[0]], ['Movement', party]].forEach(([kind, item], k) =>
+      matchBlock(ctx, (item === party ? partyThumb : stateThumb)(item), kind, item.name, item.score, item.country ?? item.of, x + (k % 2) * (bw + 13), y + Math.floor(k / 2) * 113, bw, 100));
   }
-  for (const [[x, y, w], title, [, ...near], thumb] of [[L.parties, 'Parties', r.parties, partyThumb], [L.modern, 'Modern states', r.present, stateThumb],
-    [L.hist, 'Historical states', r.historical, stateThumb], ...(us ? [[L.us, 'US states', r.american, stateThumb]] : [])]) {
+  for (const [[x, y, w], title, [, ...near], thumb] of [[L.parties, 'Movements', r.parties, partyThumb], [L.modern, 'Modern states', r.present, stateThumb],
+    [L.hist, 'Historical states', r.historical, stateThumb], [L.us, 'Autonomous regions', r.autonomous, stateThumb]]) {
     panel(ctx, x, y, w, 246, title);
-    rows(ctx, near.map((item) => [thumb(item), item.country ? `${item.name} · ${item.country}` : item.name, item.score, item.dim]), x + 26, y + 97, 57, w - 45, 26, 54);
+    rows(ctx, near.map((item) => [thumb(item), item.country ?? item.of ? `${item.name} · ${item.country ?? item.of}` : item.name, item.score, item.dim]), x + 26, y + 97, 57, w - 45, 26, 54);
   }
 
   {
@@ -483,14 +542,16 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
     const perCol = Math.ceil(AXES.length / 2), step = 480 / perCol, fs = 20, ir = 16, gap = 26, cw = (w - 50 - gap) / 2; // two columns
     AXES.forEach((a, k) => {
       const v = r.user[a.id], right = v >= 50, pct = right ? v : 100 - v, ry = y + 88 + (k % perCol) * step, x0 = x + 25 + Math.floor(k / perCol) * (cw + gap);
-      const color = intensity(v) === 'Balanced' ? '#8a909c' : a.colors[+right], cy = ry + 2;
+      const color = v === 50 ? '#8a909c' : a.colors[+right], cy = ry + 2;
       ctx.beginPath(); ctx.arc(x0 + ir, cy, ir, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
       icon(ctx, a.icons[right ? 1 : 0], x0 + ir - ir * 0.9, cy - ir * 0.9, ir * 1.8, '#fff');
       const lx = x0 + 2 * ir + 11, bw = (x0 + cw - lx + 3) / 10;
-      fitText(ctx, right ? a.right : a.left, lx, ry, x0 + cw - lx - 58, fs, 500, BODY, '#fff');
-      const lit = Math.round(pct / 10); // ten segments, lit by tenths of the share
-      for (let b = 0; b < 10; b++) roundRect(ctx, lx + b * bw, ry + 9, bw - 3, 9, 2, b < lit ? color : T.soft(0.14));
-      ctx.font = `700 ${fs}px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(`${pct}%`, x0 + cw, ry); ctx.textAlign = 'left';
+      fitText(ctx, right ? a.right : a.left, lx, ry, x0 + cw - lx - 58, fs, 600, BODY, T.text);
+      const tw = bw * 10 - 3, fill = (tw * Math.abs(v - 50)) / 100; // from the middle toward the leading side, as on the page
+      roundRect(ctx, lx, ry + 10, tw, 8, 4, T.track);
+      if (fill) roundRect(ctx, lx + tw / 2 - (right ? 0 : fill), ry + 10, Math.max(fill, 6), 8, 4, color);
+      ctx.fillStyle = T.sub; ctx.fillRect(lx + tw / 2 - 1, ry + 6, 2, 16);
+      ctx.font = `700 ${fs}px ${DISPLAY}`; ctx.fillStyle = T.text; ctx.textAlign = 'right'; ctx.fillText(`${pct}%`, x0 + cw, ry); ctx.textAlign = 'left';
     });
   }
 
@@ -506,22 +567,33 @@ export async function drawCard(canvas, r, shape = 'tall', backdrop = true) {
     r.values.forEach((val, k) => valueBubble(ctx, val, x + 25 + (k % 2) * (bw + 12), y + 67 + Math.floor(k / 2) * step, bw, step - 12));
   }
 
+  if (r.sides) {
+    [['Conflicts', CONFLICTS], ['Historical conflicts', HISTORY], ['Issues', ISSUES]].forEach(([title, list], k) =>
+      sidesPanel(ctx, title, list, r.sides, sideFlags, SIDES_ROW[shape][k]));
+  }
 
   {
-    const [x, y, w, h, s] = L.compass, cx = x + (w - s - 248) / 2 + 2, top = y + (h - s) / 2 + 26; // box + three bars = s + 248 px, centred
+    const [x, y, w, h, size] = L.compass, chart = size + 248, beside = w - chart >= 330; // box + three bars = size + 248 px
+    const s = beside ? size : Math.min(size, h - 248), cx = x + (beside ? 64 : (w - s - 248) / 2 + 2), top = beside ? y + (h - s) / 2 + 26 : y + (h - 98 - s) / 2 + 30;
     panel(ctx, x, y, w, h, 'Political compass');
+    [['Politically', r.family], ...compassWords(r.user, r.issues)].forEach(([title, text], k) => { // beside the chart, or in a row under it
+      const bw = beside ? w - chart - 100 : (w - 74) / 3, bh = 78, bx = beside ? x + chart + 75 : x + 25 + k * (bw + 12), by = beside ? top + (s - 3 * bh - 32) / 2 + k * (bh + 16) : y + h - 98;
+      roundRect(ctx, bx, by, bw, bh, 12, T.tint);
+      fitText(ctx, title, bx + 16, by + 30, bw - 32, 17, 500, BODY, T.label);
+      fitText(ctx, text, bx + 16, by + 58, bw - 32, 23, 600, BODY, T.text);
+    });
     compassBox(ctx, r.user, cx, top, s);
-    vBar(ctx, conservatism(r.user), cx + s + 40, top, 40, s, ['#5b8fd9', '#4fb86e'], ['CONSERVATIVE', 'PROGRESSIVE']);
+    vBar(ctx, conservatism(r.user, r.issues), cx + s + 40, top, 40, s, ['#5b8fd9', '#4fb86e'], ['CONSERVATIVE', 'PROGRESSIVE']);
     vBar(ctx, 100 - individualism(r.user), cx + s + 124, top, 40, s, ['#e05a5a', '#3fc6d9'], ['COLLECTIVE', 'INDIVIDUAL']);
     vBar(ctx, religiosity(r.user), cx + s + 208, top, 40, s, ['#e0b84a', '#9aa3ad'], ['RELIGIOUS', 'SECULAR']);
   }
 
   if (mirrored || shape === 'middle') { // the left part already carries the site's address
-    if (named && mirrored) fitText(ctx, `NeoAxes v${VERSION}`, W - 62, L.foot + 20, 600, 40, 700, DISPLAY, '#fff', 'right');
+    if (named && mirrored) fitText(ctx, `NeoAxes v${VERSION}`, W - 62, foot + 20, 600, 40, 700, DISPLAY, T.text, 'right');
     return;
   }
-  ctx.font = `700 40px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText('Discover your profile', 62, L.foot);
-  ctx.font = `500 30px ${BODY}`; ctx.fillStyle = T.accent; ctx.fillText(`${SITE} ↗`, 62, L.foot + 46);
+  ctx.font = `700 40px ${DISPLAY}`; ctx.fillStyle = T.text; ctx.fillText('Discover your profile', 62, foot);
+  siteAddress(ctx, 62, foot + 46);
 }
 
 /**
@@ -538,7 +610,7 @@ export async function drawCabinet(canvas, color, seats, questions, partner, regi
 
   [W, H] = [1500, TOP + LH + GAP + Math.ceil(Math.max(0, seats.length - 2) / 2) * (MH + GAP) + 150]; T = theme(color); // after the last await, as in drawCard
   canvas.width = W; canvas.height = H;
-  if (partner) blendedBackground(ctx, color, ...partner.colors); else background(ctx);
+  if (partner) blendedBackground(ctx, 270, color, ...partner.colors); else background(ctx, 270);
   header(ctx, questions, region, partner ? `${partner.theirs ? 'Their' : 'Our'} cabinet` : 'My cabinet');
   fitText(ctx, partner ? partner.title : 'My ideal government', M, 240, W - 2 * M, 72, 700, DISPLAY, '#fff');
 
@@ -561,6 +633,6 @@ export async function drawCabinet(canvas, color, seats, questions, partner, regi
     ctx.font = `700 30px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(`${s.fit}%`, x + CW - pad, by + 11); ctx.textAlign = 'left';
   });
 
-  ctx.font = `700 40px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText('Build yours', M, H - 80);
-  ctx.font = `500 30px ${BODY}`; ctx.fillStyle = T.accent; ctx.fillText(`${SITE} ↗`, M, H - 36);
+  ctx.font = `700 40px ${DISPLAY}`; ctx.fillStyle = T.text; ctx.fillText('Build yours', M, H - 80);
+  siteAddress(ctx, M, H - 36);
 }

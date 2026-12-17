@@ -62,12 +62,12 @@
 <header class="nav">
   <div class="wrap">
     <a class="logo" href="index.html"><img src="icon.svg" alt="" width="28" height="28"><b>Neo</b>Axes</a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="index.html#how">How it works</a><a href="index.html#axes">The axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Parties</a><a href="index.html#faq">FAQ</a><a href="changelog.html" aria-current="page" style="color:var(--ink);font-weight:500">Changelog</a><a href="support.html">Support</a>
+    <nav class="nav-links" id="menu" aria-label="Main"><b>Pages</b>
+      <a href="index.html#how">How it works</a><a href="index.html#axes">The axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Movements</a><a href="index.html#faq">FAQ</a><a href="changelog.html" aria-current="page">Changelog</a><a href="support.html">Support</a>
     </nav>
     <button class="round" type="button" aria-label="Toggle dark mode"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button>
     <a class="btn" href="quiz.html">Start <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    <button class="round burger" aria-label="Open menu" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.closest('.nav').classList.toggle('open'))"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" onclick="this.setAttribute('aria-expanded', this.closest('.nav').classList.toggle('open'))"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
   </div>
 </header>
 
@@ -76,6 +76,422 @@
     <h1>Changelog</h1>
     <p>What changed in each version of NeoAxes.</p>
   </header>
+
+  <section class="tl" aria-labelledby="v2-1">
+    <div class="ver" aria-hidden="true">2.1</div>
+    <div class="ver-head"><h2 id="v2-1">Version 2.1</h2></div>
+
+    <div class="lbl">New in the test</div>
+    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg></div><div><b>Issues</b><span>An optional step asks where you stand on abortion, same-sex marriage, trans people, non-binary people, animals, the death penalty, guns and drugs.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 2"/></svg></div><div><b>Historical conflicts</b><span>Another optional step asks whose side you are on in eight conflicts of the past, such as the French Revolution, the Spanish Civil War and the Cold War.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg></div><div><b>Conflicts work differently</b><span>Agreeing raises a match and disagreeing lowers it, so nobody is left out any more. Sides move ideologies less, since those are mostly about your axes. The United States and the European Union are the new eighth conflict.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 19.5l4.4-13.6L4.9 14.3h14.2L7.6 5.9z"/></svg></div><div><b>Satanism and Thelema</b><span>Two new religions to choose before the test. Satanism can be theistic, atheistic or gnostic.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div><b>Priority regions</b><span>Pick the regions that matter most to you and put them in order. Matches from there go up, and nobody is left out any more.</span></div></div></div>
+
+    <div class="lbl">New in the catalogues</div>
+    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></div><div><b><button type="button" popovertarget="autonomous-regions">156 autonomous regions</button></b><span>Canadian provinces, Brazilian states, republics of Russia, and European regions from Bavaria to Catalonia. They join the US states, whose block is now called Autonomous regions. England, Scotland, Wales, Northern Ireland and Greenland moved there too.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg></div><div><b><button type="button" popovertarget="civil-rights-leaders">49 civil rights era leaders</button></b><span>Martin Luther King Jr., Malcolm X, Rosa Parks and Bobby Seale, and opponents of the movement like George Wallace and Bull Connor.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/></svg></div><div><b><button type="button" popovertarget="civil-rights-parties">14 civil rights era movements</button></b><span>SNCC, the NAACP and the Young Lords, and segregationists like the Dixiecrats. Parties are now called Movements, to include such groups.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg></div><div><b>Cult founders and occultists</b><span>Jim Jones, Charles Manson, Shoko Asahara, Aleister Crowley, Anton LaVey, Sun Myung Moon, Miguel Serrano, Savitri Devi and David Myatt. Meir Kahane joins too.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg></div><div><b>Everyone’s sides</b><span>The pages of ideologies, states, leaders and movements show where each stands, and their closest matches now count it. Guesses are marked and count for less.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div><b><button type="button" popovertarget="new-ideologies-21">169 new ideologies</button></b><span>Georgism, Gandhism, Kemalism, New Deal Liberalism, Lockeanism and others. Every family now has at least 30. Eurasianism is now Duginism, next to the older Classical Eurasianism.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10M12 10L5 4M12 10l7-6"/></svg></div><div><b>New ideology families</b><span>Left is now Old left, Progressive and Centre-left, which also takes in Third Way and Social Liberalism. The old Right is now Conservative and Market liberal, and Peronism, Nasserism and Distributism have their own National-populist family. Some families were merged or renamed. Match scores stay the same.</span></div></div></div>
+    <div popover id="autonomous-regions" class="added" role="dialog" aria-labelledby="autonomous-regions-h"><button class="x" type="button" popovertarget="autonomous-regions" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="autonomous-regions-h">156 autonomous regions</h3>
+      <ul>
+        <li><a href="state.html?id=alberta"><b>Alberta</b><small>Canada · Oil province of low taxes and prairie conservatism</small></a></li>
+        <li><a href="state.html?id=british-columbia"><b>British Columbia</b><small>Canada · Green-minded Pacific province with a social democratic streak</small></a></li>
+        <li><a href="state.html?id=manitoba"><b>Manitoba</b><small>Canada · Moderate prairie province with strong Indigenous and Métis roots</small></a></li>
+        <li><a href="state.html?id=new-brunswick"><b>New Brunswick</b><small>Canada · Canada's only officially bilingual province</small></a></li>
+        <li><a href="state.html?id=newfoundland-and-labrador"><b>Newfoundland and Labrador</b><small>Canada · Offshore-oil and fishing province, the last to join Canada</small></a></li>
+        <li><a href="state.html?id=nova-scotia"><b>Nova Scotia</b><small>Canada · Maritime province of moderates and navy yards</small></a></li>
+        <li><a href="state.html?id=ontario"><b>Ontario</b><small>Canada · Diverse industrial and financial heart of Canada</small></a></li>
+        <li><a href="state.html?id=prince-edward-island"><b>Prince Edward Island</b><small>Canada · Small farming island, the cradle of Confederation</small></a></li>
+        <li><a href="state.html?id=quebec"><b>Quebec</b><small>Canada · French-speaking, strictly secular nation within Canada</small></a></li>
+        <li><a href="state.html?id=saskatchewan"><b>Saskatchewan</b><small>Canada · Farm and potash province where public healthcare began</small></a></li>
+        <li><a href="state.html?id=northwest-territories"><b>Northwest Territories</b><small>Canada · Consensus government without parties, with eleven official languages</small></a></li>
+        <li><a href="state.html?id=nunavut"><b>Nunavut</b><small>Canada · Inuit homeland governed by consensus, without parties</small></a></li>
+        <li><a href="state.html?id=yukon"><b>Yukon</b><small>Canada · Gold-rush territory with self-governing First Nations</small></a></li>
+        <li><a href="state.html?id=baden-wurttemberg"><b>Baden-Württemberg</b><small>Germany · Engineering powerhouse that gave Germany its first Green premier</small></a></li>
+        <li><a href="state.html?id=bavaria"><b>Bavaria</b><small>Germany · Proud Catholic free state of laptops and lederhosen</small></a></li>
+        <li><a href="state.html?id=berlin"><b>Berlin</b><small>Germany · Left-leaning, secular capital and city-state</small></a></li>
+        <li><a href="state.html?id=brandenburg"><b>Brandenburg</b><small>Germany · Rural eastern state around Berlin, with new car factories</small></a></li>
+        <li><a href="state.html?id=bremen"><b>Bremen</b><small>Germany · Smallest state, a port city loyal to the Social Democrats</small></a></li>
+        <li><a href="state.html?id=hamburg"><b>Hamburg</b><small>Germany · Wealthy Hanseatic port city-state</small></a></li>
+        <li><a href="state.html?id=hesse"><b>Hesse</b><small>Germany · Banking and airport state around Frankfurt</small></a></li>
+        <li><a href="state.html?id=lower-saxony"><b>Lower Saxony</b><small>Germany · Farm and wind-power state that co-owns Volkswagen</small></a></li>
+        <li><a href="state.html?id=mecklenburg-vorpommern"><b>Mecklenburg-Vorpommern</b><small>Germany · Sparsely populated Baltic state of tourism and shipyards</small></a></li>
+        <li><a href="state.html?id=north-rhine-westphalia"><b>North Rhine-Westphalia</b><small>Germany · Most populous state, reinventing its coal and steel heartland</small></a></li>
+        <li><a href="state.html?id=rhineland-palatinate"><b>Rhineland-Palatinate</b><small>Germany · Moderate wine-growing state on the Rhine</small></a></li>
+        <li><a href="state.html?id=saarland"><b>Saarland</b><small>Germany · Catholic former coal state with close ties to France</small></a></li>
+        <li><a href="state.html?id=saxony"><b>Saxony</b><small>Germany · Eastern microchip hub with a strong nationalist vote</small></a></li>
+        <li><a href="state.html?id=saxony-anhalt"><b>Saxony-Anhalt</b><small>Germany · Ageing chemical-industry state, among the least religious places on Earth</small></a></li>
+        <li><a href="state.html?id=schleswig-holstein"><b>Schleswig-Holstein</b><small>Germany · Wind-powered northern state with a protected Danish minority</small></a></li>
+        <li><a href="state.html?id=thuringia"><b>Thuringia</b><small>Germany · Forested eastern state split between left and far right</small></a></li>
+        <li><a href="state.html?id=burgenland"><b>Burgenland</b><small>Austria · Social democratic wine state with a public minimum wage</small></a></li>
+        <li><a href="state.html?id=carinthia"><b>Carinthia</b><small>Austria · Southern lake state with a Slovene minority and a populist past</small></a></li>
+        <li><a href="state.html?id=lower-austria"><b>Lower Austria</b><small>Austria · Conservative farm and commuter belt around Vienna</small></a></li>
+        <li><a href="state.html?id=upper-austria"><b>Upper Austria</b><small>Austria · Steel and export state of the conservative right</small></a></li>
+        <li><a href="state.html?id=salzburg"><b>Salzburg</b><small>Austria · Former prince-archbishopric living on music and tourism</small></a></li>
+        <li><a href="state.html?id=styria"><b>Styria</b><small>Austria · Forest and car-making state that invests heavily in research</small></a></li>
+        <li><a href="state.html?id=tyrol"><b>Tyrol</b><small>Austria · Alpine Catholic heartland with a fierce love of self-rule</small></a></li>
+        <li><a href="state.html?id=vorarlberg"><b>Vorarlberg</b><small>Austria · Export-driven western state of citizens' councils</small></a></li>
+        <li><a href="state.html?id=vienna"><b>Vienna</b><small>Austria · Social democratic stronghold famed for public housing</small></a></li>
+        <li><a href="state.html?id=zurich"><b>Zurich</b><small>Switzerland · Liberal finance and technology canton</small></a></li>
+        <li><a href="state.html?id=bern"><b>Bern</b><small>Switzerland · Bilingual canton of farmers and federal officials</small></a></li>
+        <li><a href="state.html?id=lucerne"><b>Lucerne</b><small>Switzerland · Low-tax Catholic centre of inner Switzerland</small></a></li>
+        <li><a href="state.html?id=uri"><b>Uri</b><small>Switzerland · Mountain founding canton on the Gotthard route</small></a></li>
+        <li><a href="state.html?id=schwyz"><b>Schwyz</b><small>Switzerland · Tax-cutting founding canton that votes firmly right</small></a></li>
+        <li><a href="state.html?id=obwalden"><b>Obwalden</b><small>Switzerland · Small Alpine Catholic canton with a flat-rate tax</small></a></li>
+        <li><a href="state.html?id=nidwalden"><b>Nidwalden</b><small>Switzerland · Wealthy Catholic canton that builds aircraft</small></a></li>
+        <li><a href="state.html?id=glarus"><b>Glarus</b><small>Switzerland · Open-air assembly canton that gave the vote to 16-year-olds</small></a></li>
+        <li><a href="state.html?id=zug"><b>Zug</b><small>Switzerland · Ultra-low-tax home of commodity traders and crypto firms</small></a></li>
+        <li><a href="state.html?id=fribourg"><b>Fribourg</b><small>Switzerland · Bilingual Catholic canton with a state-run university</small></a></li>
+        <li><a href="state.html?id=solothurn"><b>Solothurn</b><small>Switzerland · Middle-of-the-road industrial canton of watchmakers</small></a></li>
+        <li><a href="state.html?id=basel-stadt"><b>Basel-Stadt</b><small>Switzerland · Left-leaning pharmaceutical city on three borders</small></a></li>
+        <li><a href="state.html?id=basel-landschaft"><b>Basel-Landschaft</b><small>Switzerland · Suburban canton that broke away from Basel in 1833</small></a></li>
+        <li><a href="state.html?id=schaffhausen"><b>Schaffhausen</b><small>Switzerland · Canton north of the Rhine where voting is compulsory</small></a></li>
+        <li><a href="state.html?id=appenzell-ausserrhoden"><b>Appenzell Ausserrhoden</b><small>Switzerland · Protestant hill canton known for natural medicine</small></a></li>
+        <li><a href="state.html?id=appenzell-innerrhoden"><b>Appenzell Innerrhoden</b><small>Switzerland · Tiny Catholic assembly canton, last to let women vote</small></a></li>
+        <li><a href="state.html?id=st-gallen"><b>St. Gallen</b><small>Switzerland · Conservative eastern canton that grew around an abbey</small></a></li>
+        <li><a href="state.html?id=graubunden"><b>Graubünden</b><small>Switzerland · Trilingual mountain canton of strong communes</small></a></li>
+        <li><a href="state.html?id=aargau"><b>Aargau</b><small>Switzerland · Nuclear-power and commuter canton of the centre-right</small></a></li>
+        <li><a href="state.html?id=thurgau"><b>Thurgau</b><small>Switzerland · Orchard canton on Lake Constance, solidly conservative</small></a></li>
+        <li><a href="state.html?id=ticino"><b>Ticino</b><small>Switzerland · Italian-speaking canton wary of open borders</small></a></li>
+        <li><a href="state.html?id=vaud"><b>Vaud</b><small>Switzerland · French-speaking canton of research and wine</small></a></li>
+        <li><a href="state.html?id=valais"><b>Valais</b><small>Switzerland · Catholic Alpine canton of hydropower and ski resorts</small></a></li>
+        <li><a href="state.html?id=neuchatel"><b>Neuchâtel</b><small>Switzerland · Secular watchmaking canton, early to let foreigners vote</small></a></li>
+        <li><a href="state.html?id=geneva"><b>Geneva</b><small>Switzerland · Cosmopolitan city of diplomacy, banks and strict secularism</small></a></li>
+        <li><a href="state.html?id=jura"><b>Jura</b><small>Switzerland · Youngest canton, born of a separatist struggle in 1979</small></a></li>
+        <li><a href="state.html?id=flanders"><b>Flanders</b><small>Belgium · Prosperous Dutch-speaking region seeking more autonomy</small></a></li>
+        <li><a href="state.html?id=wallonia"><b>Wallonia</b><small>Belgium · French-speaking region with a socialist, industrial past</small></a></li>
+        <li><a href="state.html?id=brussels"><b>Brussels</b><small>Belgium · Bilingual capital region that hosts the European Union</small></a></li>
+        <li><a href="state.html?id=andalusia"><b>Andalusia</b><small>Spain · Populous southern region, long Socialist and now centre-right</small></a></li>
+        <li><a href="state.html?id=aragon"><b>Aragon</b><small>Spain · Inland heir of a medieval crown, with its own civil law</small></a></li>
+        <li><a href="state.html?id=asturias"><b>Asturias</b><small>Spain · Former mining region with a revolutionary past</small></a></li>
+        <li><a href="state.html?id=balearic-islands"><b>Balearic Islands</b><small>Spain · Holiday islands torn between tourism and housing</small></a></li>
+        <li><a href="state.html?id=basque-country"><b>Basque Country</b><small>Spain · Industrial nation with its own taxes, language and cooperatives</small></a></li>
+        <li><a href="state.html?id=canary-islands"><b>Canary Islands</b><small>Spain · Atlantic archipelago with a special tax regime</small></a></li>
+        <li><a href="state.html?id=cantabria"><b>Cantabria</b><small>Spain · Green northern region of moderate regionalists</small></a></li>
+        <li><a href="state.html?id=castile-and-leon"><b>Castile and León</b><small>Spain · Vast, ageing conservative heartland of old Castile</small></a></li>
+        <li><a href="state.html?id=castilla-la-mancha"><b>Castilla–La Mancha</b><small>Spain · Rural plateau with a moderate Socialist tradition</small></a></li>
+        <li><a href="state.html?id=catalonia"><b>Catalonia</b><small>Spain · Industrial nation with its own language and an independence movement</small></a></li>
+        <li><a href="state.html?id=extremadura"><b>Extremadura</b><small>Spain · Poor farming region reliant on public investment</small></a></li>
+        <li><a href="state.html?id=galicia"><b>Galicia</b><small>Spain · Celtic-tinged conservative region with its own language</small></a></li>
+        <li><a href="state.html?id=community-of-madrid"><b>Community of Madrid</b><small>Spain · Low-tax capital region and showcase of the liberal right</small></a></li>
+        <li><a href="state.html?id=region-of-murcia"><b>Region of Murcia</b><small>Spain · Market-garden region with a strong hard-right vote</small></a></li>
+        <li><a href="state.html?id=navarre"><b>Navarre</b><small>Spain · Chartered community with its own treasury and Basque ties</small></a></li>
+        <li><a href="state.html?id=la-rioja"><b>La Rioja</b><small>Spain · Small wine region of steady moderates</small></a></li>
+        <li><a href="state.html?id=valencian-community"><b>Valencian Community</b><small>Spain · Export and tourism region that swings between left and right</small></a></li>
+        <li><a href="state.html?id=ceuta"><b>Ceuta</b><small>Spain · Garrisoned Spanish autonomous city on the African coast</small></a></li>
+        <li><a href="state.html?id=melilla"><b>Melilla</b><small>Spain · Fenced Spanish port city in Africa, half Muslim</small></a></li>
+        <li><a href="state.html?id=sicily"><b>Sicily</b><small>Italy · Island with Europe's oldest parliament and wide autonomy</small></a></li>
+        <li><a href="state.html?id=sardinia"><b>Sardinia</b><small>Italy · Island with its own language and a regionalist left</small></a></li>
+        <li><a href="state.html?id=aosta-valley"><b>Aosta Valley</b><small>Italy · Bilingual Alpine valley run by local autonomists</small></a></li>
+        <li><a href="state.html?id=trentino-south-tyrol"><b>Trentino-South Tyrol</b><small>Italy · Wealthy region where power is shared between language groups</small></a></li>
+        <li><a href="state.html?id=friuli-venezia-giulia"><b>Friuli-Venezia Giulia</b><small>Italy · Border region of four languages and an Adriatic port</small></a></li>
+        <li><a href="state.html?id=corsica"><b>Corsica</b><small>France · French island whose nationalists seek self-rule</small></a></li>
+        <li><a href="state.html?id=azores"><b>Azores</b><small>Portugal · Mid-Atlantic Portuguese region of dairy farms and sea reserves</small></a></li>
+        <li><a href="state.html?id=madeira"><b>Madeira</b><small>Portugal · Portuguese island region, centre-right since its autonomy began</small></a></li>
+        <li><a href="state.html?id=aland"><b>Åland</b><small>Finland · Demilitarised Swedish-speaking islands of Finland</small></a></li>
+        <li><a href="state.html?id=faroe-islands"><b>Faroe Islands</b><small>Denmark · Self-governing Danish fishing nation outside the EU</small></a></li>
+        <li><a href="state.html?id=mount-athos"><b>Mount Athos</b><small>Greece · Self-governing republic of Orthodox monks, closed to women</small></a></li>
+        <li><a href="state.html?id=vojvodina"><b>Vojvodina</b><small>Serbia · Multi-ethnic Serbian province with six official languages</small></a></li>
+        <li><a href="state.html?id=gagauzia"><b>Gagauzia</b><small>Moldova · Turkic Orthodox autonomy of Moldova that looks to Moscow</small></a></li>
+        <li><a href="state.html?id=adjara"><b>Adjara</b><small>Georgia · Georgian autonomous republic of casinos and Black Sea trade</small></a></li>
+        <li><a href="state.html?id=nakhchivan"><b>Nakhchivan</b><small>Azerbaijan · Azerbaijani exclave, home ground of the Aliyev dynasty</small></a></li>
+        <li><a href="state.html?id=federation-of-bosnia-and-herzegovina"><b>Federation of Bosnia and Herzegovina</b><small>Bosnia and Herzegovina · Bosniak–Croat half of Bosnia, divided into ten cantons</small></a></li>
+        <li><a href="state.html?id=republika-srpska"><b>Republika Srpska</b><small>Bosnia and Herzegovina · Serb-run half of Bosnia with a secessionist leadership</small></a></li>
+        <li><a href="state.html?id=adygea"><b>Adygea</b><small>Russia · Circassian republic surrounded by Krasnodar farmland</small></a></li>
+        <li><a href="state.html?id=altai-republic"><b>Altai Republic</b><small>Russia · Mountain republic of herders, shamans and sacred peaks</small></a></li>
+        <li><a href="state.html?id=bashkortostan"><b>Bashkortostan</b><small>Russia · Oil-refining Turkic republic with environmental protests</small></a></li>
+        <li><a href="state.html?id=buryatia"><b>Buryatia</b><small>Russia · Mongolic Buddhist republic on Lake Baikal</small></a></li>
+        <li><a href="state.html?id=chechnya"><b>Chechnya</b><small>Russia · Personal fiefdom of the Kadyrovs, mixing Islam and loyalty to Putin</small></a></li>
+        <li><a href="state.html?id=chuvashia"><b>Chuvashia</b><small>Russia · Orthodox Turkic republic on the Volga</small></a></li>
+        <li><a href="state.html?id=dagestan"><b>Dagestan</b><small>Russia · Devout mountain republic of more than thirty peoples</small></a></li>
+        <li><a href="state.html?id=ingushetia"><b>Ingushetia</b><small>Russia · Small Sunni republic of clans, elders and land protests</small></a></li>
+        <li><a href="state.html?id=kabardino-balkaria"><b>Kabardino-Balkaria</b><small>Russia · Caucasus republic shared by Kabardians and Balkars</small></a></li>
+        <li><a href="state.html?id=kalmykia"><b>Kalmykia</b><small>Russia · Europe's only Buddhist-majority region, on the Caspian steppe</small></a></li>
+        <li><a href="state.html?id=karachay-cherkessia"><b>Karachay-Cherkessia</b><small>Russia · Caucasus republic that balances five titular peoples</small></a></li>
+        <li><a href="state.html?id=karelia"><b>Karelia</b><small>Russia · Lake and timber republic on the Finnish border</small></a></li>
+        <li><a href="state.html?id=khakassia"><b>Khakassia</b><small>Russia · Siberian coal republic with a Communist governor</small></a></li>
+        <li><a href="state.html?id=komi-republic"><b>Komi Republic</b><small>Russia · Northern oil, gas and coal republic of the Komi</small></a></li>
+        <li><a href="state.html?id=mari-el"><b>Mari El</b><small>Russia · Volga republic where a native pagan faith survives</small></a></li>
+        <li><a href="state.html?id=mordovia"><b>Mordovia</b><small>Russia · Volga republic of record-high votes for the Kremlin</small></a></li>
+        <li><a href="state.html?id=north-ossetia-alania"><b>North Ossetia–Alania</b><small>Russia · Mostly Orthodox Caucasus republic with strong army ties</small></a></li>
+        <li><a href="state.html?id=sakha"><b>Sakha</b><small>Russia · Vast diamond republic with a lively Yakut culture</small></a></li>
+        <li><a href="state.html?id=tatarstan"><b>Tatarstan</b><small>Russia · Oil and technology republic, once the most autonomous of all</small></a></li>
+        <li><a href="state.html?id=tuva"><b>Tuva</b><small>Russia · Buddhist and shamanist republic on the Mongolian border</small></a></li>
+        <li><a href="state.html?id=udmurtia"><b>Udmurtia</b><small>Russia · Arms-making republic, home of the Kalashnikov</small></a></li>
+        <li><a href="state.html?id=jewish-autonomous-oblast"><b>Jewish Autonomous Oblast</b><small>Russia · Soviet-made Jewish homeland with few Jews left</small></a></li>
+        <li><a href="state.html?id=nenets-autonomous-okrug"><b>Nenets Autonomous Okrug</b><small>Russia · Arctic oil district that voted against the 2020 constitution</small></a></li>
+        <li><a href="state.html?id=khanty-mansi-autonomous-okrug"><b>Khanty-Mansi Autonomous Okrug</b><small>Russia · Siberian district that pumps much of Russia's oil</small></a></li>
+        <li><a href="state.html?id=yamalo-nenets-autonomous-okrug"><b>Yamalo-Nenets Autonomous Okrug</b><small>Russia · Arctic gas district where Nenets still herd reindeer</small></a></li>
+        <li><a href="state.html?id=chukotka"><b>Chukotka</b><small>Russia · Remote mining district facing Alaska</small></a></li>
+        <li><a href="state.html?id=acre"><b>Acre</b><small>Brazil · Amazon state of rubber tappers, now strongly evangelical</small></a></li>
+        <li><a href="state.html?id=alagoas"><b>Alagoas</b><small>Brazil · Sugar state long run by powerful families</small></a></li>
+        <li><a href="state.html?id=amapa"><b>Amapá</b><small>Brazil · Forest state on the Amazon's mouth, mostly protected land</small></a></li>
+        <li><a href="state.html?id=amazonas"><b>Amazonas</b><small>Brazil · Rainforest state with a duty-free industrial zone</small></a></li>
+        <li><a href="state.html?id=bahia"><b>Bahia</b><small>Brazil · Afro-Brazilian heartland and Workers' Party stronghold</small></a></li>
+        <li><a href="state.html?id=ceara"><b>Ceará</b><small>Brazil · North-eastern state admired for its public schools</small></a></li>
+        <li><a href="state.html?id=federal-district"><b>Federal District</b><small>Brazil · Planned capital of civil servants</small></a></li>
+        <li><a href="state.html?id=espirito-santo"><b>Espírito Santo</b><small>Brazil · Export state of ports, coffee and careful budgets</small></a></li>
+        <li><a href="state.html?id=goias"><b>Goiás</b><small>Brazil · Agribusiness state of law-and-order conservatives</small></a></li>
+        <li><a href="state.html?id=maranhao"><b>Maranhão</b><small>Brazil · Poor northern state of babassu palms and political dynasties</small></a></li>
+        <li><a href="state.html?id=mato-grosso"><b>Mato Grosso</b><small>Brazil · Soy and cattle giant on the farming frontier</small></a></li>
+        <li><a href="state.html?id=mato-grosso-do-sul"><b>Mato Grosso do Sul</b><small>Brazil · Ranching state of the Pantanal wetlands</small></a></li>
+        <li><a href="state.html?id=minas-gerais"><b>Minas Gerais</b><small>Brazil · Mining swing state known for cautious politics</small></a></li>
+        <li><a href="state.html?id=para"><b>Pará</b><small>Brazil · Amazon state of iron mines, rivers and land conflicts</small></a></li>
+        <li><a href="state.html?id=paraiba"><b>Paraíba</b><small>Brazil · North-eastern state of folk culture and solar power</small></a></li>
+        <li><a href="state.html?id=parana"><b>Paraná</b><small>Brazil · Southern state of farm cooperatives and planned cities</small></a></li>
+        <li><a href="state.html?id=pernambuco"><b>Pernambuco</b><small>Brazil · North-eastern state with a rebellious left-wing tradition</small></a></li>
+        <li><a href="state.html?id=piaui"><b>Piauí</b><small>Brazil · Poor inland state with the most loyal vote for Lula</small></a></li>
+        <li><a href="state.html?id=rio-de-janeiro"><b>Rio de Janeiro</b><small>Brazil · Oil, carnival and heavily armed policing</small></a></li>
+        <li><a href="state.html?id=rio-grande-do-norte"><b>Rio Grande do Norte</b><small>Brazil · Wind-power state on the north-eastern tip</small></a></li>
+        <li><a href="state.html?id=rio-grande-do-sul"><b>Rio Grande do Sul</b><small>Brazil · Gaucho state, birthplace of participatory budgeting</small></a></li>
+        <li><a href="state.html?id=rondonia"><b>Rondônia</b><small>Brazil · Settler state of cattle, evangelicals and cleared forest</small></a></li>
+        <li><a href="state.html?id=roraima"><b>Roraima</b><small>Brazil · Northernmost state, split over migrants and Indigenous land</small></a></li>
+        <li><a href="state.html?id=santa-catarina"><b>Santa Catarina</b><small>Brazil · Prosperous southern state of the hard right</small></a></li>
+        <li><a href="state.html?id=sao-paulo"><b>São Paulo</b><small>Brazil · Business and industrial engine of Brazil</small></a></li>
+        <li><a href="state.html?id=sergipe"><b>Sergipe</b><small>Brazil · Smallest state, living on farming and offshore gas</small></a></li>
+        <li><a href="state.html?id=tocantins"><b>Tocantins</b><small>Brazil · Youngest state, created in 1988 on the soy frontier</small></a></li>
+      </ul>
+    </div>
+    <div popover id="new-ideologies-21" class="added" role="dialog" aria-labelledby="new-ideologies-21-h"><button class="x" type="button" popovertarget="new-ideologies-21" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="new-ideologies-21-h">169 new ideologies</h3>
+      <ul>
+        <li><a href="ideology.html?id=libertarian-socialism"><b>Libertarian Socialism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=communardism"><b>Communardism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=cantonalism"><b>Cantonalism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=libertarian-possibilism"><b>Libertarian Possibilism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=industrial-unionism"><b>Industrial Unionism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=neozapatismo"><b>Neozapatismo</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=democratic-confederalism"><b>Democratic Confederalism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=castoriadism"><b>Castoriadism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=workerism"><b>Workerism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=open-marxism"><b>Open Marxism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=inclusive-democracy"><b>Inclusive Democracy</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=horizontalism"><b>Horizontalism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=kemalism"><b>Kemalism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=pan-arabism"><b>Pan-Arabism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=mosaddeghism"><b>Mosaddeghism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=marhaenism"><b>Marhaenism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=burmese-way-to-socialism"><b>Burmese Way to Socialism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=mobutism"><b>Mobutism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=mugabeism"><b>Mugabeism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=priism"><b>Priism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=velascoism"><b>Velascoism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=torrijism"><b>Torrijism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=longism"><b>Longism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=prairie-populism"><b>Prairie Populism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=welfare-chauvinism"><b>Welfare Chauvinism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=lukashenkoism"><b>Lukashenkoism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=hungarism"><b>Hungarism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=quislingism"><b>Quislingism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=ljoticism"><b>Ljotićism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=esoteric-hitlerism"><b>Esoteric Hitlerism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=lockeanism"><b>Lockeanism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=smithianism"><b>Smithianism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=benthamism"><b>Benthamism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=tocquevillianism"><b>Tocquevillianism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=juarism"><b>Juarism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=alberdism"><b>Alberdism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=cavourism"><b>Cavourism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=freisinn"><b>Freisinn</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=economic-rationalism"><b>Economic Rationalism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=manmohanomics"><b>Manmohanomics</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=koizumism"><b>Koizumism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=celtic-tiger-model"><b>Celtic Tiger Model</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=flat-tax-liberalism"><b>Flat-Tax Liberalism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=shareholder-capitalism"><b>Shareholder Capitalism</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=new-public-management"><b>New Public Management</b><small>Market liberal</small></a></li>
+        <li><a href="ideology.html?id=bonapartism"><b>Bonapartism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=straussianism"><b>Straussianism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=kuyperianism"><b>Kuyperianism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=canovism"><b>Canovism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=berlusconism"><b>Berlusconism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=menziesism"><b>Menziesism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=yoshida-doctrine"><b>Yoshida Doctrine</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=asian-values"><b>Asian Values</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=black-conservatism"><b>Black Conservatism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=cameronism"><b>Cameronism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=american-whiggism"><b>American Whiggism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=nixonism"><b>Nixonism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=sarkozysm"><b>Sarkozysm</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=abeism"><b>Abeism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=adenauerism"><b>Adenauerism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=jacobinism"><b>Jacobinism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=chartism"><b>Chartism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=fourierism"><b>Fourierism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=ricardian-socialism"><b>Ricardian Socialism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=possibilism"><b>Possibilism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=debsism"><b>Debsism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=popular-frontism"><b>Popular Frontism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=nehruvian-socialism"><b>Nehruvian Socialism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=bennism"><b>Bennism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=blue-labour"><b>Blue Labour</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=left-conservatism"><b>Left Conservatism</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=xi-jinping-thought"><b>Xi Jinping Thought</b><small>Old left</small></a></li>
+        <li><a href="ideology.html?id=climate-justice"><b>Climate Justice</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=intersectional-feminism"><b>Intersectional Feminism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=radical-feminism"><b>Radical Feminism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=womanism"><b>Womanism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=queer-liberation"><b>Queer Liberation</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=disability-justice"><b>Disability Justice</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=kingianism"><b>Kingianism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=rainbow-coalition-politics"><b>Rainbow Coalition Politics</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=black-liberation"><b>Black Liberation</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=abolition-democracy"><b>Abolition Democracy</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=animal-liberationism"><b>Animal Liberationism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=doughnut-economics"><b>Doughnut Economics</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=buen-vivir"><b>Buen Vivir</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=new-municipalism"><b>New Municipalism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=decolonialism"><b>Decolonialism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=no-borders-politics"><b>No Borders Politics</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=alter-globalism"><b>Alter-Globalism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=millennial-socialism"><b>Millennial Socialism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=boricism"><b>Boricism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=pacifism"><b>Pacifism</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=solarpunk-politics"><b>Solarpunk Politics</b><small>Progressive</small></a></li>
+        <li><a href="ideology.html?id=new-deal-liberalism"><b>New Deal Liberalism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=great-society-liberalism"><b>Great Society Liberalism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=folkhemmet"><b>Folkhemmet</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=godesbergism"><b>Godesbergism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=attleeism"><b>Attleeism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=croslandism"><b>Croslandism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=beveridgeism"><b>Beveridgeism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=new-liberalism"><b>New Liberalism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=bull-moose-progressivism"><b>Bull Moose Progressivism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=rawlsianism"><b>Rawlsianism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=liberal-socialism"><b>Liberal Socialism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=solidarism"><b>Solidarism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=radical-socialism"><b>Radical-Socialism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=batllism"><b>Batllism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=figuerism"><b>Figuerism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=ambedkarism"><b>Ambedkarism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=kreiskyism"><b>Kreiskyism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=felipism"><b>Felipism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=mitterrandism"><b>Mitterrandism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=ulivism"><b>Ulivism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=concertacionism"><b>Concertacionism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=accordism"><b>Accordism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=trudeauism"><b>Trudeauism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=flexicurity"><b>Flexicurity</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=predistributionism"><b>Predistributionism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=ardernism"><b>Ardernism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=bidenomics"><b>Bidenomics</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=liberal-feminism"><b>Liberal Feminism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=sandinismo"><b>Sandinismo</b><small>Radical left</small></a></li>
+        <li><a href="ideology.html?id=fanonism"><b>Fanonism</b><small>Radical left</small></a></li>
+        <li><a href="ideology.html?id=khrushchevism"><b>Khrushchevism</b><small>Radical left</small></a></li>
+        <li><a href="ideology.html?id=georgism"><b>Georgism</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=effective-altruism"><b>Effective Altruism</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=civic-nationalism"><b>Civic Nationalism</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=khomeinism"><b>Khomeinism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=salafi-jihadism"><b>Salafi Jihadism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=enlightened-absolutism"><b>Enlightened Absolutism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=mercantilism"><b>Mercantilism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=feudalism"><b>Feudalism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=pan-africanism"><b>Pan-Africanism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=cardenism"><b>Cardenism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=gandhism"><b>Gandhism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=longtermism"><b>Longtermism</b><small>Techno-futurist</small></a></li>
+        <li><a href="ideology.html?id=tolstoyanism"><b>Tolstoyanism</b><small>Anarchist</small></a></li>
+        <li><a href="ideology.html?id=magonism"><b>Magonism</b><small>Anarchist</small></a></li>
+        <li><a href="ideology.html?id=red-toryism"><b>Red Toryism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=soviet-patriotism"><b>Soviet Patriotism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=conservatarianism"><b>Conservatarianism</b><small>Right-libertarian</small></a></li>
+        <li><a href="ideology.html?id=social-gaullism"><b>Social Gaullism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=czechoslovak-national-socialism"><b>Czechoslovak National Socialism</b><small>Centre-left</small></a></li>
+        <li><a href="ideology.html?id=kekkonism"><b>Kekkonism</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=venizelism"><b>Venizelism</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=social-credit"><b>Social Credit</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=catholic-social-teaching"><b>Catholic Social Teaching</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=yangism"><b>Yangism</b><small>Centre</small></a></li>
+        <li><a href="ideology.html?id=jacksonianism"><b>Jacksonianism</b><small>Conservative</small></a></li>
+        <li><a href="ideology.html?id=carlism"><b>Carlism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=catholic-integralism"><b>Catholic Integralism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=platonism"><b>Platonism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=optimateism"><b>Optimateism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=cameralism"><b>Cameralism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=kahanism"><b>Kahanism</b><small>Radical right</small></a></li>
+        <li><a href="ideology.html?id=sorelianism"><b>Sorelianism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=fiumanism"><b>Fiumanism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=revolutionary-nationalism"><b>Revolutionary Nationalism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=chilean-national-socialism"><b>Chilean National Socialism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=volkisch-nationalism"><b>Völkisch Nationalism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=mladorossism"><b>Mladorossism</b><small>Third position</small></a></li>
+        <li><a href="ideology.html?id=ethnocacerismo"><b>Ethnocacerismo</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=eneasism"><b>Eneasism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=classical-eurasianism"><b>Classical Eurasianism</b><small>National-populist</small></a></li>
+        <li><a href="ideology.html?id=proutism"><b>Proutism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=scythianism"><b>Scythianism</b><small>Libertarian left</small></a></li>
+        <li><a href="ideology.html?id=geoanarchism"><b>Geoanarchism</b><small>Right-libertarian</small></a></li>
+        <li><a href="ideology.html?id=minarcho-distributism"><b>Minarcho-Distributism</b><small>Right-libertarian</small></a></li>
+        <li><a href="ideology.html?id=catholic-workerism"><b>Catholic Workerism</b><small>Anarchist</small></a></li>
+      </ul>
+    </div>
+    <div popover id="civil-rights-leaders" class="added" role="dialog" aria-labelledby="civil-rights-leaders-h"><button class="x" type="button" popovertarget="civil-rights-leaders" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="civil-rights-leaders-h">49 civil rights era leaders</h3>
+      <ul>
+        <li><a href="leader.html?id=martin-luther-king-jr"><b>Martin Luther King Jr.</b><small>Baptist minister, leader of the civil rights movement</small></a></li>
+        <li><a href="leader.html?id=malcolm-x"><b>Malcolm X</b><small>Muslim minister and Black nationalist</small></a></li>
+        <li><a href="leader.html?id=rosa-parks"><b>Rosa Parks</b><small>Activist who sparked the Montgomery bus boycott</small></a></li>
+        <li><a href="leader.html?id=ralph-abernathy"><b>Ralph Abernathy</b><small>Baptist minister, leader of the Poor People's Campaign</small></a></li>
+        <li><a href="leader.html?id=bayard-rustin"><b>Bayard Rustin</b><small>Organiser of the March on Washington</small></a></li>
+        <li><a href="leader.html?id=a-philip-randolph"><b>A. Philip Randolph</b><small>Trade union leader and civil rights organiser</small></a></li>
+        <li><a href="leader.html?id=ella-baker"><b>Ella Baker</b><small>Grassroots organiser, mentor of SNCC</small></a></li>
+        <li><a href="leader.html?id=fannie-lou-hamer"><b>Fannie Lou Hamer</b><small>Voting rights activist, co-founder of the Mississippi Freedom Democratic Party</small></a></li>
+        <li><a href="leader.html?id=roy-wilkins"><b>Roy Wilkins</b><small>Executive director of the NAACP</small></a></li>
+        <li><a href="leader.html?id=medgar-evers"><b>Medgar Evers</b><small>NAACP field secretary in Mississippi</small></a></li>
+        <li><a href="leader.html?id=thurgood-marshall"><b>Thurgood Marshall</b><small>Civil rights lawyer, first Black Supreme Court justice</small></a></li>
+        <li><a href="leader.html?id=john-lewis"><b>John Lewis</b><small>Chairman of SNCC, then congressman</small></a></li>
+        <li><a href="leader.html?id=stokely-carmichael"><b>Stokely Carmichael</b><small>Chairman of SNCC, theorist of Black Power</small></a></li>
+        <li><a href="leader.html?id=bobby-seale"><b>Bobby Seale</b><small>Co-founder and chairman of the Black Panther Party</small></a></li>
+        <li><a href="leader.html?id=eldridge-cleaver"><b>Eldridge Cleaver</b><small>Writer, Black Panther minister of information</small></a></li>
+        <li><a href="leader.html?id=kathleen-cleaver"><b>Kathleen Cleaver</b><small>Communications secretary of the Black Panther Party, law professor</small></a></li>
+        <li><a href="leader.html?id=elijah-muhammad"><b>Elijah Muhammad</b><small>Leader of the Nation of Islam</small></a></li>
+        <li><a href="leader.html?id=shirley-chisholm"><b>Shirley Chisholm</b><small>First Black congresswoman, presidential candidate in 1972</small></a></li>
+        <li><a href="leader.html?id=jesse-jackson"><b>Jesse Jackson</b><small>Baptist minister, founder of the Rainbow Coalition</small></a></li>
+        <li><a href="leader.html?id=adam-clayton-powell-jr"><b>Adam Clayton Powell Jr.</b><small>Baptist minister and congressman for Harlem</small></a></li>
+        <li><a href="leader.html?id=robert-f-kennedy"><b>Robert F. Kennedy</b><small>Attorney general, then senator</small></a></li>
+        <li><a href="leader.html?id=hubert-humphrey"><b>Hubert Humphrey</b><small>Vice president, floor leader of the Civil Rights Act</small></a></li>
+        <li><a href="leader.html?id=george-wallace"><b>George Wallace</b><small>Governor of Alabama, segregationist</small></a></li>
+        <li><a href="leader.html?id=strom-thurmond"><b>Strom Thurmond</b><small>Senator, segregationist candidate for president in 1948</small></a></li>
+        <li><a href="leader.html?id=lester-maddox"><b>Lester Maddox</b><small>Governor of Georgia, segregationist</small></a></li>
+        <li><a href="leader.html?id=orval-faubus"><b>Orval Faubus</b><small>Governor of Arkansas, used troops to block the Little Rock Nine</small></a></li>
+        <li><a href="leader.html?id=ross-barnett"><b>Ross Barnett</b><small>Governor of Mississippi, tried to keep James Meredith out of Ole Miss</small></a></li>
+        <li><a href="leader.html?id=bull-connor"><b>Bull Connor</b><small>Birmingham police commissioner, turned dogs and fire hoses on protesters</small></a></li>
+        <li><a href="leader.html?id=james-eastland"><b>James Eastland</b><small>Senator and planter, led the fight against civil rights bills</small></a></li>
+        <li><a href="leader.html?id=richard-russell-jr"><b>Richard Russell Jr.</b><small>Senator, head of the Southern filibusters</small></a></li>
+        <li><a href="leader.html?id=harry-f-byrd"><b>Harry F. Byrd</b><small>Senator, architect of Virginia's Massive Resistance</small></a></li>
+        <li><a href="leader.html?id=herman-talmadge"><b>Herman Talmadge</b><small>Governor and senator from Georgia</small></a></li>
+        <li><a href="leader.html?id=john-c-stennis"><b>John C. Stennis</b><small>Senator from Mississippi, signed the Southern Manifesto</small></a></li>
+        <li><a href="leader.html?id=sam-ervin"><b>Sam Ervin</b><small>Senator, constitutional case against civil rights laws, then Watergate chairman</small></a></li>
+        <li><a href="leader.html?id=jesse-helms"><b>Jesse Helms</b><small>Broadcaster against the movement, then senator</small></a></li>
+        <li><a href="leader.html?id=john-malcolm-patterson"><b>John Malcolm Patterson</b><small>Governor of Alabama, banned the NAACP in the state</small></a></li>
+        <li><a href="leader.html?id=marvin-griffin"><b>Marvin Griffin</b><small>Governor of Georgia, Wallace's stand-in running mate</small></a></li>
+        <li><a href="leader.html?id=fielding-l-wright"><b>Fielding L. Wright</b><small>Governor of Mississippi, Dixiecrat candidate for vice president</small></a></li>
+        <li><a href="leader.html?id=leander-perez"><b>Leander Perez</b><small>Louisiana political boss and segregationist</small></a></li>
+        <li><a href="leader.html?id=jim-clark"><b>Jim Clark</b><small>Sheriff of Selma, led the Bloody Sunday attack on marchers</small></a></li>
+        <li><a href="leader.html?id=asa-earl-carter"><b>Asa Earl Carter</b><small>Klan organiser and speechwriter for George Wallace</small></a></li>
+        <li><a href="leader.html?id=robert-shelton"><b>Robert Shelton</b><small>Imperial Wizard of the United Klans of America</small></a></li>
+        <li><a href="leader.html?id=samuel-bowers"><b>Samuel Bowers</b><small>Founder of the White Knights of the Klan, ordered murders of activists</small></a></li>
+        <li><a href="leader.html?id=j-b-stoner"><b>J. B. Stoner</b><small>Chairman of the National States' Rights Party, church bomber</small></a></li>
+        <li><a href="leader.html?id=john-kasper"><b>John Kasper</b><small>Far-right agitator against school desegregation</small></a></li>
+        <li><a href="leader.html?id=george-lincoln-rockwell"><b>George Lincoln Rockwell</b><small>Founder of the American Nazi Party</small></a></li>
+        <li><a href="leader.html?id=william-luther-pierce"><b>William Luther Pierce</b><small>Neo-Nazi author, founder of the National Alliance</small></a></li>
+        <li><a href="leader.html?id=willis-carto"><b>Willis Carto</b><small>Founder of the Liberty Lobby, Holocaust denier</small></a></li>
+        <li><a href="leader.html?id=david-duke"><b>David Duke</b><small>Grand Wizard of the Knights of the Ku Klux Klan, later state legislator</small></a></li>
+      </ul></div>
+    <div popover id="civil-rights-parties" class="added" role="dialog" aria-labelledby="civil-rights-parties-h"><button class="x" type="button" popovertarget="civil-rights-parties" popovertargetaction="hide" aria-label="Close">✕</button><h3 id="civil-rights-parties-h">14 civil rights era movements</h3>
+      <ul>
+        <li><a href="party.html?id=states-rights-democratic-party-united-states"><b>States' Rights Democratic Party</b><small>United States · 1948</small></a></li>
+        <li><a href="party.html?id=american-independent-party-united-states"><b>American Independent Party</b><small>United States · 1967–</small></a></li>
+        <li><a href="party.html?id=national-states-rights-party-united-states"><b>National States' Rights Party</b><small>United States · 1958–1987</small></a></li>
+        <li><a href="party.html?id=american-nazi-party-united-states"><b>American Nazi Party</b><small>United States · 1959–1967</small></a></li>
+        <li><a href="party.html?id=united-klans-of-america-united-states"><b>United Klans of America</b><small>United States · 1961–1987</small></a></li>
+        <li><a href="party.html?id=citizens-councils-united-states"><b>Citizens' Councils</b><small>United States · 1954–1989</small></a></li>
+        <li><a href="party.html?id=naacp-united-states"><b>NAACP</b><small>United States · 1909–</small></a></li>
+        <li><a href="party.html?id=student-nonviolent-coordinating-committee-united-states"><b>Student Nonviolent Coordinating Committee</b><small>United States · 1960–1976</small></a></li>
+        <li><a href="party.html?id=nation-of-islam-united-states"><b>Nation of Islam</b><small>United States · 1930–</small></a></li>
+        <li><a href="party.html?id=mississippi-freedom-democratic-party-united-states"><b>Mississippi Freedom Democratic Party</b><small>United States · 1964–1968</small></a></li>
+        <li><a href="party.html?id=lowndes-county-freedom-organization-united-states"><b>Lowndes County Freedom Organization</b><small>United States · 1965–1970</small></a></li>
+        <li><a href="party.html?id=peace-and-freedom-party-united-states"><b>Peace and Freedom Party</b><small>United States · 1967–</small></a></li>
+        <li><a href="party.html?id=raza-unida-party-united-states"><b>Raza Unida Party</b><small>United States · 1970–1978</small></a></li>
+        <li><a href="party.html?id=young-lords-party-united-states"><b>Young Lords Party</b><small>United States · 1968–1976</small></a></li>
+      </ul></div>
+
+    <div class="lbl">Improvements</div>
+    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l4-9 5 6 4-9 5 8"/></svg></div><div><b>New design</b><span>The home page and the catalogues have a new look: ideologies are an index by family, leaders a portrait gallery, movements a register and states a wall of flags. Pages of ideologies, states, leaders and movements open with a band in their family colour, and show the 20 axes as one table. The menu bar is now navy, and its Menu button opens the pages in a panel from the right. Your result opens with your ideology, match and closest leader, state and movement on one band, and its lists drop the tinted pills and rings. Your ideological timeline shows one era at a time, with the eras before and after blurred above and below. The result, comparison and government images are now light cards under a band in your family colour. Your last result has its own card, with your closest leader, state and movement and your strongest positions. Open any of the 20 axes to see its two sides, and pick the length and start in one place.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4M15 10v4M11 16v4"/></svg></div><div><b>Change and save your result</b><span>On the results page you can change your sides without taking the test again, and keep any result as your last one.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div><div><b>Compass and share images</b><span>Issues now move the progressive–conservative scale. Share images show the boxes next to the compass and the sides you take.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.5 4.500L19 7.500"/></svg></div><div><b>Accuracy check</b><span>We compared scores and sides with public data on laws, elections and countries, and corrected more than 350 of them.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5"/></svg></div><div><b>Fixes</b><span>“Compare with me” shows only on leaders’ pages, arrows no longer turn into emoji, and Liberal interventionism replaces Insurrectionism among the values. 40 leaders’ portraits, such as Plato and Barack Obama, no longer cut off the forehead or neck.</span></div></div></div>
+  </section>
 
   <section class="tl" aria-labelledby="v2-0">
     <div class="ver" aria-hidden="true">2.0</div>
@@ -1218,7 +1634,7 @@
       </ul></div>
 
     <div class="lbl">Improvements</div>
-    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h1"/></svg></div><div><b>Fuller share images</b><span>They now fit all 20 axes and ten values, and list five close leaders instead of three.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M15.5 8.5l-2 5-5 2 2-5z"/></svg></div><div><b>Compass and government</b><span>The compass and its bars now use more of your axes: Left ↔ Right also counts Trade, Liberty ↔ Authority counts Regime, Progressive ↔ Conservative counts Technology, and Collective ↔ Individual is Community and Equality. Some ministers are also judged on Trade, Diversity and Regime.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><div><b>Fixes</b><span>Axis icons on the home page’s last result are drawn properly again.</span></div></div></div>
+    <div class="feats"><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8h1"/></svg></div><div><b>Fuller share images</b><span>They now fit all 20 axes and ten values, and list five close leaders instead of three.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M15.5 8.5l-2 5-5 2 2-5z"/></svg></div><div><b>Compass and government</b><span>The compass and its bars now use more of your axes: Left <i class="lr" role="img" aria-label="versus"></i> Right also counts Trade, Liberty <i class="lr" role="img" aria-label="versus"></i> Authority counts Regime, Progressive <i class="lr" role="img" aria-label="versus"></i> Conservative counts Technology, and Collective <i class="lr" role="img" aria-label="versus"></i> Individual is Community and Equality. Some ministers are also judged on Trade, Diversity and Regime.</span></div></div><div class="feat"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><div><b>Fixes</b><span>Axis icons on the home page’s last result are drawn properly again.</span></div></div></div>
   </section>
 
   <section class="tl" aria-labelledby="v1-1">
@@ -1554,7 +1970,7 @@
   <div class="wrap">
     <div><span class="logo"><b>Neo</b>Axes</span><small>© 2026 NeoAxes</small><a class="gh" href="https://github.com/neomediavalist/NeoAxes" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></div>
     <nav aria-label="Project"><b>PROJECT</b><a href="license.html">License</a><a href="changelog.html">Changelog</a><a href="support.html">Support</a></nav>
-    <nav aria-label="Explore"><b>EXPLORE</b><a href="index.html#axes">Axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Parties</a><a href="quiz.html">Quiz</a></nav>
+    <nav aria-label="Explore"><b>EXPLORE</b><a href="index.html#axes">Axes</a><a href="ideologies.html">Ideologies</a><a href="states.html">States</a><a href="leaders.html">Leaders</a><a href="parties.html">Movements</a><a href="quiz.html">Quiz</a></nav>
   </div>
 </footer>
 </body>

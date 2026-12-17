@@ -7,11 +7,11 @@ const MAP_TODAY = 'https://upload.wikimedia.org/wikipedia/commons/4/4d/BlankMap-
 const MAP_1985 = 'https://upload.wikimedia.org/wikipedia/commons/b/bd/BlankMap-World_1985.svg';
 // Our own map of late March 1939, drawn from a Commons map of 1938 (see license.html): one shape per state, with its colonies,
 // and the state's slug as its id. Madrid is still Republican, and Germany has just taken the Czech lands and Memel.
-const MAP_1939 = 'map-1939.svg';
+const MAP_1939 = 'images/maps/map-1939.svg';
 // The same for July 1914, just before the war, from a CC0 map.
-const MAP_1914 = 'map-1914.svg';
+const MAP_1914 = 'images/maps/map-1914.svg';
 // The Russian Civil War, also drawn by us. No single date fits all its sides, so each has roughly the land it held at its height.
-const MAP_CIVIL_WAR = 'map-civil-war.svg';
+const MAP_CIVIL_WAR = 'images/maps/map-civil-war.svg';
 // The same world map with the USA split into states, 30 right and 61 up of the Today map; only its states are used.
 const MAP_US = 'https://upload.wikimedia.org/wikipedia/commons/8/83/Blank_Map_with_US_subdivisions.svg';
 const LANDS = {
@@ -195,11 +195,11 @@ export function mapSection() {
   </div>`;
 }
 
-/** `who`: whose closest states these are, for the label; `usStates`: the ranked US states, which can take the USA's place.
- *  `matches`: the states that may be named as closest; the others (opponents and other regions) are only shaded. */
-export function mountMap(states, usStates, who = 'you', matches = states) {
-  const named = new Set([...matches, ...usStates].map((s) => s.slug));
+/** `who`: whose closest states these are, for the label; `regions`: the ranked autonomous regions, of which the US states and UK nations can take their country's place. */
+export function mountMap(states, regions, who = 'you') {
   const wrap = document.querySelector('.cmap-wrap'), box = wrap.querySelector('#cmap'), maps = {};
+  const [usStates, ukNations] = ['United States', 'United Kingdom'].map((of) => regions.filter((s) => s.of === of));
+  const greenland = regions.filter((s) => s.name === 'Greenland').map((s) => ({ ...s, code: 'gl' })); // the one region that is always a shape of its own
   const load = (url) => maps[url] ??= fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((text) => {
     const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
     svg.querySelectorAll('style, script').forEach((el) => el.remove()); // its own colours would override the shading
@@ -237,20 +237,20 @@ export function mountMap(states, usStates, who = 'you', matches = states) {
     const era = [...ERA_TABS, ...CONFLICT_TABS].find(([id]) => id === eraId), note = wrap.querySelector('.mnote');
     note.hidden = !era[6];
     note.textContent = era[6] ?? '';
-    splitBtns.forEach((b) => { b.hidden = eraId !== 'today' || (b.dataset.split === 'us' && !usStates.length); b.setAttribute('aria-pressed', b.dataset.split === parts); });
-    const drawn = states.filter((s) => (byNation ? s.code !== 'gb' : !s.code.startsWith('gb-'))); // the UK or its nations, never both
-    const list = (byState ? [...drawn.filter((s) => s.code !== 'us'), ...usStates].sort((a, b) => b.score - a.score) : drawn).filter((s) => inEra(s, era) && landsOf(s, eraId).length);
+    splitBtns.forEach((b) => { b.hidden = eraId !== 'today'; b.setAttribute('aria-pressed', b.dataset.split === parts); });
+    const inside = byState ? usStates : byNation ? ukNations : []; // a country or its parts, never both
+    const list = [...states.filter((s) => !inside.length || s.code !== parts), ...inside, ...greenland].sort((a, b) => b.score - a.score).filter((s) => inEra(s, era) && landsOf(s, eraId).length);
     const best = {};
     for (const s of list) for (const c of landsOf(s, eraId)) best[c] ??= s; // list is ranked, so the first is the closest
     const scores = list.map((s) => s.score), lo = Math.min(...scores), hi = Math.max(...scores);
     const shade = (v) => Math.min(4, Math.floor(((v - lo) / (hi - lo || 1)) * 5));
     wrap.querySelectorAll('.mtabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.era === eraId));
-    const close = list.filter((s) => named.has(s.slug)), top = close[0];
+    const top = list[0];
     wrap.querySelector('.mspot').innerHTML = top ? `<button type="button" data-slug="${top.slug}">${flagHtml(top, 120, 'flag')}
       <span><small>${era[1]} · closest to ${who}</small><b>${top.name}</b></span><em>${top.score}<small>%</small></em></button>` : '<p class="muted">No states from this era yet.</p>';
     wrap.querySelector('.mkey .lo').textContent = list.length ? `${lo}%` : '';
     wrap.querySelector('.mkey .hi').textContent = list.length ? `${hi}%` : '';
-    wrap.querySelector('.mrows').innerHTML = close.slice(1, 5).map((s, k) => `<button class="mcard" type="button" data-slug="${s.slug}">
+    wrap.querySelector('.mrows').innerHTML = list.slice(1, 5).map((s, k) => `<button class="mcard" type="button" data-slug="${s.slug}">
       <span class="mrank">${k + 2}</span>${flagHtml(s, 160, 'flag')}
       <b>${s.name}</b><span class="mbar"><u style="width:${s.score}%"></u></span><em>${s.score}%</em></button>`).join('');
     let svg;

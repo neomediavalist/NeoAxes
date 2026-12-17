@@ -1,8 +1,8 @@
 import { AXES, ERAS, MODERN_ERAS, FAMILIES, PROFILES, religionBonus } from './data.js';
-import { rankProfiles, similarity } from './score.js';
+import { weighed, similarity } from './score.js';
 import { drawCabinet } from './card.js';
-import { faceHtml, word } from './detail.js';
-import { esc } from './catalog.js';
+import { faceHtml, word, esc } from './detail.js';
+import { rankFor } from './filters.js';
 
 // [role, axes the portfolio is judged on]; the first two seats are judged on all axes (your closest leaders overall).
 const CABINET = [
@@ -22,7 +22,7 @@ const AXIS = Object.fromEntries(AXES.map((a) => [a.id, a]));
 // A leader's ideology family, as on their own page (without applyReligion, which would retint this page's ideologies).
 const famCache = new Map();
 const familyOf = (x) => {
-  if (!famCache.has(x)) famCache.set(x, FAMILIES[rankProfiles(x.vector, PROFILES, religionBonus(x.religion, x.vector))[0].family]);
+  if (!famCache.has(x)) famCache.set(x, FAMILIES[rankFor(x, PROFILES, religionBonus(x.religion, x.vector))[0].family]);
   return famCache.get(x);
 };
 
@@ -60,12 +60,12 @@ export function mountGovernment(root, user, leaders, open, color, questions, par
   const whose = partner ? 'Middle' : 'You', ground = `${partner?.theirs ? 'their' : 'your'} middle ground`;
   const fit = (k, x) => {
     const keys = CABINET[k][1];
-    return keys ? similarity(Object.fromEntries(keys.map((id) => [id, user[id]])), x.vector) : x.score;
+    return keys ? weighed(similarity(Object.fromEntries(keys.map((id) => [id, user[id]])), x.vector), x.shared) : x.score;
   };
   let pool, cands, seats, sel = 0;
   const best = () => { // greedy, seat by seat; no one sits twice
     const taken = new Set();
-    return CABINET.map((_, k) => { const x = cands[k].find((c) => !taken.has(c)); taken.add(x); return x; }).filter(Boolean); // a small region can run out of leaders
+    return CABINET.map((_, k) => { const x = cands[k].find((c) => !taken.has(c)); taken.add(x); return x; });
   };
   const setPool = (id) => {
     const keep = POOLS.find((p) => p[0] === id)[2];

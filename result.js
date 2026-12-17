@@ -1,17 +1,16 @@
 // The result page: rebuilt from the 20 scores in the address (#n,n,...), so a shared link shows the same result.
-import { AXES, applyReligion, findReligion, religionBonus, PROFILES, FAMILIES, STATES, STATE_KINDS, US_STATES, LEADERS, PARTIES, ERAS, MODERN_ERAS, commonsUrl } from './data.js';
-import { contradictions } from './distinction.js';
-import { mountSpectra } from './spectra.js';
-import { PICKER, mountPicker } from './picker.js';
-import { rankProfiles, alsoClose, intensity } from './score.js';
-import { SPOKES, valuePill, axisBars, distinctionCards, compass, ideologyCards, mountDetail, oldResult, lastResult, faceHtml, flagHtml, partyPic, poleIcon, logoIcon, word } from './detail.js';
+import { AXES, applyReligion, findReligion, religionBonus, PROFILES, FAMILIES, STATES, STATE_KINDS, AUTONOMOUS_REGIONS, LEADERS, PARTIES, ERAS, MODERN_ERAS, commonsUrl } from './data.js';
+import { contradictions, rankProfiles, alsoClose, intensity } from './score.js';
+import { mountSpectra, SPOKES, valuePill, axisBars, distinctionCards, compass, ideologyCards, mountDetail, closest, oldResult, lastResult, faceHtml, flagHtml, partyPic, poleIcon, logoIcon, word, onSlide, sliderRow } from './detail.js';
+import { PICKER, mountPicker, hasOldResult, readHash, resultHash } from './friend.js';
 import { approximateValues } from './values.js';
 import { cardData, drawCard } from './card.js';
 import { mapSection, mountMap } from './statemap.js';
 import { governmentSection, mountGovernment } from './government.js';
-import { hasOldResult, readHash, resultHash } from './friend.js';
-import { REGION_NOTE, inRegions, mountRegions, regionText } from './regions.js';
-import { CONFLICTS, lowerOpponents, withoutOpponents } from './conflicts.js';
+import { REGION_NOTE, mountRegions, regionText, CONFLICTS, STANCES, weighStances } from './filters.js';
+import { ISSUES } from './issues.js';
+import { HISTORY } from './history.js';
+import { issuesOf } from './guesses.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -62,18 +61,52 @@ function axisAnalysis(user, ideology, state, leader, party) {
   }).join('')}</div>
   <p class="an-key"><b class="am-you">You</b> <span class="am-ideo" style="background:${FAMILIES[ideology.family].c}"></span> ${ideology.name}
     · ${marks[1][2].replace('<img', '<img class="am-k"')} ${state.name} · <span class="am-k">${faceHtml(leader, 20)}</span> ${leader.name}</p>
-  ${disagreement(user, [['leader', 'Leader', leader], ['state', 'State', state], ['party', 'Party', party], ['ideology', 'Ideology', ideology]])}`;
+  ${disagreement(user, [['leader', 'Leader', leader], ['state', 'State', state], ['party', 'Movement', party], ['ideology', 'Ideology', ideology]])}`;
 }
 
 const ERA_SPAN = { ancient: 'Until 476', medieval: '476–1492', earlymodern: '1492–1800', c19: '1800–1900', early20: '1900–1945', coldwar: '1945–1991', post1991: '1991 to today' };
 
 /** "Your ideological timeline": your two closest leaders of each era (`leaders` is ranked, so the first two per era). */
 function timeline(leaders) {
-  return `<h3 class="gov-h">Your ideological timeline</h3><ol class="tl">${Object.entries(ERAS).map(([era, label]) => {
+  return `<h3 class="gov-h">Your ideological timeline</h3><div class="tl-view">
+    <ol class="tl" tabindex="0" aria-label="Eras, scroll to move through them">${Object.entries(ERAS).map(([era, label]) => {
     const two = leaders.filter((x) => x.era === era).slice(0, 2);
-    return two.length ? `<li><div class="tl-era"><b>${label}</b><small>${ERA_SPAN[era]}</small></div>
+    return two.length ? `<li data-era="${era}"><div class="tl-era"><b>${label}</b><small>${ERA_SPAN[era]}</small></div>
       <div class="tl-cards">${two.map((x) => `<button class="tl-card" type="button" data-kind="leader" data-slug="${x.slug}">${faceHtml(x, 46)}<span><b>${x.name}</b><small>${x.years}</small></span></button>`).join('')}</div></li>` : '';
-  }).join('')}</ol>`;
+  }).join('')}</ol>
+    <div class="tl-nav"><button type="button" class="round" data-step="-1" aria-label="Earlier era">↑</button><span aria-live="polite"></span><button type="button" class="round" data-step="1" aria-label="Later era">↓</button></div>
+  </div>`;
+}
+
+/** The timeline shows one era in focus; the ones before and after sit blurred above and below it. */
+function mountTimeline(view, era) {
+  if (!view) return;
+  const list = view.querySelector('.tl'), items = [...list.children], count = view.querySelector('.tl-nav span');
+  let on = -1;
+  const go = (k) => { const li = items[Math.max(0, Math.min(items.length - 1, k))]; list.scrollTo({ top: li.offsetTop - (list.clientHeight - li.offsetHeight) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const sync = () => {
+    const mid = list.scrollTop + list.clientHeight / 2;
+    const k = items.reduce((best, li, i) => Math.abs(li.offsetTop + li.offsetHeight / 2 - mid) < Math.abs(items[best].offsetTop + items[best].offsetHeight / 2 - mid) ? i : best, 0);
+    if (k === on) return;
+    on = k;
+    items.forEach((li, i) => li.classList.toggle('on', i === k));
+    count.textContent = `${k + 1} / ${items.length}`;
+    view.querySelector('[data-step="-1"]').disabled = k === 0;
+    view.querySelector('[data-step="1"]').disabled = k === items.length - 1;
+  };
+  list.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+  view.addEventListener('click', (e) => {
+    const step = e.target.closest('[data-step]');
+    if (step) go(on + Number(step.dataset.step));
+  });
+  list.addEventListener('click', (e) => { // a click on a blurred era brings it into focus instead of opening a leader
+    const li = e.target.closest('li');
+    if (li && !li.classList.contains('on')) { e.preventDefault(); e.stopPropagation(); go(items.indexOf(li)); }
+  }, true);
+  list.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); go(on + d); } });
+  sync();
+  const start = items.findIndex((li) => li.dataset.era === era); // start at the era of your closest leader
+  if (start > 0) list.scrollTop = items[start].offsetTop - (list.clientHeight - items[start].offsetHeight) / 2;
 }
 
 function disagreement(user, picks) {
@@ -138,26 +171,30 @@ function spectra(ranked) {
 function showResults(user) {
 
   const bonus = religionBonus(religion, user);
-  const ranked = rankProfiles(user, withoutOpponents(PROFILES, stances), bonus);
+  const ranked = weighStances(rankProfiles(user, PROFILES, bonus), stances);
   const top = ranked[0], fam = FAMILIES[top.family], far = ranked.at(-1);
-  const states = rankProfiles(user, withoutOpponents(inRegions(STATES, regions), stances), bonus), usStates = rankProfiles(user, inRegions(US_STATES, regions), bonus), leaders = rankProfiles(user, withoutOpponents(inRegions(LEADERS, regions), stances), bonus), parties = rankProfiles(user, withoutOpponents(inRegions(PARTIES, regions), stances), bonus);
+  const states = weighStances(rankProfiles(user, STATES, bonus), stances, regions), autonomous = weighStances(rankProfiles(user, AUTONOMOUS_REGIONS, bonus), stances, regions), leaders = weighStances(rankProfiles(user, LEADERS, bonus), stances, regions), parties = weighStances(rankProfiles(user, PARTIES, bonus), stances, regions);
   const faith = findReligion(religion);
   const values = approximateValues(user, faith?.sets ? null : faith?.icon); // atheist symbols are not a faith
   document.body.style.cssText = `--c:${fam.c};--bg:${fam.bg}`;
+  const q = new URLSearchParams(location.search).get('q');
 
   mountDetail({
     title: `${top.name} — your NeoAxes result`,
     description: `Closest match: ${top.name} (${top.score}%). A NeoAxes result on 20 axes.`,
-    hero: `<h1 class="rh1">Your ideological <span>profile</span></h1>
-      <article class="rhero">
-        <div class="rtop">
-          <div><span class="tag">${fam.name}</span><h2>${top.name}</h2></div>
-          <div class="ring" style="--p:${top.score}" role="img" aria-label="${top.score}% match"><b>${top.score}%</b><small>MATCH</small></div>
+    hero: `<header class="hero rband">
+        <div class="hero-main">
+          <span class="tag">Your result${q === 'custom' ? ' · your own axes' : Number(q) ? ` · ${q} statements` : ''}</span>
+          <h1>${top.name}</h1>
+          <p>${top.desc}</p>
+          <a class="about" href="ideology.html?id=${top.slug}">About ${top.name} <span aria-hidden="true">→</span></a>
         </div>
-        <blockquote>${top.desc}</blockquote>
-        <a class="about" href="ideology.html?id=${top.slug}"><i aria-hidden="true">+</i>About ${top.name}</a>
-      </article>
-      <div class="rgn-bar"><span>Leaders, parties and countries from: <b>${regionText(regions)}</b></span><button class="btn" id="region-btn" type="button">Change region</button></div>`,
+        <aside class="hero-side">
+          <div class="rscore"><b>${top.score}%</b><span>match with ${top.name},<br>a ${fam.name.toLowerCase()} ideology</span></div>
+          ${closest(leaders[0], 'leader')}${closest(states[0], 'state')}${closest(parties[0], 'party')}
+          <div class="mini-card rgn-row"><small>Priority regions</small><b>${regionText(regions) || 'None'}</b><button class="btn" id="region-btn" type="button">${regions ? 'Change' : 'Choose'}</button></div>
+        </aside>
+      </header>`,
     sections: [
       ['card', 'Result card', 'Your result card', `<div class="rcard"><canvas id="rcanvas" aria-label="Result card image, vertical"></canvas>
         <canvas id="rcanvas-wide" class="wide" aria-label="Result card image, horizontal"></canvas></div>
@@ -165,10 +202,11 @@ function showResults(user) {
         <button class="btn" id="dl-wide" type="button" disabled>Drawing…</button></div>`],
       ['profile', '20 axes', 'Your 20 axes', axisBars(user)],
       ['distinction', 'Distinction', 'What sets you apart', distinctionCards({ name: 'you', vector: user }, PROFILES, 'ideologies', true) + contradictionCards(user, ranked)],
-      ['compass', 'Compass', 'Political compass', compass(user, fam.name)],
+      ['compass', 'Compass', 'Political compass', compass(user, fam.name, issuesOf({ stances }))],
       ['values', 'Values', 'Your values', `<div class="vals">${values.map((x, k) => valuePill(x, `vpop-${k}`)).join('')}</div>`],
-      ...(stances ? [['conflicts', 'Conflicts', 'Where you stand on conflicts', '<p>Ideologies, people, states and parties clearly on the side you lean against are left out of your matches, and opposing states score lower on the map. This section is not on your result card.</p>'
-        + axisBars(Object.fromEntries(CONFLICTS.map((c, k) => [c.id, stances[k]])), CONFLICTS)]] : []),
+      stanceSection('conflicts'),
+      stanceSection('issues'),
+      stanceSection('history'),
       ['ideologies', 'Ideologies', 'Other close ideologies', `<div class="seg" role="tablist"><button type="button" role="tab" aria-selected="true">Overall compatibility</button><button type="button" role="tab" aria-selected="false">By field</button></div>
         <div class="cpane" role="tabpanel">${ideologyCards(ranked.slice(1, 4))}</div>
         <div class="cpane" role="tabpanel" hidden>${ideologyCards(alsoClose(user, ranked, top, bonus).map(({ dim, item, score }) => ({ ...item, score, dim })), (x) => `${x.score}% match ${x.dim.toLowerCase()}`)}</div>`
@@ -177,23 +215,22 @@ function showResults(user) {
         [['Modern', (x) => MODERN_ERAS.has(x.era)], ['Historical', (x) => !MODERN_ERAS.has(x.era)]])],
       ['compare', 'Compare', 'Compare with a leader or friends', `<p>Pick a leader to see both of you in one image and side by side on everything below it.</p>${PICKER}`],
       ['figures', 'Figures', 'The closest figures to your results', figureList(leaders)],
-      ['states', 'States', 'States closest to you', closePanel(user, 'states', [...states, ...usStates],
-        [['Present-day', (x) => x.kind === 'present'], ['Historical', (x) => x.kind === 'historical'], ...(usStates.length ? [['US states', (x) => x.kind === 'us']] : [])])],
+      ['states', 'States', 'States closest to you', closePanel(user, 'states', [...states, ...autonomous],
+        [['Present-day', (x) => x.kind === 'present'], ['Historical', (x) => x.kind === 'historical'], ['Autonomous regions', (x) => x.kind === 'region']])],
       ['map', 'Map', 'Compatibility map', mapSection()],
       ['spectra', 'Spectra', 'Political spectra', spectra(ranked)],
-      ['parties', 'Parties', 'Parties closest to you', closePanel(user, 'parties', parties,
+      ['parties', 'Movements', 'Movements closest to you', closePanel(user, 'parties', parties,
         [['Present-day', (x) => !x.historical], ['Historical', (x) => x.historical]])],
       ['analysis', 'Analysis', 'Full analysis, axis by axis', axisAnalysis(user, top, states[0], leaders[0], parties[0]) + timeline(leaders)],
       ['government', 'Government', 'Your ideal government', governmentSection()],
     ],
     cta: {
       title: 'Share your result',
-      text: `The link holds your 20 scores${stances ? ', where you stand on conflicts' : ''} and your region, so anyone who opens it sees this page. Your answers to the statements are not in it.`,
-      actions: '<button class="btn" id="copy" type="button">Copy link</button><button class="btn outline" id="retake" type="button">Retake quiz</button>',
+      text: `The link holds your 20 scores${stances ? ', where you stand on conflicts (today’s and historical) and issues' : ''} and your priority regions, so anyone who opens it sees this page. Your answers to the statements are not in it.`,
+      actions: '<button class="btn" id="copy" type="button">Copy link</button><button class="btn outline" id="save" type="button">Save as my last result</button><button class="btn outline" id="retake" type="button">Retake quiz</button>',
     },
   });
 
-  const q = new URLSearchParams(location.search).get('q');
   const card = cardData(user, religion, q === 'custom' ? q : Number(q) || null, null, stances, regions);
   let drawing = Promise.resolve();
   for (const [id, btnId, shape, label, suffix] of [['rcanvas', 'dl', 'tall', 'Download vertical', ''], ['rcanvas-wide', 'dl-wide', 'wide', 'Download horizontal', '-wide']]) {
@@ -208,10 +245,10 @@ function showResults(user) {
     }, 'image/png'));
   }
 
-  const allStates = lowerOpponents(rankProfiles(user, STATES, bonus), stances); // the map shades opponents and other regions too
-  mountMap(allStates, usStates, 'you', states);
+  mountMap(states, autonomous);
+  mountTimeline($('analysis').querySelector('.tl-view'), leaders[0].era);
   mountGovernment($('government'), user, leaders, (x) => openPopup('leaders', x), fam.c, card.questions, null, card.region);
-  for (const [id, items] of Object.entries({ states: [...states, ...usStates], leaders, parties, figures: leaders, map: [...allStates, ...usStates], ideologies: ranked, distinction: ranked })) {
+  for (const [id, items] of Object.entries({ states: [...states, ...autonomous], leaders, parties, figures: leaders, map: [...states, ...autonomous], ideologies: ranked, distinction: ranked })) {
     $(id).addEventListener('click', (e) => {
       const tab = e.target.closest('.seg button');
       if (tab) {
@@ -256,6 +293,14 @@ function showResults(user) {
   $('ideologies').querySelector('.furthest a').addEventListener('click', (e) => { e.preventDefault(); openPopup('ideologies', far); });
 
   $('region-btn').addEventListener('click', changeRegion);
+  for (const id of Object.keys(SIDES)) $(`${id}-btn`).addEventListener('click', () => changeStances(id));
+  const save = $('save'), here = location.search + location.hash;
+  const saved = () => { save.disabled = true; save.textContent = 'Saved as your last result'; };
+  if (lastResult() === here) saved(); // the quiz saves its result itself
+  save.addEventListener('click', () => {
+    try { localStorage.setItem('neoaxes:last', here); saved(); }
+    catch { save.textContent = 'Your browser blocks saving'; }
+  });
   $('retake').addEventListener('click', () => location.assign('quiz.html'));
   $('copy').addEventListener('click', async (e) => {
     const b = e.currentTarget;
@@ -264,17 +309,53 @@ function showResults(user) {
   });
 }
 
+const SIDES = { // the sections you can answer after the quiz, or here
+  conflicts: [CONFLICTS, 'Conflicts', 'Where you stand on conflicts', 'These work like extra axes: agreeing with you on a conflict raises a match, disagreeing lowers it.'],
+  issues: [ISSUES, 'Issues', 'Where you stand on issues', 'These also work like extra axes, but each counts half as much as a conflict. They also move the progressive–conservative scale of your compass.'],
+  history: [HISTORY, 'History', 'Where you stand on historical conflicts', 'These also work like extra axes, but each counts half as much as a conflict of today.'],
+};
+const stanceOf = (c) => stances?.[STANCES.indexOf(c)] ?? 50;
+function stanceSection(id) {
+  const [list, label, title, text] = SIDES[id], none = list.every((c) => intensity(stanceOf(c)) === 'Balanced');
+  return [id, label, title, `<p>${text} Where someone’s side is not known, we go by our best guess, which counts for less and is marked on their page.</p>
+    <div class="rgn-bar"><span>${none ? 'You take no side on any of these, so they don’t change your matches.' : ''}</span><button class="btn" id="${id}-btn" type="button">${none ? 'Choose sides' : 'Change'}</button></div>`
+    + (none ? '' : axisBars(Object.fromEntries(list.map((c) => [c.id, stanceOf(c)])), list))];
+}
+
+/** Opens this page again with something changed; your saved result on the home page follows, but only if this is it. */
+function reopen(changes) {
+  const hash = `#${resultHash({ scores, religion, stances, regions, ...changes })}`;
+  if (lastResult() === location.search + location.hash) try { localStorage.setItem('neoaxes:last', location.search + hash); } catch {}
+  location.hash = hash; // reloads the page, see the end of this file
+}
+
+function changeStances(id) {
+  const [list, , title] = SIDES[id], values = Object.fromEntries(STANCES.map((c) => [c.id, stanceOf(c)]));
+  const dlg = document.createElement('dialog');
+  dlg.className = 'popup rgn-dlg';
+  dlg.innerHTML = `<button class="pop-x" type="button" aria-label="Close">✕</button><h2>${title}</h2><p>Drag each point toward the side you support, or leave it in the middle to take no side.</p>
+    <div class="sliders">${list.map((c) => sliderRow(c, values[c.id])).join('')}</div><button class="btn" type="button">Show results</button>`;
+  onSlide(dlg.querySelector('.sliders'), list, values);
+  dlg.querySelector('.btn').addEventListener('click', () => {
+    dlg.close();
+    const next = STANCES.map((c) => values[c.id]);
+    reopen({ stances: next.every((v) => v === 50) ? undefined : next });
+  });
+  dlg.querySelector('.pop-x').addEventListener('click', () => dlg.close()); // no closing on the backdrop: a slider drag can end there
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
 function changeRegion() {
   const dlg = document.createElement('dialog');
   dlg.className = 'popup rgn-dlg';
-  dlg.innerHTML = `<button class="pop-x" type="button" aria-label="Close">✕</button><h2>Change region</h2><p>Pick one, or several to make your own combination. Regions already inside your choice turn grey. With Whole World you can also exclude regions instead.</p>
+  dlg.innerHTML = `<button class="pop-x" type="button" aria-label="Close">✕</button><h2>Your priority regions</h2><p>Pick the parts of the world you care about most. If you pick several, put them in order with the arrows. Regions already inside your choice turn grey.</p>
     <p class="rgn-note">${REGION_NOTE}</p><div role="group" aria-label="Regions"></div><button class="btn" type="button">Show results</button>`;
   const picked = mountRegions(dlg.querySelector('[role="group"]'), regions);
   dlg.querySelector('.btn').addEventListener('click', () => {
-    const hash = `#${resultHash({ scores, religion, stances, regions: picked() })}`;
-    if (lastResult() === location.search + location.hash) try { localStorage.setItem('neoaxes:last', location.search + hash); } catch {} // only your own result
     dlg.close();
-    location.hash = hash; // reloads the page, see the end of this file
+    reopen({ regions: picked() });
   });
   dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('.pop-x')) dlg.close(); });
   dlg.addEventListener('close', () => dlg.remove());
@@ -288,14 +369,14 @@ const PICS = {
   parties: (x, big) => partyPic(x, big),
 };
 const SUBS = {
-  states: (x) => x.regime,
+  states: (x) => (x.of ? `${x.of} · ${x.regime}` : x.regime),
   leaders: (x) => `${x.role}, ${x.place} · ${x.years}`,
   parties: (x) => `${x.country} · ${x.years}`,
 };
 
 function closePanel(user, kind, ranked, tabs) {
   const pic = PICS[kind], sub = SUBS[kind];
-  tabs = [kind === 'states' ? ['Countries', (x) => x.kind !== 'us'] : ['All', () => true], ...tabs]; // US states only in their own tab
+  tabs = [kind === 'states' ? ['Countries', (x) => x.kind !== 'region'] : ['All', () => true], ...tabs]; // autonomous regions only in their own tab
   const panes = tabs.map(([label, keep], t) => {
     const list = ranked.filter(keep), top = list[0];
     if (!top) return `<div class="cpane"${t ? ' hidden' : ''}><p class="muted">Nothing here yet.</p></div>`;
@@ -335,7 +416,7 @@ const FIELDS = [
   ['Revolution & war', /revolution|guerrilla|army|militia|general of|admiral|commander|marshal|communard|shining path|naxal|samurai|war leader|insurrection|generalissimo|warlord|hetman|otaman|conspiracy/i],
   ['Monarchy', /king|queen|emperor|empress|sultan|shah|tsar|pharaoh|khan|prince|emir|mansa|doge|regent|shōgun|daimyo|sapa inca|tlatoani|askia|asantehene|chhatrapati|grand duke|grand master/i],
   ['Government', /president|prime minister|chancellor|premier|taoiseach|chief of state|head of state|head of government|dictator|duce|führer|caudillo|poglavnik|supreme leader|paramount|chairman|general secretary|first secretary|lord protector|pensionary|governor|secretary|strategos|suffete|ruler|lawspeaker|posadnitsa|captain regent|committee/i],
-  ['Parties & movements', /./],
+  ['Movements', /./],
 ];
 const fieldOf = (x) => FIELDS.find(([, re]) => re.test(x.role))[0];
 
@@ -364,7 +445,7 @@ function openPopup(kind, x) {
       more: `leader.html?id=${x.slug}` }),
     states: () => ({ pic: flagHtml(x, 330, 'hero-flag'), kicker: STATE_KINDS[x.kind],
       text: x.regime, more: `state.html?id=${x.slug}` }),
-    parties: () => ({ pic: partyPic(x, true), kicker: `Party · ${x.country}`,
+    parties: () => ({ pic: partyPic(x, true), kicker: `Movement · ${x.country}`,
       text: `${x.name} (${x.abbr}), ${x.country}, ${x.years}`, more: `party.html?id=${x.slug}` }),
   }[kind]();
   let dlg = document.getElementById('popup');

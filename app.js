@@ -1,9 +1,10 @@
 import { AXES, QUESTIONS, ANSWERS, RELIGIONS, applyReligion, isOldResult, readScores } from './data.js';
-import { drawQuestions, scoreAxes, intensity } from './score.js';
-import { poleIcon, logoIcon, sideIcon } from './detail.js';
+import { drawQuestions, scoreAxes } from './score.js';
+import { poleIcon, logoIcon, sliderRow, onSlide } from './detail.js';
 import { resultHash } from './friend.js';
-import { CONFLICTS } from './conflicts.js';
-import { REGION_NOTE, mountRegions } from './regions.js';
+import { CONFLICTS, REGION_NOTE, STANCES, mountRegions } from './filters.js';
+import { ISSUES } from './issues.js';
+import { HISTORY } from './history.js';
 
 const $ = (id) => document.getElementById(id);
 // Quiz length from ?n=: one (QUICK), two (STANDARD) or four (DEEP) statements per pole, drawn at random each time.
@@ -67,42 +68,38 @@ function openResult(q, hash) {
   location.assign('result.html' + result);
 }
 
-// After the statements: conflicts (optional), then the region.
-let result; // { q, scores, stances }, waiting for these steps
-const stances = {};
+// After the statements: conflicts, issues and historical conflicts (all optional), then the priority regions.
+let result; // { q, scores }, waiting for these steps
+const stances = {}, skipped = new Set(); // skipped: the sections whose sliders don't count
+function showStep(id) {
+  for (const step of ['quiz', 'custom-step', 'conflict-step', 'issue-step', 'history-step', 'region-step']) $(step).hidden = step !== id;
+  scrollTo(0, 0);
+}
 function showConflicts(q, scores) {
   result = { q, scores };
-  $('conflicts').innerHTML = CONFLICTS.map((c) => sliderRow(c, stances[c.id] ?? 50)).join('');
-  $('quiz').hidden = $('custom-step').hidden = true;
-  $('conflict-step').hidden = false;
-  scrollTo(0, 0);
+  for (const [id, list] of [['conflicts', CONFLICTS], ['issues', ISSUES], ['history', HISTORY]]) $(id).innerHTML = list.map((c) => sliderRow(c, stances[c.id] ?? 50)).join('');
+  showStep('conflict-step');
 }
-function showRegions(withStances) {
-  result.stances = withStances ? CONFLICTS.map((c) => stances[c.id] ?? 50) : undefined;
-  $('conflict-step').hidden = true;
-  $('region-step').hidden = false;
-  scrollTo(0, 0);
+for (const [step, list, next] of [['conflict', CONFLICTS, 'issue-step'], ['issue', ISSUES, 'history-step'], ['history', HISTORY, 'region-step']]) {
+  $(`${step}-save`).addEventListener('click', () => { skipped.delete(list); showStep(next); });
+  $(`${step}-skip`).addEventListener('click', () => { skipped.add(list); showStep(next); });
 }
+/** One stance per entry of STANCES, or undefined when every section was skipped. */
+const pickedStances = () => (skipped.size === 3 ? undefined
+  : STANCES.map((c) => ([...skipped].some((list) => list.includes(c)) ? 50 : stances[c.id] ?? 50)));
 $('region-note').textContent = REGION_NOTE;
 const pickedRegions = mountRegions($('regions'));
-$('conflict-save').addEventListener('click', () => showRegions(true));
-$('conflict-skip').addEventListener('click', () => showRegions(false));
-$('region-back').addEventListener('click', () => { $('region-step').hidden = true; $('conflict-step').hidden = false; });
+$('region-back').addEventListener('click', () => showStep('history-step'));
+$('history-back').addEventListener('click', () => showStep('issue-step'));
+$('issue-back').addEventListener('click', () => showStep('conflict-step'));
 $('region-save').addEventListener('click', () =>
-  openResult(result.q, resultHash({ ...result, religion: religion?.icon && religion.id, regions: pickedRegions() })));
+  openResult(result.q, resultHash({ ...result, stances: pickedStances(), religion: religion?.icon && religion.id, regions: pickedRegions() })));
 $('conflict-back').addEventListener('click', () => {
-  $('conflict-step').hidden = true;
-  $(CUSTOM ? 'custom-step' : 'quiz').hidden = false;
+  showStep(CUSTOM ? 'custom-step' : 'quiz');
   if (!CUSTOM) go(-1);
 });
 
 const custom = {};
-const sliderColor = (a, v) => intensity(v) === 'Balanced' ? '#8a909c' : a.colors[v >= 50 ? 1 : 0];
-const sliderLabel = (a, v) => intensity(v) === 'Balanced' ? 'Balanced' : `${v >= 50 ? v : 100 - v}% ${v >= 50 ? a.right : a.left}`;
-const sliderRow = (a, v, fixed) =>
-  `<label class="slider" style="--pc:${sliderColor(a, v)}"><span class="head">${a.label}<span>${sliderLabel(a, v)}</span></span>
-    <input type="range" min="0" max="100" value="${v}" data-axis="${a.id}" aria-label="${a.label}: ${a.left} to ${a.right}"${fixed ? ' disabled' : ''}>
-    <span class="poles"><span>${sideIcon(a, 0)} ${a.left}</span><span>${a.right} ${sideIcon(a, 1)}</span></span></label>`;
 function showSliders() {
   $('sliders').innerHTML = AXES.map((a) => {
     const fixed = religion?.sets?.[a.id];
@@ -110,13 +107,7 @@ function showSliders() {
   }).join('');
   $('custom-step').hidden = false;
 }
-for (const [id, axes, values] of [['sliders', AXES, custom], ['conflicts', CONFLICTS, stances]]) $(id).addEventListener('input', (e) => {
-  const a = axes.find((x) => x.id === e.target.dataset.axis), v = Number(e.target.value);
-  values[a.id] = v;
-  const row = e.target.closest('.slider');
-  row.style.setProperty('--pc', sliderColor(a, v));
-  row.querySelector('.head span').textContent = sliderLabel(a, v);
-});
+for (const [id, axes, values] of [['sliders', AXES, custom], ['conflicts', CONFLICTS, stances], ['issues', ISSUES, stances], ['history', HISTORY, stances]]) onSlide($(id), axes, values);
 $('custom-back').addEventListener('click', () => { $('custom-step').hidden = true; $('faith-step').hidden = false; });
 $('custom-save').addEventListener('click', () => showConflicts('custom', AXES.map((a) => religion?.sets?.[a.id] ?? custom[a.id] ?? 50)));
 
@@ -135,8 +126,8 @@ function showQuestion() {
   const side = q.toward === 'right' ? 1 : 0; // the pill names the pole that agreeing pushes toward
   $('axis-pill').style.setProperty('--pc', axis.colors[side]);
   $('axis-pill').innerHTML = `<span class="dot">${poleIcon(axis.icons[side])}</span>${side ? axis.right : axis.left}`;
-  $('axis-pill').title = `${axis.label}: ${axis.left} ↔ ${axis.right}`;
-  $('help').innerHTML = `This statement measures <b>${axis.left}</b> ↔ <b>${axis.right}</b>. Agreeing moves you toward <b>${q.toward === 'right' ? axis.right : axis.left}</b>.`;
+  $('axis-pill').title = `${axis.label}: ${axis.left} or ${axis.right}`;
+  $('help').innerHTML = `This statement measures <b>${axis.left}</b> <i class="lr" role="img" aria-label="versus"></i> <b>${axis.right}</b>. Agreeing moves you toward <b>${q.toward === 'right' ? axis.right : axis.left}</b>.`;
   $('statement').textContent = religion?.law && q.tailored ? q.tailored(religion) : q.text;
   document.querySelectorAll('.ans').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === answers[i])));
   $('next').disabled = answers[i] === undefined;

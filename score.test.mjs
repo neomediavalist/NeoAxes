@@ -54,13 +54,18 @@ test('every profile has a known family and a unique name', async () => {
   assert.equal(new Set(PROFILES.map((p) => p.name)).size, PROFILES.length);
 });
 
+test('the spectra wheel has a wedge for every family', async () => {
+  const { FAMILIES } = await import('./data.js'), { SPOKES } = await import('./detail.js');
+  assert.deepEqual([...SPOKES].sort(), Object.keys(FAMILIES).sort());
+});
+
 test('every profile has a description and a unique slug', () => {
   for (const p of PROFILES) assert.ok(p.desc, `${p.name} has no description`);
   assert.equal(new Set(PROFILES.map((p) => p.slug)).size, PROFILES.length);
 });
 
 test('distinction finds the most extreme and the most median axis', async () => {
-  const { distinction } = await import('./distinction.js');
+  const { distinction } = await import('./score.js');
   const axes = [{ id: 'a', left: 'L', right: 'R' }, { id: 'b', left: 'L', right: 'R' }];
   const mk = (a, b) => ({ vector: { a, b } });
   const me = mk(100, 50), rest = [mk(60, 50), mk(40, 50), mk(70, 50)];
@@ -70,7 +75,7 @@ test('distinction finds the most extreme and the most median axis', async () => 
 });
 
 test('contradictions: finds the rare pair and who shares it, skips common pairs and mild views', async () => {
-  const { contradictions } = await import('./distinction.js');
+  const { contradictions } = await import('./score.js');
   const axes = ['a', 'b', 'c'].map((id) => ({ id, left: `${id}0`, right: `${id}1` }));
   const mk = (a, b, c = 50) => ({ vector: { a, b, c } });
   const rare = mk(90, 10), pool = [...Array(6).fill(0).map(() => mk(90, 90)), ...Array(6).fill(0).map(() => mk(10, 10)), rare];
@@ -110,7 +115,7 @@ test('friend links: names and results survive the round trip, bad input is refus
 test('results with fewer than 20 scores do not open, alone or in a comparison', async () => {
   const { readScores, isOldResult } = await import('./data.js');
   const { hasOldResult, friendHash, readHash, readLink } = await import('./friend.js');
-  const { regionText } = await import('./regions.js');
+  const { regionText } = await import('./filters.js');
   const now = AXES.map(() => 50), old = now.slice(0, 14).join(','), p = { scores: now, name: 'A' };
   for (const n of [1, 14, 19]) {
     const nums = now.slice(0, n).join(',');
@@ -120,7 +125,7 @@ test('results with fewer than 20 scores do not open, alone or in a comparison', 
   for (const link of [`#${old}`, `https://x.org/result.html?q=56#${old};catholic~~europe`, `#${old};;${now};;;A;B`, `#${now};;${old};;;A;B`, `#${now};;${now};;;A;B;${old};;;C`]) assert.ok(hasOldResult(link), link);
   for (const link of ['', '#nonsense', `#${now}`, `#${now};catholic`, friendHash(p, p), friendHash(p, p, { ...p, questions: 40 })]) assert.ok(!hasOldResult(link), link);
   assert.equal(readLink(`x#${old}`), null);
-  assert.equal(regionText(readHash(`#${now}`).me.regions), 'Whole World', 'no region in the link');
+  assert.equal(regionText(readHash(`#${now}`).me.regions), '', 'no region in the link');
 });
 
 test('together: ranks by the lowest match and keeps them all', async () => {
@@ -141,15 +146,27 @@ test('states have unique slugs, a regime line and a full vector', async () => {
   }
 });
 
-test('US states: all 50, apart from the countries, each with its own page, code and flag', async () => {
-  const { STATES, US_STATES } = await import('./data.js');
-  assert.equal(US_STATES.length, 50);
-  assert.equal(new Set(US_STATES.map((s) => s.code)).size, 50);
-  assert.equal(new Set([...STATES, ...US_STATES].map((s) => s.slug)).size, STATES.length + 50);
-  for (const s of US_STATES) {
-    assert.ok(s.kind === 'us' && /^us-[a-z]{2}$/.test(s.code) && /\.svg$/.test(s.flag), s.name);
+test('autonomous regions: complete, apart from the countries, each with its own page, code, country and flag', async () => {
+  const { STATES, AUTONOMOUS_REGIONS } = await import('./data.js');
+  const count = (of) => AUTONOMOUS_REGIONS.filter((s) => s.of === of).length;
+  assert.deepEqual(['United States', 'Canada', 'Brazil', 'Russia', 'Germany', 'Austria', 'Switzerland', 'Belgium', 'Spain', 'Italy', 'United Kingdom'].map(count), [50, 13, 27, 26, 16, 9, 26, 3, 19, 5, 4]);
+  assert.equal(new Set(AUTONOMOUS_REGIONS.map((s) => s.code)).size, AUTONOMOUS_REGIONS.length);
+  assert.equal(new Set([...STATES, ...AUTONOMOUS_REGIONS].map((s) => s.slug)).size, STATES.length + AUTONOMOUS_REGIONS.length);
+  for (const s of AUTONOMOUS_REGIONS) {
+    assert.ok(s.kind === 'region' && /^[a-z]{2}-[a-z0-9]{1,3}$/.test(s.code) && /\.svg$/.test(s.flag), s.name);
     assert.ok(AXES.every((a) => s.vector[a.id] >= 0 && s.vector[a.id] <= 100), `${s.name}: bad vector`);
   }
+});
+
+test('autonomous regions: guesses follow the country, except in the USA', async () => {
+  const { AUTONOMOUS_REGIONS } = await import('./data.js');
+  const { stancesOf } = await import('./guesses.js');
+  const of = (name) => stancesOf(AUTONOMOUS_REGIONS.find((s) => s.name === name));
+  assert.equal(of('Bavaria').scores.marriage, 30);
+  assert.equal(of('Chechnya').scores['russia-ukraine'], 30);
+  assert.ok(of('Chechnya').guesses.has('russia-ukraine'));
+  assert.equal(of('Chechnya').scores.abortion, 70, 'too traditional for its country’s law');
+  assert.equal(of('Alabama').scores.marriage, 100);
 });
 
 test('every present-day state has a Wikimedia flag file', async () => {
@@ -203,12 +220,12 @@ test('approximate values: 10 values reading every axis once, correct cells at th
 });
 
 test('parties: unique slugs, known country, colour tile, full vector', async () => {
-  const { PARTIES, STATES } = await import('./data.js');
+  const { AUTONOMOUS_REGIONS, PARTIES, STATES } = await import('./data.js');
   assert.ok(PARTIES.length >= 30);
   assert.equal(new Set(PARTIES.map((p) => p.slug)).size, PARTIES.length);
-  const states = new Set(STATES.map((s) => s.name));
+  const states = new Set([...STATES, ...AUTONOMOUS_REGIONS].map((s) => s.name));
   for (const p of PARTIES) {
-    assert.ok(states.has(p.country), `${p.name}: country ${p.country} not in STATES`);
+    assert.ok(states.has(p.country), `${p.name}: country ${p.country} not in STATES or AUTONOMOUS_REGIONS`);
     assert.match(p.color, /^#[0-9a-f]{6}$/i, p.name);
     assert.ok(p.abbr.length >= 1 && p.abbr.length <= 5, p.name);
     assert.ok(AXES.every((a) => p.vector[a.id] >= 0 && p.vector[a.id] <= 100), `${p.name}: bad vector`);
@@ -231,7 +248,7 @@ test('alsoClose: one distinct pick per dimension, never the excluded top match',
 test('party images: every entry names a real party', async () => {
   const { PARTIES } = await import('./data.js');
   const withImage = PARTIES.filter((p) => p.flag || p.logo);
-  assert.equal(withImage.length, 468, 'an image key did not match any party');
+  assert.equal(withImage.length, 473, 'an image key did not match any party');
   assert.ok(PARTIES.every((p) => !(p.flag && p.logo)));
 });
 
@@ -307,16 +324,16 @@ test('alsoClose: a religion bonus never pushes a match past 0-100%', async () =>
 });
 
 test('catalogue search: plain English letters find accented names', async () => {
-  const { fold } = await import('./catalog.js');
+  const { fold } = await import('./detail.js');
   assert.equal(fold('Recep Tayyip Erdoğan'), 'recep tayyip erdogan');
-  const { PROFILES, STATES, LEADERS, PARTIES } = await import('./data.js');
-  for (const x of [...PROFILES, ...STATES, ...LEADERS, ...PARTIES]) assert.match(fold(x.name), /^[\x20-\x7e]+$/, x.name);
+  const { PROFILES, STATES, AUTONOMOUS_REGIONS, LEADERS, PARTIES } = await import('./data.js');
+  for (const x of [...PROFILES, ...STATES, ...AUTONOMOUS_REGIONS, ...LEADERS, ...PARTIES]) assert.match(fold(x.name), /^[\x20-\x7e]+$/, x.name);
 });
 
 test('changelog: every entry in the "new" lists opens a real page', async () => {
   const { readFileSync } = await import('node:fs');
-  const { LEADERS, PARTIES, STATES, US_STATES } = await import('./data.js');
-  const all = { ideology: PROFILES, leader: LEADERS, party: PARTIES, state: [...STATES, ...US_STATES] };
+  const { LEADERS, PARTIES, STATES, AUTONOMOUS_REGIONS } = await import('./data.js');
+  const all = { ideology: PROFILES, leader: LEADERS, party: PARTIES, state: [...STATES, ...AUTONOMOUS_REGIONS] };
   const links = [...readFileSync(new URL('./changelog.html', import.meta.url), 'utf8').matchAll(/(\w+)\.html\?id=([^"]+)"/g)];
   assert.ok(links.length >= 40);
   for (const [, kind, slug] of links) assert.ok(all[kind].some((x) => x.slug === slug), `${kind} ${slug}`);
@@ -326,7 +343,7 @@ for (const [id, year, file = year] of [['ww1', 1914], ['ww2', 1939], ['civilwar'
   const { inEra, landsOf } = await import('./statemap.js');
   const { STATES } = await import('./data.js');
   const { readFileSync } = await import('node:fs');
-  const svg = readFileSync(new URL(`./map-${file}.svg`, import.meta.url), 'utf8');
+  const svg = readFileSync(new URL(`./images/maps/map-${file}.svg`, import.meta.url), 'utf8');
   const shapes = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
   // the page crops to the drawing's bounds, so one stray shape would shrink the whole map
   assert.ok([...svg.matchAll(/ d="([^"]+)"/g)].every((m) => m[1].match(/-?[\d.]+/g).every((n) => +n > -150 && +n < 2900)));
@@ -334,31 +351,89 @@ for (const [id, year, file = year] of [['ww1', 1914], ['ww2', 1939], ['civilwar'
   assert.deepEqual(shapes.sort(), states.sort());
 });
 
-test('conflicts: every name on a side exists, and whoever leans one way never gets the other side', async () => {
-  const { CONFLICTS, readStances, withoutOpponents } = await import('./conflicts.js');
-  const { LEADERS, STATES, PARTIES, FAMILIES } = await import('./data.js');
+test('conflicts: every name on a side exists, and disagreeing lowers a match', async () => {
+  const { STANCES, weighStances, readStances } = await import('./filters.js');
+  const { LEADERS, STATES, PARTIES } = await import('./data.js');
+  const { AUTONOMOUS_REGIONS } = await import('./data.js');
   const all = [...PROFILES, ...LEADERS, ...STATES, ...PARTIES];
-  for (const c of CONFLICTS) for (const name of c.sides.join('|').split('|')) assert.equal(all.filter((x) => name === x.name || name === `${x.name}/${x.country}`).length, 1, `${c.id}: ${name}`);
-  const names = (stances) => new Set(withoutOpponents(all, stances).map((x) => x.name));
+  for (const c of STANCES) for (const name of c.sides.join('|').split('|')) assert.equal([...all, ...AUTONOMOUS_REGIONS].filter((x) => name === x.name || name === `${x.name}/${x.country}`).length, 1, `${c.id}: ${name}`);
+  const full = (list) => list.map((x) => ({ ...x, score: 70 }));
+  const names = (stances) => { // whoever does not lose by it
+    const list = weighStances(full(all), stances);
+    assert.equal(list.length, all.length, 'somebody was removed');
+    assert.ok(list.every((x) => x.score >= 0 && x.score <= 100));
+    return new Set(list.filter((x) => x.score >= 70).map((x) => x.name));
+  };
   const palestine = names(readStances('90')), ukraine = names(readStances('50.80')), russia = names(readStances('50.20'));
   assert.ok(!palestine.has('Benjamin Netanyahu') && !palestine.has('Political Zionism') && palestine.has('Vladimir Putin'));
   assert.ok(!ukraine.has('Vladimir Putin') && ukraine.has('Volodymyr Zelenskyy') && ukraine.has('Benjamin Netanyahu'));
   assert.ok(russia.has('Vladimir Putin') && !russia.has('Volodymyr Zelenskyy'));
   assert.ok(!ukraine.has('Russia') && !ukraine.has('United Russia') && ukraine.has('Ukraine'));
-  const parties = withoutOpponents(PARTIES, readStances('50.50.50.10')).filter((x) => x.name === 'Democratic Party').map((x) => x.country);
-  assert.ok(parties.includes('United States') && !parties.includes('South Korea'), 'only the party of that country');
-  assert.equal(withoutOpponents(all, readStances('50')).length, all.length, 'the middle takes no side');
-  assert.equal(withoutOpponents(all, undefined), all, 'skipped');
-  for (const end of ['0', '100']) {
-    const left = withoutOpponents(PROFILES, readStances(CONFLICTS.map(() => end).join('.')));
-    assert.equal(new Set(left.map((p) => p.family)).size, Object.keys(FAMILIES).length, 'a family lost all its ideologies');
+  // Support counts, not nationality: foreign supporters go too, and people who break with their own country's side stay.
+  for (const n of ['Geert Wilders', 'Javier Milei', 'Viktor Orbán']) assert.ok(!palestine.has(n), n);
+  assert.ok(palestine.has('Meretz') && !ukraine.has('Viktor Yanukovych') && !ukraine.has('Communist Party of Ukraine') && russia.has('Viktor Yanukovych'));
+  const eu = names(readStances('50.50.50.50.50.50.50.90')), us = names(readStances('50.50.50.50.50.50.50.10'));
+  for (const n of ['Donald Trump', 'Alice Weidel', 'Santiago Abascal', 'Viktor Orbán']) assert.ok(!eu.has(n) && us.has(n), n);
+  for (const n of ['Ursula von der Leyen', 'Mark Carney', 'Gavin Newsom']) assert.ok(eu.has(n) && !us.has(n), n);
+  for (const c of STANCES) assert.deepEqual(c.sides[0].split('|').filter((n) => c.sides[1].split('|').includes(n)), [], `${c.id}: on both sides`);
+  const parties = weighStances(full(PARTIES), readStances('50.50.50.10')).filter((x) => x.score >= 70 && x.name === 'Democratic Party').map((x) => x.country);
+  assert.ok(parties.includes('Mongolia') && !parties.includes('South Korea'), 'only the party of that country');
+  assert.ok(weighStances(full(all), readStances('50')).every((x) => x.score === 70), 'the middle takes no side');
+});
+
+test('conflicts: an entity page shows the side it supports', async () => {
+  const { sidesOf } = await import('./filters.js');
+  const { LEADERS, PARTIES } = await import('./data.js');
+  const of = (name, country) => sidesOf((country ? PARTIES : LEADERS).find((x) => x.name === name && x.country === country));
+  const orban = of('Viktor Orbán');
+  assert.deepEqual([orban['russia-ukraine'], orban['us-eu'], orban.koreas], [0, 0, 50]);
+  assert.equal(of('Ursula von der Leyen')['us-eu'], 100);
+  assert.deepEqual(['South Korea', 'United States'].map((c) => of('Democratic Party', c).koreas), [100, 50], 'only the party of that country');
+  assert.ok(Object.values(of('Pericles')).every((v) => v === 50));
+});
+
+test('conflicts: guesses are milder, marked, real names only, and filter too', async () => {
+  const { GUESSES, EARLY, stancesOf } = await import('./guesses.js');
+  const { CONFLICTS, weighStances, readStances } = await import('./filters.js');
+  const { LEADERS, STATES, AUTONOMOUS_REGIONS, PARTIES } = await import('./data.js');
+  const all = [...PROFILES, ...LEADERS, ...STATES, ...AUTONOMOUS_REGIONS, ...PARTIES], names = new Set(all.flatMap((x) => [x.name, `${x.name}/${x.country}`]));
+  assert.deepEqual(Object.keys(GUESSES), CONFLICTS.map((c) => c.id));
+  const { ISSUES, ISSUE_GUESSES } = await import('./issues.js');
+  const { HISTORY, HISTORY_GUESSES } = await import('./history.js');
+  assert.deepEqual(Object.keys(HISTORY_GUESSES), HISTORY.map((c) => c.id));
+  assert.deepEqual(Object.keys(ISSUE_GUESSES), ISSUES.map((c) => c.id));
+  for (const c of [...CONFLICTS, ...ISSUES, ...HISTORY]) {
+    const { left, right, none } = GUESSES[c.id] ?? ISSUE_GUESSES[c.id] ?? HISTORY_GUESSES[c.id], listed = [left, right, none].join('|').split('|').filter(Boolean), known = c.sides.join('|').split('|');
+    for (const n of listed) assert.ok(names.has(n) && !known.includes(n), `${c.id}: ${n}`);
+    assert.equal(new Set(listed).size, listed.length, `${c.id}: a name is listed twice`);
+    for (const n of (EARLY[c.id] ?? '').split('|').filter(Boolean)) assert.ok(known.includes(n), `${c.id}: ${n}`);
   }
+  for (const x of all) {
+    const { scores, guesses } = stancesOf(x);
+    for (const id in scores) assert.ok((guesses.has(id) ? [30, 70] : [0, 50, 100]).includes(scores[id]), `${x.name}: ${id}`);
+  }
+  const of = (n) => stancesOf(LEADERS.find((x) => x.name === n));
+  for (const n of ['Pericles', 'Napoleon Bonaparte']) assert.ok(CONFLICTS.every((c) => !of(n).guesses.has(c.id)), `${n} lived long before`);
+  assert.equal(of('Anton Denikin').scores['russia-ukraine'], 30);
+  assert.equal(of('Theodor Herzl').scores['israel-palestine'], 30);
+  assert.ok(of('Symon Petliura').guesses.has('russia-ukraine'), 'he died before this war');
+  assert.ok(!of('Vladimir Putin').guesses.has('russia-ukraine'));
+  const [denikin, putin] = ['Anton Denikin', 'Vladimir Putin'].map((n) => LEADERS.find((x) => x.name === n));
+  const score = (x, stances, start = 70) => weighStances([{ ...x, score: start }], readStances(stances))[0].score;
+  const up = [score(putin, '50.0'), score(denikin, '50.0'), 70, score(denikin, '50.100'), score(putin, '50.100')];
+  assert.deepEqual(up, [...up].sort((a, b) => b - a));
+  assert.equal(new Set(up).size, 5, `agreeing raises, disagreeing lowers, a guess less than a known side: ${up}`);
+  assert.ok(score(putin, '50.60') < 70 && score(putin, '50.60') > score(putin, '50.100'), 'a mild stance counts less');
+  assert.equal(score(putin, '50.0', 100), 100);
+  const { alsoClose } = await import('./score.js');
+  const gap = (stances) => alsoClose(putin.vector, weighStances([{ ...putin, score: 100 }], readStances(stances)), null)[0].score;
+  assert.ok(gap('50.100') < gap('50.50'), 'it counts on a single dimension too');
 });
 
 test('conflicts: stances survive result and comparison links, broken ones count as skipped', async () => {
   const { friendHash, ownHash, readHash, readLink, resultHash } = await import('./friend.js');
-  const { CONFLICTS, readStances } = await import('./conflicts.js');
-  const scores = AXES.map(() => 50), stances = CONFLICTS.map((_, k) => k * 10);
+  const { STANCES, readStances } = await import('./filters.js');
+  const scores = AXES.map(() => 50), stances = STANCES.map((_, k) => k * 4);
   for (const religion of ['catholic', undefined]) {
     const p = { scores, religion, stances };
     assert.deepEqual(readHash(`#${resultHash(p)}`).me, p);
@@ -370,54 +445,106 @@ test('conflicts: stances survive result and comparison links, broken ones count 
   for (const bad of [undefined, '', 'x', '101', '1..2', [...stances, 1].join('.')]) assert.equal(readStances(bad), undefined, String(bad));
 });
 
+test('issues: everybody can have a side, and one counts half as much as a conflict', async () => {
+  const { CONFLICTS, STANCES, readStances, weighStances } = await import('./filters.js');
+  const { ISSUES } = await import('./issues.js');
+  const { stancesOf } = await import('./guesses.js');
+  const { LEADERS } = await import('./data.js');
+  const of = (n) => LEADERS.find((x) => x.name === n), at = (n) => stancesOf(of(n));
+  assert.deepEqual(STANCES.slice(0, 8), CONFLICTS, 'old links: the conflicts come first');
+  assert.ok(readStances('10.20.30.40.50.60.70.80').slice(8).every((v) => v === 50), 'a link from before the issues');
+  assert.equal(at('John Wesley').scores.animals, 0);
+  assert.ok(!at('John Wesley').guesses.has('animals'));
+  assert.deepEqual([at('Blaire White').scores.trans, at('Blaire White').scores.nonbinary], [0, 100]);
+  for (const x of LEADERS.filter((l) => l.era === 'ancient')) assert.ok(ISSUES.some((c) => stancesOf(x).scores[c.id] !== 50), `${x.name} has no side on any issue`);
+  const lost = (n, id) => 80 - weighStances([{ ...of(n), score: 80 }], STANCES.map((c) => (c.id === id ? 100 : 50)))[0].score;
+  assert.ok(lost('John Wesley', 'animals') > 0 && lost('John Wesley', 'animals') < lost('Vladimir Putin', 'russia-ukraine'));
+});
+
+test('compass: issues move the progressive–conservative scale, guesses do not', async () => {
+  const { conservatism } = await import('./score.js');
+  const { issuesOf, stancesOf } = await import('./guesses.js');
+  const { ISSUES } = await import('./issues.js');
+  const { STANCES } = await import('./filters.js');
+  const { LEADERS } = await import('./data.js');
+  const mid = { social: 50, tech: 50 }, at = (v) => issuesOf({ stances: STANCES.map((c) => (ISSUES.includes(c) ? v : 100)) });
+  assert.deepEqual([conservatism(mid), conservatism(mid, at(50)), conservatism(mid, issuesOf({}))], [50, 50, 50], 'other conflicts and the middle do nothing');
+  assert.ok(conservatism(mid, at(0)) < 50 && conservatism(mid, at(100)) > 50);
+  const known = (x) => ISSUES.filter((c) => stancesOf(x).scores[c.id] !== 50 && !stancesOf(x).guesses.has(c.id)).length;
+  for (const x of LEADERS) assert.equal(issuesOf(x).length, known(x), x.name);
+});
+
+test('historical conflicts: people of the time have their side, later ones a guess, modern states none', async () => {
+  const { STANCES } = await import('./filters.js');
+  const { HISTORY } = await import('./history.js');
+  const { stancesOf } = await import('./guesses.js');
+  const { LEADERS, STATES } = await import('./data.js');
+  const at = (list, n) => stancesOf(list.find((x) => x.name === n));
+  assert.deepEqual(STANCES.slice(14, 22), HISTORY, 'old links: conflicts and the first six issues come first, later issues last');
+  assert.deepEqual([at(LEADERS, 'Nikita Khrushchev').scores['cold-war'], at(LEADERS, 'Anton Denikin').scores['russian-civil-war'], at(LEADERS, 'Abraham Lincoln').scores['american-civil-war']], [100, 100, 0]);
+  assert.ok(at(LEADERS, 'Bernie Sanders').guesses.has('spanish-civil-war'));
+  assert.equal(at(STATES, 'Ecuador').scores['russian-civil-war'], 50);
+  assert.equal(at(LEADERS, 'Aristotle').scores['cold-war'], 50);
+});
+
 test('together: an item missing from one ranking is left out', async () => {
   const { together } = await import('./score.js');
   const mk = (...slugs) => slugs.map((slug) => ({ slug, name: slug, score: 50 }));
   assert.deepEqual(together(mk('a', 'b'), mk('b', 'c')).map((x) => x.slug), ['b']);
 });
 
-test('conflicts: on the map, opposing states lose points by how strongly you lean', async () => {
+test('conflicts: on the map, states gain or lose by how strongly you lean', async () => {
   const { STATES } = await import('./data.js');
-  const { lowerOpponents, readStances } = await import('./conflicts.js');
+  const { weighStances, readStances } = await import('./filters.js');
   const ranked = rankProfiles(STATES.find((s) => s.name === 'Russia').vector, STATES);
-  const score = (stances, name) => lowerOpponents(ranked, readStances(stances)).find((s) => s.name === name).score;
-  assert.deepEqual(['50', '60', '90', '10'].map((v) => score(`50.${v}`, 'Russia')), [100, 90, 60, 100]);
-  assert.equal(score('50.90', 'Ukraine'), score('50', 'Ukraine'), 'your own side keeps its score');
-  const all = lowerOpponents(ranked, readStances('0.100.100.100.100.100.100')).map((s) => s.score);
+  const score = (stances, name) => weighStances(ranked, readStances(stances)).find((s) => s.name === name).score;
+  assert.deepEqual(['50', '60', '90', '10'].map((v) => score(`50.${v}`, 'Russia')), [100, 83, 67, 100]);
+  assert.ok(score('50.90', 'Ukraine') > score('50', 'Ukraine'), 'your own side gains');
+  const all = weighStances(ranked, readStances('0.100.100.100.100.100.100.100')).map((s) => s.score);
   assert.ok(all.every((v, k) => v >= 0 && (!k || v <= all[k - 1])), 'ranked, never below 0');
-  assert.equal(lowerOpponents(ranked, undefined), ranked, 'skipped');
+  assert.equal(weighStances(ranked, undefined), ranked, 'skipped');
 });
 
-test('regions: everybody has a place, and every region has somebody to show whatever the conflict answers', async () => {
-  const { LEADERS, STATES, PARTIES } = await import('./data.js');
-  const { REGIONS, countriesOf, inRegions } = await import('./regions.js');
-  const { CONFLICTS, withoutOpponents } = await import('./conflicts.js');
-  const known = new Set(REGIONS.flatMap((r) => [...r.codes]));
+test('regions: everybody has a place, and every region has somebody to show', async () => {
+  const { LEADERS, STATES, PARTIES, AUTONOMOUS_REGIONS } = await import('./data.js');
+  const { REGIONS, countriesOf } = await import('./filters.js');
+  const known = new Set(REGIONS.flatMap((r) => [...r.codes])), here = (list, id) => list.filter((x) => countriesOf(x).some((c) => REGIONS.find((r) => r.id === id).codes.has(c)));
   for (const x of [...LEADERS, ...STATES, ...PARTIES]) assert.ok(countriesOf(x).length && countriesOf(x).every((c) => known.has(c)), `${x.name}: ${countriesOf(x)}`);
   const lists = { leaders: LEADERS, parties: PARTIES, present: STATES.filter((s) => s.kind === 'present'), historical: STATES.filter((s) => s.kind === 'historical') };
-  for (const { id } of REGIONS) for (const [kind, list] of Object.entries(lists)) {
-    const here = inRegions(list, [id]);
-    assert.ok(here.length, `${id}: no ${kind}`);
-    for (let n = 0; n < 2 ** CONFLICTS.length; n++) // the cards and the analysis need at least one of each
-      assert.ok(withoutOpponents(here, CONFLICTS.map((_, k) => (n >> k & 1) * 100)).length, `${id}: no ${kind} left with answers ${n}`);
-  }
+  for (const { id } of REGIONS) for (const [kind, list] of Object.entries(lists)) assert.ok(here(list, id).length, `${id}: no ${kind}`);
+  const has = (list, id, name) => here(list, id).some((x) => x.name === name);
+  assert.ok(has(LEADERS, 'europe', 'Emmanuel Macron') && !has(LEADERS, 'europe', 'Donald Trump') && has(STATES, 'middle-east', 'Egypt') && has(AUTONOMOUS_REGIONS, 'europe', 'England'));
+  for (const name of ['G. W. F. Hegel', 'Martin Luther', 'Carl Menger']) assert.ok(has(LEADERS, 'western-europe', name) && !has(LEADERS, 'eastern-europe', name), name);
+  assert.ok(has(LEADERS, 'eastern-europe', 'Jan Hus') && !has(STATES, 'north-america', 'Postwar Denmark'));
+  for (const x of AUTONOMOUS_REGIONS) assert.deepEqual(countriesOf(x), [x.name === 'Greenland' ? 'gl' : x.code.split('-')[0]], x.name);
+  for (const [id, n] of [['north-america', 64], ['latin-america', 27], ['oceania', 0]]) assert.equal(here(AUTONOMOUS_REGIONS, id).length, n, id);
 });
 
-test('regions: who is in, US states, combinations and links', async () => {
-  const { LEADERS, STATES, US_STATES } = await import('./data.js');
-  const { inRegions, readRegions, regionText } = await import('./regions.js');
+test('regions: priorities raise matches by their order and leave nobody out', async () => {
+  const { LEADERS } = await import('./data.js');
+  const { STANCES, weighStances } = await import('./filters.js');
+  const ranked = LEADERS.map((x) => ({ ...x, score: 70 })), score = (regions, name) => weighStances(ranked, undefined, regions).find((x) => x.name === name).score;
+  const macron = (...regions) => score(regions, 'Emmanuel Macron');
+  assert.equal(macron('africa'), 70, 'others keep theirs');
+  assert.ok(macron('europe') > macron('africa', 'europe') && macron('africa', 'europe') > macron('africa', 'oceania', 'europe') && macron('africa', 'oceania', 'europe') > 70);
+  assert.equal(macron('atlantic', 'europe'), macron('atlantic'), 'in two of them: the first counts');
+  assert.equal(weighStances(ranked, undefined, ['europe']).length, LEADERS.length);
+  assert.equal(weighStances(ranked, undefined, undefined), ranked);
+  const both = weighStances(ranked, STANCES.map(() => 0), ['europe']).find((x) => x.name === 'Vladimir Putin').score;
+  assert.ok(both < score(['europe'], 'Vladimir Putin'), 'counted together with conflicts');
+});
+
+test('regions: the order survives links, and several people’s priorities join', async () => {
+  const { STANCES, addRegion, joinRegions, readRegions, regionText } = await import('./filters.js');
   const { readHash, resultHash, friendHash, ownHash } = await import('./friend.js');
-  const has = (list, ids, name) => inRegions(list, ids).some((x) => x.name === name);
-  assert.ok(has(LEADERS, ['europe'], 'Emmanuel Macron') && !has(LEADERS, ['europe'], 'Donald Trump') && has(STATES, ['middle-east'], 'Egypt') && has(STATES, ['europe'], 'England'));
-  for (const name of ['G. W. F. Hegel', 'Martin Luther', 'Carl Menger']) assert.ok(has(LEADERS, ['western-europe'], name) && !has(LEADERS, ['eastern-europe'], name), name);
-  assert.ok(has(LEADERS, ['eastern-europe'], 'Jan Hus') && !has(STATES, ['north-america'], 'Postwar Denmark'));
-  assert.equal(inRegions(LEADERS, undefined), LEADERS);
-  for (const [id, n] of [['north-america', 50], ['americas', 50], ['atlantic', 50], ['latin-america', 0], ['eurasia', 0]]) assert.equal(inRegions(US_STATES, [id]).length, n, id);
-  assert.equal(inRegions(LEADERS, ['europe', 'asia', 'africa']).length, inRegions(LEADERS, ['eurafrasia']).length);
-  assert.equal(regionText(undefined), 'Whole World');
-  assert.equal(regionText(['europe', 'africa']), 'Europe + Africa');
-  for (const bad of [undefined, '', 'x', '<b>']) assert.equal(readRegions(bad), undefined);
-  const scores = AXES.map(() => 50), regions = ['europe', 'africa'], stances = [0, 10, 20, 30, 40, 50, 60];
+  assert.deepEqual(['europe', 'africa.europe', 'africa.x.africa', 'balkans.europe', 'europe.balkans'].map(readRegions), [['europe'], ['africa', 'europe'], ['africa'], ['europe'], ['europe']]);
+  assert.deepEqual(addRegion(['balkans', 'africa', 'western-europe'], 'europe'), ['europe', 'africa'], 'a bigger region takes the place of its parts');
+  assert.deepEqual(addRegion(['north-america'], 'latin-america'), ['north-america', 'latin-america'], 'parts keep an order of their own');
+  for (const bad of [undefined, '', 'x', '<b>', 'constructor', 'not.europe']) assert.equal(readRegions(bad), undefined, String(bad));
+  assert.deepEqual([undefined, ['europe'], ['africa', 'europe'], ['africa', 'europe', 'asia', 'balkans']].map((x) => regionText(x)), ['', 'Europe', '1. Africa, 2. Europe', '1. Africa, 2. Europe, 3. Asia + 1 more']);
+  assert.deepEqual(joinRegions([['europe', 'asia'], undefined, ['africa', 'europe']]), ['europe', 'africa', 'asia']);
+  assert.equal(joinRegions([undefined, undefined]), undefined);
+  const scores = AXES.map(() => 50), regions = ['europe', 'africa'], stances = STANCES.map((_, k) => k * 4);
   for (const p of [{ religion: undefined, regions }, { religion: 'catholic', stances, regions }, { religion: 'catholic', regions }]) {
     assert.deepEqual(readHash(`#${resultHash({ scores, ...p })}`).me, { scores, ...p });
     const me = { scores, ...p, name: 'A' }, friend = { ...me, name: 'B', questions: 40 };
@@ -426,43 +553,20 @@ test('regions: who is in, US states, combinations and links', async () => {
   }
 });
 
-test('regions: excluding hides exactly what picking shows, in links and comparisons too', async () => {
-  const { LEADERS, PARTIES, STATES, US_STATES } = await import('./data.js');
-  const { REGIONS, inRegions, joinRegions, partsOf, readRegions, regionText, simplify } = await import('./regions.js');
-  const { readHash, resultHash } = await import('./friend.js');
-  for (const { id } of REGIONS) for (const list of [LEADERS, STATES, PARTIES, US_STATES]) {
-    const shown = new Set(inRegions(list, [id]));
-    assert.deepEqual(inRegions(list, ['not', id]), list.filter((x) => !shown.has(x)), id);
-  }
-  assert.deepEqual(readRegions('not.europe.balkans'), ['not', 'europe']);
-  for (const all of ['not', 'not.x', 'not.americas.eurafrasia.oceania']) assert.equal(readRegions(all), undefined, all);
-  assert.equal(regionText(['not', 'europe', 'africa']), 'Whole World without Europe + Africa');
-  const me = { scores: AXES.map(() => 50), religion: 'catholic', regions: ['not', 'europe'] };
-  assert.deepEqual(readHash(`#${resultHash(me)}`).me, me);
-  for (const [choices, want] of [[[], undefined], [[['europe'], undefined], undefined], [[['europe'], ['africa']], ['europe', 'africa']], [[['not', 'europe'], ['europe']], undefined],
-    [[['not', 'europe'], ['not', 'eurasia']], ['not', 'europe']], [[['not', 'americas'], ['north-america']], ['not', 'latin-america']]]) assert.deepEqual(joinRegions(choices), want);
-  // Even with a single part of the world left there is somebody to show.
-  const small = REGIONS.map((r) => r.id).filter((id) => partsOf(id)[0] === id);
-  for (const id of small) for (const list of [LEADERS, STATES, PARTIES]) assert.ok(inRegions(list, ['not', ...simplify(small.filter((x) => x !== id))]).length, id);
+test('entity pages: an entry\'s own sides count in its matches', async () => {
+  const { LEADERS, PARTIES, PROFILES } = await import('./data.js');
+  const { rankFor } = await import('./filters.js');
+  const score = (x) => rankFor(x, PROFILES).find((p) => p.name === 'Kahanism').score;
+  const hamas = PARTIES.find((p) => p.name === 'Hamas'), kahane = LEADERS.find((l) => l.name === 'Meir Kahane');
+  assert.ok(score(hamas) < rankProfiles(hamas.vector, PROFILES).find((p) => p.name === 'Kahanism').score, 'opposite sides lower a match');
+  assert.ok(score(kahane) >= rankProfiles(kahane.vector, PROFILES).find((p) => p.name === 'Kahanism').score, 'shared sides never lower it');
 });
 
-test('regions: parts join into the bigger region, which really holds them', async () => {
-  const { REGIONS, partsOf, readRegions, simplify } = await import('./regions.js');
-  const codes = (id) => REGIONS.find((r) => r.id === id).codes;
-  for (const { id } of REGIONS) for (const p of partsOf(id)) for (const c of codes(p)) assert.ok(codes(id).has(c), `${id} lacks ${c} from ${p}`);
-  const is = (ids, want) => assert.deepEqual(simplify(ids).sort(), want.sort(), String(ids));
-  is(['north-america', 'latin-america'], ['americas']);
-  is(['americas', 'latin-america'], ['americas']);
-  is(['europe', 'balkans'], ['europe']);
-  is(['europe', 'asia'], ['eurasia']);
-  is(['eurasia', 'africa'], ['eurafrasia']);
-  is(['north-africa', 'black-africa', 'oceania'], ['africa', 'oceania']);
-  is(['north-america', 'western-europe', 'northern-europe'], ['atlantic']);
-  is(['americas', 'europe', 'atlantic'], ['americas', 'europe']);
-  is(['americas', 'east-asia'], ['americas', 'east-asia']);
-  is(['americas', 'eurafrasia', 'oceania'], []);
-  is([], []);
-  for (const { id } of REGIONS) is([id], [id]);
-  assert.deepEqual(readRegions('americas.north-america'), ['americas'], 'links made before');
-  assert.equal(readRegions('americas.eurafrasia.oceania'), undefined, 'everything is the whole world');
+test('sides: they refine the closest ideology, but do not overrule the axes', async () => {
+  const { AXES } = await import('./data.js');
+  const { weighStances, readStances } = await import('./filters.js');
+  const nums = [100, 0, 25, 63, 69, 22, 81, 63, 94, 50, 88, 0, 19, 63, 6, 57, 81, 44, 19, 0]; // a libertarian who backs NATO
+  const user = Object.fromEntries(AXES.map((a, i) => [a.id, nums[i]]));
+  const ranked = weighStances(rankProfiles(user, PROFILES), readStances('10.100.90.100.46.50.10.20.90.20.100.40.40.90.0.0.30.100.50.90.60.45.0.10'));
+  assert.equal(ranked[0].family, 'libertarian', ranked[0].name);
 });

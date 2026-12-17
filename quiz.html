@@ -77,15 +77,8 @@
     .sec svg, .next svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .note { margin-top: 18px; text-align: center; font-size: 13px; color: var(--faint); }
 
-    .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 8px; }
-    #conflicts { margin-top: 22px; }
-    .slider .head { display: flex; justify-content: space-between; font: 600 14px var(--display); }
-    .slider .head span { color: var(--pc); font: 600 13px var(--body); }
-    .slider input { width: 100%; margin: 8px 0 4px; accent-color: var(--pc); }
-    .slider input:disabled { opacity: .5; }
-    .slider .poles { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+    #conflicts, #issues, #history { margin-top: 22px; }
     @media (max-width: 640px) {
-      .sliders { grid-template-columns: 1fr; }
       .quiz { padding: 10px 14px 32px; }
       main { padding-left: 0; padding-right: 0; }
       .nav .btn.ghost { padding: 8px 14px; white-space: nowrap; } .nav .btn.ghost .ico { display: none; }
@@ -160,7 +153,7 @@
   <section class="quiz" id="conflict-step" aria-labelledby="conflict-q" hidden>
     <article class="card">
       <h2 class="q" id="conflict-q">Where do you stand on these conflicts?</h2>
-      <p class="help">Optional. Drag each point toward the side you support, or leave it in the middle to take no side. Ideologies, people, states and parties clearly on the other side are left out of your matches. Your 20 axes don't change.</p>
+      <p class="help">Optional. Drag each point toward the side you support, or leave it in the middle to take no side. Ideologies, people, states and movements that agree with you match you more, and those that disagree match you less. Ideologies move less, since they are mostly about your axes. Where their side isn’t known, we use our best guess, which counts for less. You can change this later on the results page. Your 20 axes don't change.</p>
       <div class="sliders" id="conflicts"></div>
     </article>
     <div class="actions">
@@ -171,10 +164,38 @@
     <p class="note">Your answers stay in your browser.</p>
   </section>
 
+  <section class="quiz" id="issue-step" aria-labelledby="issue-q" hidden>
+    <article class="card">
+      <h2 class="q" id="issue-q">Where do you stand on these issues?</h2>
+      <p class="help">Optional. Drag each point toward the side you agree with, or leave it in the middle to take no side. These count half as much as a conflict: people, states, movements and ideologies that agree with you match you more, and those that disagree match you less. Ideologies move less, since they are mostly about your axes. Where their side isn’t known, we use our best guess, which counts for less. You can change this later on the results page. Your 20 axes don't change.</p>
+      <div class="sliders" id="issues"></div>
+    </article>
+    <div class="actions">
+      <div><button class="sec" id="issue-back" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button class="sec" id="issue-skip" type="button">Skip this section</button></div>
+      <button class="next" id="issue-save" type="button">Next <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="note">Your answers stay in your browser.</p>
+  </section>
+
+  <section class="quiz" id="history-step" aria-labelledby="history-q" hidden>
+    <article class="card">
+      <h2 class="q" id="history-q">Whose side are you on in these historical conflicts?</h2>
+      <p class="help">Optional. Drag each point toward the side you would have supported, or leave it in the middle to take no side. These count half as much as a conflict: people, states, movements and ideologies that agree with you match you more, and those that disagree match you less. Ideologies move less, since they are mostly about your axes. Where their side isn’t known, we use our best guess, which counts for less. You can change this later on the results page. Your 20 axes don't change.</p>
+      <div class="sliders" id="history"></div>
+    </article>
+    <div class="actions">
+      <div><button class="sec" id="history-back" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back</button>
+        <button class="sec" id="history-skip" type="button">Skip this section</button></div>
+      <button class="next" id="history-save" type="button">Next <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="note">Your answers stay in your browser.</p>
+  </section>
+
   <section class="quiz" id="region-step" aria-labelledby="region-q" hidden>
     <article class="card">
-      <h2 class="q" id="region-q">Which part of the world should we compare you with?</h2>
-      <p class="help">Your leaders, parties and countries will come from here. Pick one region, or several to make your own combination; regions already inside your choice turn grey. With Whole World you can also exclude regions instead. You can change this later on the results page.</p>
+      <h2 class="q" id="region-q">Which regions matter most to you?</h2>
+      <p class="help">Optional. We suggest picking one or more priority regions, so more of your matches come from parts of the world you know. If you pick several, put them in order with the arrows, the most important first. Regions already inside your choice turn grey. You can change this later on the results page.</p>
       <p class="rgn-note" id="region-note"></p>
       <div id="regions" role="group" aria-labelledby="region-q"></div>
     </article>
